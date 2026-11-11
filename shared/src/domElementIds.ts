@@ -1172,6 +1172,7 @@ export const domElementIds = {
     establishmentListEditEstablishmentButton:
       "im-admin-establishments__establishment-list-edit-establishment-button",
   },
+  enterOtpCode: {},
   establishmentDashboard: {
     tabContainer: "im-establishment-dashboard__tab-container",
     initiateConvention: {
