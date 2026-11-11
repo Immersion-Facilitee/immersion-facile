@@ -69,12 +69,16 @@ import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import { groupEpics } from "src/core-logic/domain/group/group.epics";
 import { nafEpics } from "src/core-logic/domain/naf/naf.epics";
 import { nafSlice } from "src/core-logic/domain/naf/naf.slice";
+import { otpChallengeEpics } from "src/core-logic/domain/otpChallenge/otpChallenge.epics";
+import { otpChallengeSlice } from "src/core-logic/domain/otpChallenge/otpChallenge.slice";
 import { rootAppEpics } from "src/core-logic/domain/rootApp/rootApp.epics";
 import { rootAppSlice } from "src/core-logic/domain/rootApp/rootApp.slice";
 import { searchEpics } from "src/core-logic/domain/search/search.epics";
 import { searchSlice } from "src/core-logic/domain/search/search.slice";
 import { siretEpics } from "src/core-logic/domain/siret/siret.epics";
 import { siretSlice } from "src/core-logic/domain/siret/siret.slice";
+import { visitorSessionEpics } from "src/core-logic/domain/visitorSession/visitorSession.epics";
+import { visitorSessionSlice } from "src/core-logic/domain/visitorSession/visitorSession.slice";
 import { connectedUsersAdminEpics } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.epics";
 import { connectedUsersAdminSlice } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.slice";
 import { agenciesEpics } from "../domain/agencies/agencies.epics";
@@ -133,6 +137,7 @@ const allEpics: AppEpic<any>[] = [
   ...listUsersEpics,
   ...nafEpics,
   ...notificationsEpics,
+  ...otpChallengeEpics,
   ...partnersErroredConventionEpics,
   ...removeUserFromAgencyEpics,
   ...rootAppEpics,
@@ -145,6 +150,7 @@ const allEpics: AppEpic<any>[] = [
   ...updateUserOnAgencyEpics,
   ...usersInReviewEpics,
   ...groupEpics,
+  ...visitorSessionEpics,
 ];
 
 const appReducer = combineReducers({
@@ -203,6 +209,8 @@ const appReducer = combineReducers({
   [conventionActionSlice.name]: conventionActionSlice.reducer,
   [usersToReviewSlice.name]: usersToReviewSlice.reducer,
   [groupSlice.name]: groupSlice.reducer,
+  [otpChallengeSlice.name]: otpChallengeSlice.reducer,
+  [visitorSessionSlice.name]: visitorSessionSlice.reducer,
 });
 
 const rootReducer: typeof appReducer = (state, action) =>
