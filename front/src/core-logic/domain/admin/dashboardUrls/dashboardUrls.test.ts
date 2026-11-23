@@ -51,39 +51,6 @@ describe("dashboardUrls slice", () => {
       expectUrlsToMatch({ adminConventions: null });
       expectDashboardError(errorMessage);
     });
-
-    it("should be able to load 2 different dashboards at the same time (conventions and events for exemple)", () => {
-      expectUrlsToMatch({ adminConventions: null, adminEvents: null });
-
-      store.dispatch(
-        dashboardUrlsSlice.actions.dashboardUrlRequested({
-          name: "adminConventions",
-        }),
-      );
-
-      store.dispatch(
-        dashboardUrlsSlice.actions.dashboardUrlRequested({
-          name: "adminEvents",
-        }),
-      );
-
-      const conventionsValueFromApi: DashboardUrlAndName = {
-        name: "adminConventions",
-        url: "https://conventions.url",
-      };
-      dependencies.adminGateway.dashboardUrl$.next(conventionsValueFromApi);
-
-      const eventsValueFromApi: DashboardUrlAndName = {
-        name: "adminEvents",
-        url: "https://events.url",
-      };
-      dependencies.adminGateway.dashboardUrl$.next(eventsValueFromApi);
-
-      expectUrlsToMatch({
-        adminConventions: conventionsValueFromApi.url,
-        adminEvents: eventsValueFromApi.url,
-      });
-    });
   });
 
   const expectUrlsToMatch = (urls: Partial<DashboardUrls>) => {

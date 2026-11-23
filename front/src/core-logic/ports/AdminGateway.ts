@@ -1,5 +1,6 @@
 import type { Observable } from "rxjs";
 import type {
+  AdminEstablishmentListItemDto,
   AdminEventListItemDto,
   AgencyUserForListing,
   ApiConsumer,
@@ -12,6 +13,7 @@ import type {
   EstablishmentBatchReport,
   FormEstablishmentBatchDto,
   GetDashboardParams,
+  GetEstablishmentsForAdminParams,
   GetEventsForAdminParams,
   GetUsersFilters,
   NotificationsByKind,
@@ -73,6 +75,11 @@ export interface AdminGateway {
     consumerId: ApiConsumerId,
     token: ConnectedUserJwt,
   ): Observable<ApiConsumerJwt>;
+
+  getEstablishmentsForAdmin$(
+    params: GetEstablishmentsForAdminParams,
+    jwt: ConnectedUserJwt,
+  ): Observable<DataWithPagination<AdminEstablishmentListItemDto>>;
 
   banEstablishment$(
     banEstablishmentPayload: BanEstablishmentPayload,
