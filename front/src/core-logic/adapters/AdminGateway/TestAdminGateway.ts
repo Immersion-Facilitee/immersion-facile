@@ -1,5 +1,6 @@
 import { type Observable, Subject } from "rxjs";
 import type {
+  AdminEstablishmentListItemDto,
   AdminEventListItemDto,
   AgencyUserForListing,
   ApiConsumer,
@@ -11,6 +12,7 @@ import type {
   DataWithPagination,
   EstablishmentBatchReport,
   FormEstablishmentBatchDto,
+  GetEstablishmentsForAdminParams,
   GetEventsForAdminParams,
   GetUsersFilters,
   NotificationsByKind,
@@ -50,6 +52,10 @@ export class TestAdminGateway implements AdminGateway {
 
   public banEstablishmentResponse$ = new Subject<void>();
 
+  public getEstablishmentsForAdminResponse$ = new Subject<
+    DataWithPagination<AdminEstablishmentListItemDto>
+  >();
+
   public listUsersResponse$ = new Subject<
     UserWithNumberOfAgenciesAndEstablishments[]
   >();
@@ -63,6 +69,13 @@ export class TestAdminGateway implements AdminGateway {
     this.setFeatureFlagLastCalledWith = params;
     return this.setFeatureFlagResponse$;
   };
+
+  public getEstablishmentsForAdmin$(
+    _params: GetEstablishmentsForAdminParams,
+    _jwt: ConnectedUserJwt,
+  ): Observable<DataWithPagination<AdminEstablishmentListItemDto>> {
+    return this.getEstablishmentsForAdminResponse$;
+  }
 
   public addEstablishmentBatch$(
     _establishmentBatch: FormEstablishmentBatchDto,
