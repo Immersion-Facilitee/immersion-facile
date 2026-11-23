@@ -2,6 +2,7 @@ import { fr } from "@codegouvfr/react-dsfr";
 import type { ReactNode } from "react";
 import { ContentCard } from "react-design-system";
 import {
+  type ImmersionActivities,
   makeAppellationInformationUrl,
   makeNafClassInformationUrl,
   type OfferDto,
@@ -21,6 +22,11 @@ type JobInformationLink = {
   label: string;
   href: string;
 };
+
+const getImmersionActivities = ({
+  appellations,
+}: OfferDto): ImmersionActivities | undefined =>
+  appellations.length === 1 ? appellations[0].immersionActivities : undefined;
 
 export const SearchResultJob = ({
   searchResult,
@@ -60,11 +66,26 @@ export const SearchResultJob = ({
       {label}
     </a>
   );
+  const immersionActivities = getImmersionActivities(searchResult);
+  const immersionActivitiesSection = immersionActivities ? (
+    <>
+      <h3 className={fr.cx("fr-text--md", "fr-mb-1w")}>
+        {searchResultContent.job.immersionActivitiesTitle}
+      </h3>
+      <p className={fr.cx("fr-mb-0")}>{immersionActivities}</p>
+    </>
+  ) : null;
 
   if (asAccordion)
     return (
       <ContentCard title={title} accordionId={searchResultIds.jobAccordion}>
-        <ul className={fr.cx("fr-raw-list")}>
+        {immersionActivitiesSection}
+        <ul
+          className={fr.cx(
+            "fr-raw-list",
+            immersionActivitiesSection && "fr-mt-2w",
+          )}
+        >
           {links.map((link, index) => (
             <li key={link.id} className={fr.cx(index > 0 && "fr-mt-1w")}>
               {renderLink(link)}
@@ -80,6 +101,10 @@ export const SearchResultJob = ({
       titleAside={links.map((link, index) =>
         renderLink(link, fr.cx(index < links.length - 1 && "fr-mr-2w")),
       )}
-    />
+    >
+      {immersionActivitiesSection && (
+        <div className={fr.cx("fr-mt-2w")}>{immersionActivitiesSection}</div>
+      )}
+    </ContentCard>
   );
 };
