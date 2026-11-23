@@ -43,6 +43,7 @@ export const OfferEditionForm = ({
           !!errors.romeLabel
         }
         hasRemoteWorkModeError={!!errors.remoteWorkMode}
+        hasImmersionActivitiesError={!!errors.immersionActivities}
       />
       <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
         Enregistrer les modifications
