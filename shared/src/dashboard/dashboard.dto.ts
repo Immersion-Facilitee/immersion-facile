@@ -27,10 +27,7 @@ export const agencyDashboardNames = [
   "establishmentManagement",
 ] as const;
 
-export const adminDashboardNames = [
-  "adminConventions",
-  "adminEstablishments",
-] as const;
+export const adminDashboardNames = ["adminConventions"] as const;
 
 export type AdminDashboardName = (typeof adminDashboardNames)[number];
 

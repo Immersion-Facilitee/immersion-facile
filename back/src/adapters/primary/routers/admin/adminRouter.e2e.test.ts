@@ -116,17 +116,18 @@ describe("Admin router", () => {
   describe(`${displayRouteName(
     adminRoutes.getDashboardUrl,
   )} Get dashboard Absolute Url`, () => {
-    it("200 - Gets the absolute Url of the establishments dashboard", async () => {
+    it("200 - Gets the absolute Url of the conventions dashboard", async () => {
       const response = await sharedRequest.getDashboardUrl({
-        urlParams: { dashboardName: "adminEstablishments" },
+        urlParams: { dashboardName: "adminConventions" },
         headers: { authorization: backOfficeAdminToken },
         queryParams: {},
       });
+
       expectHttpResponseToEqual(response, {
         status: 200,
         body: {
-          name: "adminEstablishments",
-          url: `http://stubDashboard/adminEstablishments/${gateways.timeGateway.now()}`,
+          name: "adminConventions",
+          url: `http://stubDashboard/adminConventions/${gateways.timeGateway.now()}`,
         },
       });
     });
