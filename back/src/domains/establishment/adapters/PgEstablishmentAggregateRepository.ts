@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { sql } from "kysely";
+import { type InsertObject, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 import { equals, isEmpty } from "ramda";
 import {
@@ -26,6 +26,7 @@ import {
   jsonStripNulls,
   type KyselyDb,
 } from "../../../config/pg/kysely/kyselyUtils";
+import type { Database } from "../../../config/pg/kysely/model/database";
 import { createLogger } from "../../../utils/logger";
 import { getOrCreatePhoneIds } from "../../core/phone-number/adapters/pgPhoneHelper";
 import type { EstablishmentAggregate } from "../entities/EstablishmentAggregate";
@@ -110,8 +111,7 @@ export class PgEstablishmentAggregateRepository
       .insertInto("immersion_offers")
       .values(
         offersWithSiret.map((offerWithSiret) => ({
-          appellation_code: Number.parseInt(offerWithSiret.appellationCode, 10),
-          remote_work_mode: offerWithSiret.remoteWorkMode,
+          ...makeImmersionOfferValues(offerWithSiret),
           siret: offerWithSiret.siret,
           created_at: sql`${offerWithSiret.createdAt.toISOString()}`,
         })),
@@ -681,12 +681,18 @@ export class PgEstablishmentAggregateRepository
       await this.transaction
         .insertInto("immersion_offers")
         .values(
-          offersToAdd.map((offerToAdd) => ({
-            appellation_code: Number.parseInt(offerToAdd.appellationCode, 10),
-            remote_work_mode: offerToAdd.remoteWorkMode,
-            created_at: sql`${offerToAdd.createdAt.toISOString()}`,
-            siret,
-          })),
+          offersToAdd.map((offerToAdd) => {
+            const createdAt =
+              existingOffers.find(
+                ({ appellationCode }) =>
+                  appellationCode === offerToAdd.appellationCode,
+              )?.createdAt ?? offerToAdd.createdAt;
+            return {
+              ...makeImmersionOfferValues(offerToAdd),
+              created_at: sql`${createdAt.toISOString()}`,
+              siret,
+            };
+          }),
         )
         .execute();
   }
@@ -722,9 +728,19 @@ export class PgEstablishmentAggregateRepository
   }
 }
 
-const offersEqual = (a: OfferEntity, b: OfferEntity) =>
-  a.appellationCode === b.appellationCode &&
-  a.remoteWorkMode === b.remoteWorkMode;
+const makeImmersionOfferValues = (
+  offer: OfferEntity,
+): Omit<
+  InsertObject<Database, "immersion_offers">,
+  "siret" | "created_at"
+> => ({
+  appellation_code: Number.parseInt(offer.appellationCode, 10),
+  remote_work_mode: offer.remoteWorkMode,
+  immersion_activities: offer.immersionActivities ?? null,
+});
+
+const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
+  equals(makeImmersionOfferValues(a), makeImmersionOfferValues(b));
 
 const objectsDeepEqual = <T>(a: T, b: T) =>
   equals(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))); // replacing with clone() would does not work here
@@ -920,6 +936,7 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
                   romeCode: ref("pad.code_rome"),
                   romeLabel: ref("prd.libelle_rome"),
                   remoteWorkMode: ref("io.remote_work_mode"),
+                  immersionActivities: ref("io.immersion_activities"),
                   appellationCode: sql<string>`${ref(
                     "io.appellation_code",
                   )}::text`,
