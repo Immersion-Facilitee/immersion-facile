@@ -29,6 +29,7 @@ import {
 import { PgUserRepository } from "../../core/authentication/connected-user/adapters/PgUserRepository";
 import { phoneNumbersExist } from "../../core/phone-number/adapters/pgPhoneHelper";
 import type { EstablishmentAggregate } from "../entities/EstablishmentAggregate";
+import type { OfferEntity } from "../entities/OfferEntity";
 import type { GeoParams } from "../entities/SearchMadeEntity";
 import {
   defaultNafCode,
@@ -302,6 +303,52 @@ describe("PgEstablishmentAggregateRepository", () => {
                 }),
             ),
           });
+        });
+      });
+
+      describe("immersion activities", () => {
+        it("returns immersion activities of each appellation when provided", async () => {
+          const cartographeWithImmersionActivities: OfferEntity = {
+            ...cartographeImmersionOffer,
+            immersionActivities:
+              "Réaliser des relevés de terrain\nMettre à jour les cartes",
+          };
+          await pgEstablishmentAggregateRepository.insertEstablishmentAggregate(
+            new EstablishmentAggregateBuilder()
+              .withEstablishmentSiret("11111111111111")
+              .withOffers([
+                cartographeWithImmersionActivities,
+                analysteEnGeomatiqueImmersionOffer,
+              ])
+              .withUserRights([osefUserRight])
+              .build(),
+          );
+
+          const { data } = await pgEstablishmentAggregateRepository.getOffers({
+            pagination: { page: 1, perPage: 20 },
+            sort: defaultSort,
+            filters: defaultFilters,
+          });
+
+          expectToEqual(
+            data.map(({ appellations }) => appellations),
+            [
+              [
+                {
+                  appellationCode:
+                    analysteEnGeomatiqueImmersionOffer.appellationCode,
+                  appellationLabel:
+                    analysteEnGeomatiqueImmersionOffer.appellationLabel,
+                },
+                {
+                  appellationCode: cartographeImmersionOffer.appellationCode,
+                  appellationLabel: cartographeImmersionOffer.appellationLabel,
+                  immersionActivities:
+                    "Réaliser des relevés de terrain\nMettre à jour les cartes",
+                },
+              ],
+            ],
+          );
         });
       });
 
@@ -2653,6 +2700,13 @@ describe("PgEstablishmentAggregateRepository", () => {
         .withEmail("email2@mail.com")
         .build();
 
+      const offerWithoutImmersionActivities = new OfferEntityBuilder().build();
+      const offerWithImmersionActivities: OfferEntity = {
+        ...offerWithoutImmersionActivities,
+        immersionActivities:
+          "Participer à la fabrication des pains\nObserver le pétrissage",
+      };
+
       const updatedAt = new Date();
       const aquisition: WithAcquisition = {
         acquisitionCampaign: "my-campaign",
@@ -2895,6 +2949,28 @@ describe("PgEstablishmentAggregateRepository", () => {
             .withEstablishmentUpdatedAt(updatedAt)
             .build(),
           title: "update user right phone number",
+        },
+        {
+          originalEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithoutImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          updatedEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          title: "adds immersion activities to an existing offer",
+        },
+        {
+          originalEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          updatedEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithoutImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          title: "removes immersion activities of an existing offer",
         },
       ] satisfies {
         originalEstablishment: EstablishmentAggregate;
