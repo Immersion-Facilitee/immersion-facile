@@ -26,6 +26,7 @@ export const BusinessAddressesSection = ({
   const formContents = getFormFields();
 
   if (
+    formValues.offers.length > 0 &&
     formValues.offers.every((offer) => offer.remoteWorkMode === "FULL_REMOTE")
   )
     return null;
