@@ -2,9 +2,11 @@ import { type ReactNode, useEffect } from "react";
 import { Loader } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
+  type ActiveOtpSession,
   decodeMagicLinkJwtWithoutSignatureCheck,
   type frontRoutes,
-  type OtpJwt,
+  type GetOtpSessionQueryParams,
+  type OtpDomainJwtPayload,
   type OtpJwtPayload,
 } from "shared";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
@@ -13,9 +15,13 @@ import { useAppSelector } from "src/app/hooks/reduxHooks";
 import { OtpChallengePage } from "src/app/pages/auth/OtpChallengePage";
 import { frontErrors } from "src/app/pages/error/front-errors";
 import type { FeedbackTopic } from "src/core-logic/domain/feedback/feedback.content";
-import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
+import {
+  type Feedback,
+  feedbackSlice,
+} from "src/core-logic/domain/feedback/feedback.slice";
 import { otpSessionSelectors } from "src/core-logic/domain/otpSession/otpSession.selectors";
 import { otpSessionSlice } from "src/core-logic/domain/otpSession/otpSession.slice";
+import { match } from "ts-pattern";
 import type { Route } from "type-route";
 
 const otpSessionFeedbackTopic: FeedbackTopic = "otp-session";
@@ -37,35 +43,32 @@ export const OtpPrivateRoute = ({
   route,
   children,
 }: OtpPrivateRouteProps): JSX.Element => {
-  const jwt = route.params.jwt;
-
-  if (!jwt || !isOtpJwt(jwt)) return <>{children}</>;
-
-  return <OtpSessionGuard jwt={jwt}>{children}</OtpSessionGuard>;
-};
-
-type OtpSessionGuardProps = {
-  jwt: OtpJwt;
-  children: ReactNode;
-};
-
-const OtpSessionGuard = ({
-  jwt,
-  children,
-}: OtpSessionGuardProps): JSX.Element => {
   const dispatch = useDispatch();
-  const { purpose, subject } =
-    decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(jwt);
-  const { conventionId } = subject;
   const activeSession = useAppSelector(otpSessionSelectors.activeSession);
-  const isOtpRequired = useAppSelector(otpSessionSelectors.isOtpRequired);
+  const isLoading = useAppSelector(otpSessionSelectors.isLoading);
   const otpSessionFeedback = useFeedbackTopic(otpSessionFeedbackTopic);
 
+  const jwt = route.params.jwt;
+  const otpJwt = jwt && isOtpJwt(jwt) ? jwt : undefined;
+
   useEffect(() => {
+    if (!otpJwt) return;
+
+    const otpSessionQueryParams: GetOtpSessionQueryParams = match(
+      decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt),
+    )
+      .with(
+        { purpose: "manageConvention" },
+        ({ subject }): GetOtpSessionQueryParams => ({
+          purpose: "manageConvention",
+          conventionId: subject.conventionId,
+        }),
+      )
+      .exhaustive();
+
     dispatch(
       otpSessionSlice.actions.otpSessionRequested({
-        purpose,
-        conventionId,
+        ...otpSessionQueryParams,
         feedbackTopic: otpSessionFeedbackTopic,
       }),
     );
@@ -75,17 +78,58 @@ const OtpSessionGuard = ({
         feedbackSlice.actions.clearFeedbackTopics([otpSessionFeedbackTopic]),
       );
     };
-  }, [dispatch, purpose, conventionId]);
+  }, [dispatch, otpJwt]);
 
-  if (otpSessionFeedback?.level === "error")
-    throw frontErrors.convention.otpSessionRefused({
-      conventionId,
-      errorMessage: otpSessionFeedback.message,
-    });
+  if (!otpJwt) return <>{children}</>;
 
-  if (activeSession?.conventionId === conventionId) return <>{children}</>;
+  const otpJwtPayload =
+    decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt);
 
-  if (isOtpRequired) return <OtpChallengePage jwt={jwt} />;
+  throwIfOtpSessionRefused({ otpJwtPayload, otpSessionFeedback });
 
-  return <Loader />;
+  if (isLoading) return <Loader />;
+
+  if (
+    activeSession &&
+    isActiveSessionMatchingOtpJwtPayload({ activeSession, otpJwtPayload })
+  )
+    return <>{children}</>;
+
+  return <OtpChallengePage jwt={otpJwt} />;
+};
+
+const isActiveSessionMatchingOtpJwtPayload = ({
+  activeSession,
+  otpJwtPayload,
+}: {
+  activeSession: ActiveOtpSession;
+  otpJwtPayload: OtpDomainJwtPayload;
+}): boolean =>
+  match(otpJwtPayload)
+    .with(
+      { purpose: "manageConvention" },
+      ({ subject }) =>
+        activeSession.purpose === "manageConvention" &&
+        activeSession.conventionId === subject.conventionId &&
+        activeSession.role === subject.role,
+    )
+    .exhaustive();
+
+const throwIfOtpSessionRefused = ({
+  otpJwtPayload,
+  otpSessionFeedback,
+}: {
+  otpJwtPayload: OtpDomainJwtPayload;
+  otpSessionFeedback: Feedback | undefined;
+}): void => {
+  if (otpSessionFeedback?.level !== "error") return;
+
+  throw match(otpJwtPayload)
+    .with({ purpose: "manageConvention" }, ({ subject }) =>
+      frontErrors.convention.otpSessionRefused({
+        conventionId: subject.conventionId,
+        errorMessage: otpSessionFeedback.message,
+      }),
+    )
+    .exhaustive();
 };
