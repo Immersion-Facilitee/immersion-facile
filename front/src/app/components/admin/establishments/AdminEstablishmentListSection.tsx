@@ -166,7 +166,8 @@ const makeAdminEstablishmentListLine = (
     size="small"
     priority="secondary"
     linkProps={{
-      ...frontRoutes.adminEstablishments({ siret: establishment.siret }).link,
+      ...frontRoutes.adminEstablishmentOffers({ siret: establishment.siret })
+        .link,
       title: `Piloter l'établissement ${establishment.name}`,
     }}
   >
