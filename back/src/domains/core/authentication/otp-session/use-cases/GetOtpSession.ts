@@ -40,6 +40,7 @@ export const makeGetOtpSession = useCaseBuilder("GetOtpSession")
         .with(
           { purpose: "manageConvention" },
           { purpose: "accessAssessment" },
+          { purpose: "fillAssessment" },
           async ({ subject }): Promise<ActiveOtpSession> => {
             const { conventionId, role, emailHash } = subject;
 

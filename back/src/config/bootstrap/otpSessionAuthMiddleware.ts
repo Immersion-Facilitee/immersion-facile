@@ -26,6 +26,7 @@ export const makeOtpSessionAuthMiddleware =
           .with(
             { purpose: "manageConvention" },
             { purpose: "accessAssessment" },
+            { purpose: "fillAssessment" },
             ({ subject }) => {
               const { conventionId, role, emailHash } = subject;
 

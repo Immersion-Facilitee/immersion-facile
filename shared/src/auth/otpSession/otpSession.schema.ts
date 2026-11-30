@@ -38,6 +38,10 @@ export const getOtpSessionQueryParamsSchema: ZodSchemaWithInputMatchingOutput<Ge
       purpose: z.literal("accessAssessment"),
       conventionId: conventionIdSchema,
     }),
+    z.object({
+      purpose: z.literal("fillAssessment"),
+      conventionId: conventionIdSchema,
+    }),
   ]);
 
 export const activeOtpSessionSchema: ZodSchemaWithInputMatchingOutput<ActiveOtpSession> =
@@ -50,6 +54,12 @@ export const activeOtpSessionSchema: ZodSchemaWithInputMatchingOutput<ActiveOtpS
     }),
     z.object({
       purpose: z.literal("accessAssessment"),
+      conventionId: conventionIdSchema,
+      role: conventionActorRoleSchema,
+      expiresAt: dateTimeIsoStringSchema,
+    }),
+    z.object({
+      purpose: z.literal("fillAssessment"),
       conventionId: conventionIdSchema,
       role: conventionActorRoleSchema,
       expiresAt: dateTimeIsoStringSchema,

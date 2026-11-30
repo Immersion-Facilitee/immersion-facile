@@ -319,42 +319,47 @@ const onOtpDomainJwtPayload = async ({
   deps: Deps;
 }): Promise<void> =>
   match(purpose)
-    .with("manageConvention", "accessAssessment", async (): Promise<void> => {
-      const convention = await uow.conventionRepository.getById(
-        subject.conventionId,
-      );
+    .with(
+      "manageConvention",
+      "accessAssessment",
+      "fillAssessment",
+      async (): Promise<void> => {
+        const convention = await uow.conventionRepository.getById(
+          subject.conventionId,
+        );
 
-      if (!convention)
-        throw errors.convention.notFound({
-          conventionId: subject.conventionId,
+        if (!convention)
+          throw errors.convention.notFound({
+            conventionId: subject.conventionId,
+          });
+
+        const actor = getConventionActorMatchingEmailHashOrThrow({
+          convention,
+          emailHash: subject.emailHash,
+          role: subject.role,
         });
 
-      const actor = getConventionActorMatchingEmailHashOrThrow({
-        convention,
-        emailHash: subject.emailHash,
-        role: subject.role,
-      });
-
-      await sendTokenRenewal({
-        uow,
-        email: actor.email,
-        followedIds: {
-          conventionId: convention.id,
-          agencyId: convention.agencyId,
-          establishmentSiret: convention.siret,
-        },
-        params: {
-          conventionId: convention.id,
-          internshipKind: convention.internshipKind,
-          link: deps.generateOtpLinkUrl({
-            purpose,
-            subject,
-            now: deps.timeGateway.now(),
-          }),
-        },
-        deps,
-      });
-    })
+        await sendTokenRenewal({
+          uow,
+          email: actor.email,
+          followedIds: {
+            conventionId: convention.id,
+            agencyId: convention.agencyId,
+            establishmentSiret: convention.siret,
+          },
+          params: {
+            conventionId: convention.id,
+            internshipKind: convention.internshipKind,
+            link: deps.generateOtpLinkUrl({
+              purpose,
+              subject,
+              now: deps.timeGateway.now(),
+            }),
+          },
+          deps,
+        });
+      },
+    )
     .exhaustive();
 
 const sendTokenRenewal = async ({

@@ -1117,5 +1117,44 @@ describe("RenewExpiredJwt use case", () => {
         });
       });
     });
+
+    describe("fillAssessment", () => {
+      it("sends a renewed link to the assessment form page", async () => {
+        const subject: ConventionActorOtpSubject = {
+          conventionId: validConvention.id,
+          role: "establishment-tutor",
+          emailHash: makeEmailHash(validConvention.establishmentTutor.email),
+        };
+
+        await useCase.execute({
+          kind: "otp",
+          expiredJwt: generateOtpJwt(
+            createOtpJwtPayload({
+              purpose: "fillAssessment",
+              subject,
+              now: subDays(timeGateway.now(), 200),
+            }),
+          ),
+        });
+
+        expectSavedNotificationsAndEvents({
+          emails: [
+            {
+              kind: "LINK_RENEWAL",
+              recipients: [validConvention.establishmentTutor.email],
+              params: {
+                conventionId: validConvention.id,
+                internshipKind: validConvention.internshipKind,
+                link: fakeGenerateOtpLinkUrlFn({
+                  purpose: "fillAssessment",
+                  subject,
+                  now: timeGateway.now(),
+                }),
+              },
+            },
+          ],
+        });
+      });
+    });
   });
 });

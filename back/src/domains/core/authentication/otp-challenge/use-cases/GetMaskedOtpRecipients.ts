@@ -25,6 +25,7 @@ export const makeGetMaskedOtpRecipients = useCaseBuilder(
       .with(
         "manageConvention",
         "accessAssessment",
+        "fillAssessment",
         async (): Promise<MaskedOtpRecipients> => {
           const { conventionId, emailHash, role } = currentUser.subject;
 
