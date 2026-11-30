@@ -214,7 +214,7 @@ export const ConventionFormWrapper = ({
     route,
     conventionAccess,
     fetchedConvention,
-    isSignatoryAfterUpdate: signatoryData.signatory !== null,
+    hasRightsOnConventionAfterUpdate: signatoryData.signatory !== null,
   });
 
   if (routeConventionDraftId && fetchConventionDraftError) {
@@ -685,21 +685,21 @@ const getRouteToRedirectAfterSubmit = ({
   route,
   conventionAccess,
   fetchedConvention,
-  isSignatoryAfterUpdate,
+  hasRightsOnConventionAfterUpdate,
 }: {
   mode: ConventionFormMode;
   userRolesOnConvention: Role[];
   route: SupportedConventionRoutes;
   conventionAccess: ConventionAccess | undefined;
   fetchedConvention: { id: string } | null;
-  isSignatoryAfterUpdate: boolean;
+  hasRightsOnConventionAfterUpdate: boolean;
 }) =>
   match({
     mode,
     userRolesOnConvention,
     route,
     fetchedConvention,
-    isSignatoryAfterUpdate,
+    hasRightsOnConventionAfterUpdate,
   })
     .with(
       {
@@ -708,12 +708,12 @@ const getRouteToRedirectAfterSubmit = ({
           roles.some((role) => isSignatory(role)),
         ),
         fetchedConvention: { id: P.string },
-        isSignatoryAfterUpdate: false,
+        hasRightsOnConventionAfterUpdate: false,
       },
       ({ fetchedConvention }) =>
         frontRoutes.conventionConfirmation({
           conventionId: fetchedConvention.id,
-          isSignatoryAfterUpdate: false,
+          hasRightsOnConventionAfterUpdate: false,
         }),
     )
     .with({ fetchedConvention: null }, () => undefined)
