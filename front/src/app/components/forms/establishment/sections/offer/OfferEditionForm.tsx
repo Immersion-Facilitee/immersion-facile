@@ -1,5 +1,7 @@
 import Button from "@codegouvfr/react-dsfr/Button";
-import { type ReactNode, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ReactNode } from "react";
+import { useForm } from "react-hook-form";
 import {
   type EstablishmentFormOffer,
   establishmentFormOfferSchema,
@@ -7,9 +9,7 @@ import {
 import {
   type CurrentOffer,
   OfferFields,
-  offerFieldsErrorsFromIssues,
 } from "src/app/components/forms/establishment/sections/offer/OfferFields";
-import type { $ZodIssue } from "zod/v4/core";
 
 export const OfferEditionForm = ({
   submitButtonId,
@@ -20,26 +20,29 @@ export const OfferEditionForm = ({
   initialOffer: CurrentOffer;
   onOfferSubmitted: (offer: EstablishmentFormOffer) => void;
 }): ReactNode => {
-  const [offer, setOffer] = useState(initialOffer);
-  const [issues, setIssues] = useState<$ZodIssue[]>([]);
+  const {
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<EstablishmentFormOffer>({
+    defaultValues: initialOffer,
+    resolver: zodResolver(establishmentFormOfferSchema),
+  });
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const result = establishmentFormOfferSchema.safeParse(offer);
-        if (!result.success) return setIssues(result.error.issues);
-        onOfferSubmitted(result.data);
-      }}
-    >
+    <form onSubmit={handleSubmit(onOfferSubmitted)}>
       <OfferFields
         mode="edit"
-        offer={offer}
-        onOfferChange={(offer) => {
-          setIssues([]);
-          setOffer(offer);
-        }}
-        {...offerFieldsErrorsFromIssues(issues)}
+        offer={watch()}
+        onOfferChange={(offer) => reset(offer)}
+        hasAppellationError={
+          !!errors.appellationCode ||
+          !!errors.appellationLabel ||
+          !!errors.romeCode ||
+          !!errors.romeLabel
+        }
+        hasRemoteWorkModeError={!!errors.remoteWorkMode}
       />
       <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
         Enregistrer les modifications
