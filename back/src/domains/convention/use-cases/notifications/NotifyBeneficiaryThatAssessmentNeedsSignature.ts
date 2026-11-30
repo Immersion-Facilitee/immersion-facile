@@ -1,16 +1,16 @@
 import {
   errors,
-  frontRoutes,
   getDisplayedBusinessName,
   getFormattedFirstnameAndLastname,
-  makeRouteAbsoluteUrl,
   type WithAssessmentDto,
   type WithConventionDto,
   withAssessmentSchema,
   withConventionSchema,
 } from "shared";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
+import type { GenerateOtpLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../../utils/jwt";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
+import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
 
 export type NotifyBeneficiaryThatAssessmentNeedsSignature = ReturnType<
@@ -27,7 +27,8 @@ export const makeNotifyBeneficiaryThatAssessmentNeedsSignature = useCaseBuilder(
   .withCurrentUser<void>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    config: AppConfig;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
+    timeGateway: TimeGateway;
   }>()
   .build(async ({ uow, inputParams, deps }) => {
     const convention = await uow.conventionRepository.getById(
@@ -69,13 +70,14 @@ export const makeNotifyBeneficiaryThatAssessmentNeedsSignature = useCaseBuilder(
           }),
           businessName: getDisplayedBusinessName(convention),
           internshipKind: convention.internshipKind,
-          assessmentSignatureLink: makeRouteAbsoluteUrl({
-            route: frontRoutes.assessmentDocument({
+          assessmentSignatureLink: deps.generateOtpLinkUrl({
+            purpose: "accessAssessment",
+            subject: {
               conventionId: convention.id,
-              loginPersona: "beneficiary",
-              email: beneficiary.email,
-            }),
-            baseUrl: deps.config.immersionFacileBaseUrl,
+              role: "beneficiary",
+              emailHash: makeEmailHash(beneficiary.email),
+            },
+            now: deps.timeGateway.now(),
           }),
           ...(createdBy ? { createdBy } : {}),
         },

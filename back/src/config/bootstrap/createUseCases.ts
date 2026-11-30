@@ -875,7 +875,7 @@ export const createUseCases = ({
         uowPerformer,
         deps: {
           saveNotificationAndRelatedEvent,
-          generateLink: generateConventionMagicLinkUrl,
+          generateOtpLinkUrl,
           timeGateway,
         },
       }),
@@ -951,7 +951,8 @@ export const createUseCases = ({
         uowPerformer,
         deps: {
           saveNotificationAndRelatedEvent,
-          config,
+          generateOtpLinkUrl,
+          timeGateway,
         },
       }),
     notifyBeneficiaryThatAssessmentNeedsSignature:
@@ -959,7 +960,8 @@ export const createUseCases = ({
         uowPerformer,
         deps: {
           saveNotificationAndRelatedEvent,
-          config,
+          generateOtpLinkUrl,
+          timeGateway,
         },
       }),
     notifyActorsThatAssessmentDeleted: makeNotifyActorsThatAssessmentDeleted({
@@ -1135,6 +1137,7 @@ export const createUseCases = ({
         config,
         saveNotificationAndRelatedEvent,
         generateConventionMagicLinkUrl,
+        generateOtpLinkUrl,
         shortLinkIdGeneratorGateway: gateways.shortLinkGenerator,
         createNewEvent,
       },

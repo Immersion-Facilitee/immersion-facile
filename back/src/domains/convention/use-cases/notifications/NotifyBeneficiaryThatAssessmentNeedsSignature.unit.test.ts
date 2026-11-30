@@ -5,13 +5,11 @@ import {
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
-  frontRoutes,
   getFormattedFirstnameAndLastname,
-  makeRouteAbsoluteUrl,
 } from "shared";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
-import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../../utils/agency";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -45,22 +43,23 @@ const assessment: AssessmentDto = {
 };
 
 describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
+  const now = new Date("2025-01-10T08:00:00.000Z");
   let uow: InMemoryUnitOfWork;
   let usecase: NotifyBeneficiaryThatAssessmentNeedsSignature;
   let expectSavedNotificationsAndEvents: ExpectSavedNotificationsAndEvents;
-  let config: AppConfig;
 
   beforeEach(() => {
     uow = createInMemoryUow();
-    config = new AppConfigBuilder({}).build();
+    const timeGateway = new CustomTimeGateway(now);
     usecase = makeNotifyBeneficiaryThatAssessmentNeedsSignature({
       uowPerformer: new InMemoryUowPerformer(uow),
       deps: {
         saveNotificationAndRelatedEvent: makeSaveNotificationAndRelatedEvent(
           new UuidV4Generator(),
-          new CustomTimeGateway(),
+          timeGateway,
         ),
-        config,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
+        timeGateway,
       },
     });
     expectSavedNotificationsAndEvents = makeExpectSavedNotificationsAndEvents(
@@ -135,13 +134,16 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
-            assessmentSignatureLink: makeRouteAbsoluteUrl({
-              route: frontRoutes.assessmentDocument({
+            assessmentSignatureLink: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
                 conventionId: convention.id,
-                loginPersona: "beneficiary",
-                email: convention.signatories.beneficiary.email,
-              }),
-              baseUrl: config.immersionFacileBaseUrl,
+                role: "beneficiary",
+                emailHash: makeEmailHash(
+                  convention.signatories.beneficiary.email,
+                ),
+              },
+              now,
             }),
           },
           recipients: [convention.signatories.beneficiary.email],
@@ -188,13 +190,16 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
-            assessmentSignatureLink: makeRouteAbsoluteUrl({
-              route: frontRoutes.assessmentDocument({
+            assessmentSignatureLink: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
                 conventionId: convention.id,
-                loginPersona: "beneficiary",
-                email: convention.signatories.beneficiary.email,
-              }),
-              baseUrl: config.immersionFacileBaseUrl,
+                role: "beneficiary",
+                emailHash: makeEmailHash(
+                  convention.signatories.beneficiary.email,
+                ),
+              },
+              now,
             }),
             createdBy,
           },
