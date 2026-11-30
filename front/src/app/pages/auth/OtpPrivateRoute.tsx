@@ -64,6 +64,13 @@ export const OtpPrivateRoute = ({
           conventionId: subject.conventionId,
         }),
       )
+      .with(
+        { purpose: "accessAssessment" },
+        ({ subject }): GetOtpSessionQueryParams => ({
+          purpose: "accessAssessment",
+          conventionId: subject.conventionId,
+        }),
+      )
       .exhaustive();
 
     dispatch(
@@ -108,8 +115,9 @@ const isActiveSessionMatchingOtpJwtPayload = ({
   match(otpJwtPayload)
     .with(
       { purpose: "manageConvention" },
-      ({ subject }) =>
-        activeSession.purpose === "manageConvention" &&
+      { purpose: "accessAssessment" },
+      ({ purpose, subject }) =>
+        activeSession.purpose === purpose &&
         activeSession.conventionId === subject.conventionId &&
         activeSession.role === subject.role,
     )
@@ -127,6 +135,12 @@ const throwIfOtpSessionRefused = ({
   throw match(otpJwtPayload)
     .with({ purpose: "manageConvention" }, ({ subject }) =>
       frontErrors.convention.otpSessionRefused({
+        conventionId: subject.conventionId,
+        errorMessage: otpSessionFeedback.message,
+      }),
+    )
+    .with({ purpose: "accessAssessment" }, ({ subject }) =>
+      frontErrors.assessment.otpSessionRefused({
         conventionId: subject.conventionId,
         errorMessage: otpSessionFeedback.message,
       }),

@@ -12,7 +12,7 @@ import {
 } from "../../utils/string.schema";
 import type { ZodSchemaWithInputMatchingOutput } from "../../zodUtils";
 import {
-  type ManageConventionSubject,
+  type ConventionActorOtpSubject,
   type MaskedOtpRecipients,
   OTP_CODE_LENGTH,
   type OtpChallenge,
@@ -27,7 +27,7 @@ import {
 export const otpChallengePurposeSchema: ZodSchemaWithInputMatchingOutput<OtpChallengePurpose> =
   z.enum(otpChallengePurposes);
 
-const manageConventionSubjectSchema: ZodSchemaWithInputMatchingOutput<ManageConventionSubject> =
+const conventionActorOtpSubjectSchema: ZodSchemaWithInputMatchingOutput<ConventionActorOtpSubject> =
   z.object({
     conventionId: conventionIdSchema,
     role: conventionActorRoleSchema,
@@ -36,7 +36,7 @@ const manageConventionSubjectSchema: ZodSchemaWithInputMatchingOutput<ManageConv
 
 export const otpChallengeSubjectSchema: ZodSchemaWithInputMatchingOutput<
   OtpChallenge["subject"]
-> = manageConventionSubjectSchema;
+> = conventionActorOtpSubjectSchema;
 
 export const otpChallengeIdSchema: ZodSchemaWithInputMatchingOutput<OtpChallengeId> =
   zStringMinLength1Max255;

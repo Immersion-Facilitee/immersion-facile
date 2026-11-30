@@ -2,6 +2,7 @@ import { subDays } from "date-fns";
 import {
   AgencyDtoBuilder,
   ConnectedUserBuilder,
+  type ConventionActorOtpSubject,
   type ConventionActorRole,
   type ConventionDto,
   ConventionDtoBuilder,
@@ -14,7 +15,6 @@ import {
   expectToEqual,
   ForbiddenError,
   frontRoutes,
-  type ManageConventionSubject,
   type RenewExpiredJwtRequestDto,
   type ShortLinkId,
 } from "shared";
@@ -960,7 +960,7 @@ describe("RenewExpiredJwt use case", () => {
     describe("manageConvention", () => {
       describe("Wrong path", () => {
         it("throws when the convention does not exist", async () => {
-          const subject: ManageConventionSubject = {
+          const subject: ConventionActorOtpSubject = {
             conventionId: "11111111-1111-4111-8111-111111111111",
             role: "beneficiary",
             emailHash: makeEmailHash(
@@ -986,7 +986,7 @@ describe("RenewExpiredJwt use case", () => {
         });
 
         it("throws when the email hash does not match the actor email of the role in the convention", async () => {
-          const subject: ManageConventionSubject = {
+          const subject: ConventionActorOtpSubject = {
             conventionId: validConvention.id,
             role: "beneficiary",
             emailHash: makeEmailHash(
@@ -1037,7 +1037,7 @@ describe("RenewExpiredJwt use case", () => {
         ])(
           "sends a renewed link to the %s of the convention",
           async (role, email) => {
-            const subject: ManageConventionSubject = {
+            const subject: ConventionActorOtpSubject = {
               conventionId: validConvention.id,
               role,
               emailHash: makeEmailHash(email),
@@ -1074,6 +1074,47 @@ describe("RenewExpiredJwt use case", () => {
             expectToEqual(uow.shortLinkQuery.getShortLinks(), []);
           },
         );
+      });
+    });
+
+    describe("accessAssessment", () => {
+      it("sends a renewed link to the assessment document page", async () => {
+        const subject: ConventionActorOtpSubject = {
+          conventionId: validConvention.id,
+          role: "beneficiary",
+          emailHash: makeEmailHash(
+            validConvention.signatories.beneficiary.email,
+          ),
+        };
+
+        await useCase.execute({
+          kind: "otp",
+          expiredJwt: generateOtpJwt(
+            createOtpJwtPayload({
+              purpose: "accessAssessment",
+              subject,
+              now: subDays(timeGateway.now(), 200),
+            }),
+          ),
+        });
+
+        expectSavedNotificationsAndEvents({
+          emails: [
+            {
+              kind: "LINK_RENEWAL",
+              recipients: [validConvention.signatories.beneficiary.email],
+              params: {
+                conventionId: validConvention.id,
+                internshipKind: validConvention.internshipKind,
+                link: fakeGenerateOtpLinkUrlFn({
+                  purpose: "accessAssessment",
+                  subject,
+                  now: timeGateway.now(),
+                }),
+              },
+            },
+          ],
+        });
       });
     });
   });

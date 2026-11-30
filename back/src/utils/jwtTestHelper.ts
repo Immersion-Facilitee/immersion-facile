@@ -91,13 +91,18 @@ export const fakeGenerateEmailAuthCodeUrlFn: GenerateEmailAuthCodeUrl = ({
   ).toISOString(),
 });
 
+const fakeOtpRouteByPurpose = {
+  manageConvention: frontRoutes.manageConvention,
+  accessAssessment: frontRoutes.assessmentDocument,
+} as const;
+
 export const fakeGenerateOtpLinkUrlFn: GenerateOtpLinkUrl = ({
   purpose,
   subject,
   now,
 }) =>
   makeRouteAbsoluteUrl({
-    route: frontRoutes.manageConvention({
+    route: fakeOtpRouteByPurpose[purpose]({
       jwt: [
         purpose,
         subject.conventionId,

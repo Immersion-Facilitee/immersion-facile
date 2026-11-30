@@ -22,26 +22,31 @@ export const makeGetMaskedOtpRecipients = useCaseBuilder(
   .withOutput<MaskedOtpRecipients>()
   .build(async ({ currentUser, uow }) =>
     match(currentUser.purpose)
-      .with("manageConvention", async (): Promise<MaskedOtpRecipients> => {
-        const { conventionId, emailHash, role } = currentUser.subject;
+      .with(
+        "manageConvention",
+        "accessAssessment",
+        async (): Promise<MaskedOtpRecipients> => {
+          const { conventionId, emailHash, role } = currentUser.subject;
 
-        const convention = await uow.conventionRepository.getById(conventionId);
+          const convention =
+            await uow.conventionRepository.getById(conventionId);
 
-        if (!convention) throw errors.convention.notFound({ conventionId });
+          if (!convention) throw errors.convention.notFound({ conventionId });
 
-        const actor = getConventionActorMatchingEmailHashOrThrow({
-          convention,
-          emailHash,
-          role,
-        });
+          const actor = getConventionActorMatchingEmailHashOrThrow({
+            convention,
+            emailHash,
+            role,
+          });
 
-        return {
-          maskedEmail: maskEmail(actor.email),
-          maskedPhone: isValidMobilePhone(actor.phone)
-            ? maskPhone(actor.phone)
-            : null,
-        };
-      })
+          return {
+            maskedEmail: maskEmail(actor.email),
+            maskedPhone: isValidMobilePhone(actor.phone)
+              ? maskPhone(actor.phone)
+              : null,
+          };
+        },
+      )
       .exhaustive(),
   );
 

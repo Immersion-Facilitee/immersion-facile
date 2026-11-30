@@ -34,6 +34,10 @@ export type GetOtpSessionQueryParams<
       purpose: "manageConvention";
       conventionId: ConventionId;
     };
+    accessAssessment: {
+      purpose: "accessAssessment";
+      conventionId: ConventionId;
+    };
   }[P];
 }[K];
 
@@ -43,6 +47,12 @@ export type ActiveOtpSession<
   [P in K]: {
     manageConvention: {
       purpose: "manageConvention";
+      conventionId: ConventionId;
+      role: ConventionActorRole;
+      expiresAt: DateTimeIsoString;
+    };
+    accessAssessment: {
+      purpose: "accessAssessment";
       conventionId: ConventionId;
       role: ConventionActorRole;
       expiresAt: DateTimeIsoString;

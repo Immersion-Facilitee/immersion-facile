@@ -12,10 +12,13 @@ export const OTP_CODE_LENGTH = 4;
 
 export type OtpCode = Flavor<string, "OtpCode">;
 
-export const otpChallengePurposes = ["manageConvention"] as const;
+export const otpChallengePurposes = [
+  "manageConvention",
+  "accessAssessment",
+] as const;
 export type OtpChallengePurpose = (typeof otpChallengePurposes)[number];
 
-export type ManageConventionSubject = {
+export type ConventionActorOtpSubject = {
   conventionId: ConventionId;
   role: ConventionActorRole;
   emailHash: string;
@@ -23,7 +26,8 @@ export type ManageConventionSubject = {
 
 export type OtpChallengeSubjectByPurpose = {
   [K in OtpChallengePurpose]: {
-    manageConvention: ManageConventionSubject;
+    manageConvention: ConventionActorOtpSubject;
+    accessAssessment: ConventionActorOtpSubject;
   }[K];
 };
 
