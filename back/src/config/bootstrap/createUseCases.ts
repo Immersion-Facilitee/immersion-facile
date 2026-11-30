@@ -1320,8 +1320,9 @@ export const createUseCases = ({
       makeNotifyLastSigneeThatConventionHasBeenSigned({
         uowPerformer,
         deps: {
-          config,
           saveNotificationAndRelatedEvent,
+          generateOtpLinkUrl,
+          timeGateway,
         },
       }),
     notifySignatoriesThatConventionSubmittedNeedsSignature:

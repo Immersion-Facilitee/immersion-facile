@@ -708,7 +708,7 @@ const defaultEmailValueByEmailKind: {
   SIGNEE_HAS_SIGNED_CONVENTION: {
     agencyLogoUrl: defaultEmailPreviewUrl,
     conventionId: "CONVENTION_ID",
-    magicLink: "http://CONVENTION_STATUS_LINK",
+    manageConventionLink: "http://CONVENTION_STATUS_LINK",
     internshipKind: "immersion",
     signedAt: new Date().toISOString(),
     agencyName: "AGENCY_NAME",

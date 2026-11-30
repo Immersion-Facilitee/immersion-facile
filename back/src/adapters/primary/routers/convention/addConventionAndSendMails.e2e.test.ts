@@ -427,45 +427,43 @@ describe("Add Convention Notifications, then checks the mails are sent (trigerre
       ],
     );
 
-    const manageConventionUrl = (
-      loginPersona: "beneficiary" | "professional",
-      email: string,
-    ) =>
-      makeRouteAbsoluteUrl({
-        route: frontRoutes.manageConventionConnectedUser({
-          conventionId: initialConvention.id,
-          loginPersona,
-          email,
-        }),
-        baseUrl: appConfig.immersionFacileBaseUrl,
-      });
-
-    expectArraysToEqualIgnoringOrder(
-      sentEmails
-        .filter((email) => email.kind === "SIGNEE_HAS_SIGNED_CONVENTION")
-        .map((email) => ({
-          recipients: email.recipients,
-          magicLink: email.params.magicLink,
-        })),
-      [
-        {
-          recipients: [initialConvention.signatories.beneficiary.email],
-          magicLink: manageConventionUrl(
-            "beneficiary",
+    const emailSentToBeneficiary = expectEmailOfType(
+      // biome-ignore lint/style/noNonNullAssertion: email is found by kind and recipient
+      sentEmails.find(
+        (email) =>
+          email.kind === "SIGNEE_HAS_SIGNED_CONVENTION" &&
+          email.recipients?.includes(
             initialConvention.signatories.beneficiary.email,
           ),
-        },
-        {
-          recipients: [
-            initialConvention.signatories.establishmentRepresentative.email,
-          ],
-          magicLink: manageConventionUrl(
-            "professional",
+      )!,
+      "SIGNEE_HAS_SIGNED_CONVENTION",
+    );
+    expectOtpManageConventionLink({
+      link: emailSentToBeneficiary.params.manageConventionLink,
+      convention: initialConvention,
+      role: initialConvention.signatories.beneficiary.role,
+      email: initialConvention.signatories.beneficiary.email,
+      appConfig,
+    });
+
+    const emailSentToEstablishment = expectEmailOfType(
+      // biome-ignore lint/style/noNonNullAssertion: email is found by kind and recipient
+      sentEmails.find(
+        (email) =>
+          email.kind === "SIGNEE_HAS_SIGNED_CONVENTION" &&
+          email.recipients?.includes(
             initialConvention.signatories.establishmentRepresentative.email,
           ),
-        },
-      ],
+      )!,
+      "SIGNEE_HAS_SIGNED_CONVENTION",
     );
+    expectOtpManageConventionLink({
+      link: emailSentToEstablishment.params.manageConventionLink,
+      convention: initialConvention,
+      role: initialConvention.signatories.establishmentRepresentative.role,
+      email: initialConvention.signatories.establishmentRepresentative.email,
+      appConfig,
+    });
   };
 
   const validatorValidatesApplicationWhichTriggersConventionToBeSent = async (

@@ -168,7 +168,6 @@ const Email = ({ email }: { email: EmailNotification }) => (
               "agencyLogoUrl",
               "conventionFormUrl",
               "assessmentCreationLink",
-              "magicLink",
               "conventionSignatureLink",
               "assessmentSignatureLink",
               "assessmentDocumentLink",

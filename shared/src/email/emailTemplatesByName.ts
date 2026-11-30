@@ -3813,7 +3813,7 @@ Vous pouvez reprendre votre demande quand vous le souhaitez. Si vous avez la moi
       createEmailVariables: ({
         agencyLogoUrl,
         conventionId,
-        magicLink,
+        manageConventionLink,
         internshipKind,
         signedAt,
         agencyName,
@@ -3844,7 +3844,7 @@ Vous pouvez reprendre votre demande quand vous le souhaitez. Si vous avez la moi
           },
           {
             kind: "button",
-            url: magicLink,
+            url: manageConventionLink,
             label: "Voir l'état de ma demande",
             marginBottom: "lg",
           },
