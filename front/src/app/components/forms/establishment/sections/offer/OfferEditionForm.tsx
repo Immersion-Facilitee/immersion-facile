@@ -9,7 +9,6 @@ import {
   OfferFields,
   offerFieldsErrorsFromIssues,
 } from "src/app/components/forms/establishment/sections/offer/OfferFields";
-import { establishmentEditSubmitLabel } from "src/app/contents/forms/establishment/formEstablishment";
 import type { $ZodIssue } from "zod/v4/core";
 
 export const OfferEditionForm = ({
@@ -43,7 +42,7 @@ export const OfferEditionForm = ({
         {...offerFieldsErrorsFromIssues(issues)}
       />
       <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
-        {establishmentEditSubmitLabel}
+        Enregistrer les modifications
       </Button>
     </form>
   );

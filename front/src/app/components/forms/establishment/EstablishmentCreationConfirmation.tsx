@@ -7,7 +7,6 @@ import {
   toDisplayedDate,
 } from "shared";
 import { FullPageFeedback } from "src/app/components/feedback/FullpageFeedback";
-import { establishmentCreationConfirmationContent } from "src/app/contents/forms/establishment/formEstablishment";
 import { commonIllustrations } from "src/assets/img/illustrations";
 
 type EstablishmentCreationConfirmationProps = {
@@ -34,38 +33,38 @@ export const EstablishmentCreationConfirmation = ({
   return (
     <FullPageFeedback
       includeWrapper={false}
-      title={establishmentCreationConfirmationContent.title}
+      title="Votre entreprise a bien été inscrite"
       titleClassName="fr-h3"
       illustration={commonIllustrations.establishmentCreated}
       content={
         <>
           <p className={fr.cx("fr-text--lg", "fr-mb-4w")}>
-            {establishmentCreationConfirmationContent.visibility({
-              establishmentName,
-              availableFrom,
-            })}
+            {establishmentName}{" "}
+            {availableFrom
+              ? `apparaîtra à partir du ${availableFrom}`
+              : "apparaît dès maintenant"}{" "}
+            dans la recherche d'Immersion Facilitée.
           </p>
           <Highlight className={fr.cx("fr-ml-0")}>
             <strong>
-              {establishmentCreationConfirmationContent.superEstablishmentTitle}
+              Vous souhaitez apparaître dans les premiers résultats ?
             </strong>{" "}
-            {
-              establishmentCreationConfirmationContent.superEstablishmentDescription
-            }
+            Obtenez la reconnaissance « Super entreprise » en étant répondant
+            aux demandes, en accueillant des immersions et en maintenant votre
+            profil à jour.
           </Highlight>
         </>
       }
       buttons={[
         {
-          children: establishmentCreationConfirmationContent.addOtherOfferLabel,
+          children: "Ajouter une autre offre",
           id: domElementIds.formEstablishment.create.addOtherOfferButton,
           linkProps: frontRoutes.establishmentDashboardEstablishmentOffer({
             siret: formEstablishment.siret,
           }).link,
         },
         {
-          children:
-            establishmentCreationConfirmationContent.seeEstablishmentLabel,
+          children: "Voir ma fiche entreprise",
           priority: "secondary",
           id: domElementIds.formEstablishment.create
             .navigateToEstablishmentDashboard,
