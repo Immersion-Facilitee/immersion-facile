@@ -33,6 +33,7 @@ export const toActiveOtpSession = (otpSession: OtpSession): ActiveOtpSession =>
     .with(
       { purpose: "manageConvention" },
       { purpose: "accessAssessment" },
+      { purpose: "fillAssessment" },
       ({ purpose, subject, expiresAt }): ActiveOtpSession => ({
         purpose,
         conventionId: subject.conventionId,

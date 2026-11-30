@@ -15,6 +15,7 @@ export type OtpCode = Flavor<string, "OtpCode">;
 export const otpChallengePurposes = [
   "manageConvention",
   "accessAssessment",
+  "fillAssessment",
 ] as const;
 export type OtpChallengePurpose = (typeof otpChallengePurposes)[number];
 
@@ -28,6 +29,7 @@ export type OtpChallengeSubjectByPurpose = {
   [K in OtpChallengePurpose]: {
     manageConvention: ConventionActorOtpSubject;
     accessAssessment: ConventionActorOtpSubject;
+    fillAssessment: ConventionActorOtpSubject;
   }[K];
 };
 

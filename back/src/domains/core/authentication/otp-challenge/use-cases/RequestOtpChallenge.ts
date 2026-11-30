@@ -49,70 +49,77 @@ export const makeRequestOtpChallenge = useCaseBuilder("RequestOtpChallenge")
   }>()
   .build(async ({ inputParams: { channel }, currentUser, uow, deps }) =>
     match(currentUser.purpose)
-      .with("manageConvention", "accessAssessment", async (): Promise<void> => {
-        const { conventionId, emailHash, role } = currentUser.subject;
+      .with(
+        "manageConvention",
+        "accessAssessment",
+        "fillAssessment",
+        async (): Promise<void> => {
+          const { conventionId, emailHash, role } = currentUser.subject;
 
-        const convention = await uow.conventionRepository.getById(conventionId);
+          const convention =
+            await uow.conventionRepository.getById(conventionId);
 
-        if (!convention) throw errors.convention.notFound({ conventionId });
+          if (!convention) throw errors.convention.notFound({ conventionId });
 
-        const actor = getConventionActorMatchingEmailHashOrThrow({
-          convention,
-          emailHash,
-          role,
-        });
-
-        const now = deps.timeGateway.now();
-
-        const otpChallenges =
-          await uow.otpChallengeRepository.getByPurposeAndSubject({
-            purpose: currentUser.purpose,
-            subject: currentUser.subject,
+          const actor = getConventionActorMatchingEmailHashOrThrow({
+            convention,
+            emailHash,
+            role,
           });
 
-        throwIfOtpChallengeRequestsLimitReached({ otpChallenges, now });
+          const now = deps.timeGateway.now();
 
-        const otpChallengeId = deps.uuidGenerator.new();
-        const otpCode = deps.otpCodeGeneratorGateway.generate();
+          const otpChallenges =
+            await uow.otpChallengeRepository.getByPurposeAndSubject({
+              purpose: currentUser.purpose,
+              subject: currentUser.subject,
+            });
 
-        const { recipient, notification } = makeOtpNotification({
-          channel,
-          convention,
-          role,
-          actor,
-          otpCode,
-          domain: deps.appConfig.immersionFacileDomain,
-        });
+          throwIfOtpChallengeRequestsLimitReached({ otpChallenges, now });
 
-        await executeInSequence(
-          otpChallenges.filter(
-            (otpChallenge) =>
-              otpChallenge.usedAt === null && otpChallenge.revokedAt === null,
-          ),
-          ({ id }) => uow.otpChallengeRepository.revoke({ id, revokedAt: now }),
-        );
+          const otpChallengeId = deps.uuidGenerator.new();
+          const otpCode = deps.otpCodeGeneratorGateway.generate();
 
-        await uow.otpChallengeRepository.save({
-          id: otpChallengeId,
-          purpose: currentUser.purpose,
-          subject: currentUser.subject,
-          channel,
-          recipient,
-          codeHash: deps.hashOtpCode({ otpChallengeId, otpCode }),
-          attempts: 0,
-          expiresAt: addMinutes(
-            now,
-            OTP_CHALLENGE_DURATION_IN_MINUTES,
-          ).toISOString(),
-          usedAt: null,
-          revokedAt: null,
-          createdAt: now.toISOString(),
-        });
+          const { recipient, notification } = makeOtpNotification({
+            channel,
+            convention,
+            role,
+            actor,
+            otpCode,
+            domain: deps.appConfig.immersionFacileDomain,
+          });
 
-        await deps.saveNotificationAndRelatedEvent(uow, notification, {
-          priority: 1,
-        });
-      })
+          await executeInSequence(
+            otpChallenges.filter(
+              (otpChallenge) =>
+                otpChallenge.usedAt === null && otpChallenge.revokedAt === null,
+            ),
+            ({ id }) =>
+              uow.otpChallengeRepository.revoke({ id, revokedAt: now }),
+          );
+
+          await uow.otpChallengeRepository.save({
+            id: otpChallengeId,
+            purpose: currentUser.purpose,
+            subject: currentUser.subject,
+            channel,
+            recipient,
+            codeHash: deps.hashOtpCode({ otpChallengeId, otpCode }),
+            attempts: 0,
+            expiresAt: addMinutes(
+              now,
+              OTP_CHALLENGE_DURATION_IN_MINUTES,
+            ).toISOString(),
+            usedAt: null,
+            revokedAt: null,
+            createdAt: now.toISOString(),
+          });
+
+          await deps.saveNotificationAndRelatedEvent(uow, notification, {
+            priority: 1,
+          });
+        },
+      )
       .exhaustive(),
   );
 
