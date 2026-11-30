@@ -313,6 +313,27 @@ export const frontErrors = {
         ],
       }),
   },
+  assessment: {
+    otpSessionRefused: ({
+      conventionId,
+      errorMessage,
+    }: {
+      conventionId: ConventionId;
+      errorMessage: string;
+    }) =>
+      new FrontSpecificError({
+        title: "Accès au bilan impossible",
+        description: (
+          <>
+            <p>{errorMessage}</p>
+            <ul>
+              <li>ID de la convention : {conventionId}</li>
+            </ul>
+          </>
+        ),
+        buttons: [HomeButton, ContactUsButton()],
+      }),
+  },
   conventionDraft: {
     notFound: () =>
       new FrontSpecificError({

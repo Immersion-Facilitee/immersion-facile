@@ -175,9 +175,10 @@ export type GenerateOtpLinkUrl = (
 
 const otpLinkRouteByPurpose: Record<
   OtpChallengePurpose,
-  Extract<FrontRouteKeys, "manageConvention">
+  Extract<FrontRouteKeys, "manageConvention" | "assessmentDocument">
 > = {
   manageConvention: "manageConvention",
+  accessAssessment: "assessmentDocument",
 };
 
 export const makeGenerateOtpLinkUrl =

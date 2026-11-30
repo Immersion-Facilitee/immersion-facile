@@ -1,7 +1,7 @@
 import {
+  type ConventionActorOtpSubject,
   currentJwtVersions,
   errors,
-  type ManageConventionSubject,
 } from "shared";
 import { makeGenerateJwtES256, makeVerifyJwtES256 } from "../domains/core/jwt";
 import { CustomTimeGateway } from "../domains/core/time-gateway/adapters/CustomTimeGateway";
@@ -84,7 +84,7 @@ describe("OTP link expiration", () => {
     conventionId: "convention-id",
     role: "beneficiary",
     emailHash: "hash",
-  } satisfies ManageConventionSubject;
+  } satisfies ConventionActorOtpSubject;
 
   it.each([
     ["2026-04-01T00:00:00Z", "2026-10-01T00:00:00.000Z"],

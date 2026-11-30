@@ -30,15 +30,21 @@ export const makeGetOtpSession = useCaseBuilder("GetOtpSession")
       const otpSession = await getActiveOtpSessionOrThrow({
         uow,
         sessionId: currentUser.sessionId,
-        scope: inputParams,
         now: deps.timeGateway.now(),
       });
+
+      if (otpSession.purpose !== inputParams.purpose)
+        throw errors.otpSession.unauthorized();
 
       return match(otpSession)
         .with(
           { purpose: "manageConvention" },
+          { purpose: "accessAssessment" },
           async ({ subject }): Promise<ActiveOtpSession> => {
             const { conventionId, role, emailHash } = subject;
+
+            if (conventionId !== inputParams.conventionId)
+              throw errors.otpSession.unauthorized();
 
             const convention =
               await uow.conventionRepository.getById(conventionId);

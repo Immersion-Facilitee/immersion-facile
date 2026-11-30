@@ -319,7 +319,7 @@ const onOtpDomainJwtPayload = async ({
   deps: Deps;
 }): Promise<void> =>
   match(purpose)
-    .with("manageConvention", async (): Promise<void> => {
+    .with("manageConvention", "accessAssessment", async (): Promise<void> => {
       const convention = await uow.conventionRepository.getById(
         subject.conventionId,
       );

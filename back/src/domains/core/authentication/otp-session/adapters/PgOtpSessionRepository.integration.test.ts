@@ -1,10 +1,10 @@
 import type { Pool } from "pg";
 import {
+  type ConventionActorOtpSubject,
   errors,
   expectArraysToEqualIgnoringOrder,
   expectPromiseToFailWithError,
   expectToEqual,
-  type ManageConventionSubject,
   OtpSessionDtoBuilder,
 } from "shared";
 import {
@@ -129,7 +129,7 @@ describe.each(["Pg", "InMemory"])("%s OtpSessionRepository", (adapter) => {
 
   describe("getByPurposeAndSubject", () => {
     it("returns otp sessions with the same purpose and subject", async () => {
-      const subject: ManageConventionSubject = {
+      const subject: ConventionActorOtpSubject = {
         conventionId: "33333333-3333-4333-a333-333333333333",
         role: "beneficiary",
         emailHash: "beneficiary-email-hash",

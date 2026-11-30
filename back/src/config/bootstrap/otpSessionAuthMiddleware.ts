@@ -1,7 +1,8 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import jwt from "jsonwebtoken";
 import {
   errors,
-  type GetOtpSessionQueryParams,
+  isOtpJwtPayload,
   type OtpSession,
   otpSessionCookieName,
 } from "shared";
@@ -22,16 +23,24 @@ export const makeOtpSessionAuthMiddleware =
     getActiveOtpSessionOfRequest(req, deps)
       .then((otpSession) => {
         match(otpSession)
-          .with({ purpose: "manageConvention" }, ({ subject }) => {
-            const { conventionId, role, emailHash } = subject;
-            req.payloads = {
-              convention: {
-                applicationId: conventionId,
-                role,
-                emailHash,
-              },
-            };
-          })
+          .with(
+            { purpose: "manageConvention" },
+            { purpose: "accessAssessment" },
+            ({ subject }) => {
+              const { conventionId, role, emailHash } = subject;
+
+              if (conventionId !== getConventionIdFromRequest(req))
+                throw errors.otpSession.unauthorized();
+
+              req.payloads = {
+                convention: {
+                  applicationId: conventionId,
+                  role,
+                  emailHash,
+                },
+              };
+            },
+          )
           .exhaustive();
 
         next();
@@ -42,30 +51,43 @@ const getActiveOtpSessionOfRequest = async (
   req: Request,
   deps: OtpSessionAuthMiddlewareDeps,
 ): Promise<OtpSession> => {
-  const scope = getOtpSessionScope(req);
   const sessionId = req.cookies?.[otpSessionCookieName];
+  if (!sessionId) throw errors.otpSession.unauthorized();
 
-  if (!scope || !sessionId) throw errors.otpSession.unauthorized();
-
-  return deps.uowPerformer.perform((uow) =>
+  const otpSession = await deps.uowPerformer.perform((uow) =>
     getActiveOtpSessionOrThrow({
       uow,
       sessionId,
-      scope,
       now: deps.timeGateway.now(),
     }),
   );
+
+  const { authorization } = req.headers;
+  if (
+    authorization &&
+    !isAuthorizationMatchingOtpSessionPurpose(authorization, otpSession)
+  )
+    throw errors.otpSession.unauthorized();
+
+  return otpSession;
 };
 
-const getOtpSessionScope = (
-  req: Request,
-): GetOtpSessionQueryParams | undefined => {
+const getConventionIdFromRequest = (req: Request): string | undefined => {
   const conventionId =
     req.params.conventionId ?? req.body?.conventionId ?? req.query.conventionId;
-  if (typeof conventionId !== "string") return undefined;
+  return typeof conventionId === "string" ? conventionId : undefined;
+};
 
-  const purpose = req.query.purpose;
-  if (purpose !== undefined && purpose !== "manageConvention") return undefined;
+const isAuthorizationMatchingOtpSessionPurpose = (
+  authorization: string,
+  otpSession: OtpSession,
+): boolean => {
+  const unsafePayload = jwt.decode(authorization);
 
-  return { purpose: "manageConvention", conventionId };
+  return (
+    unsafePayload !== null &&
+    typeof unsafePayload === "object" &&
+    isOtpJwtPayload(unsafePayload) &&
+    unsafePayload.purpose === otpSession.purpose
+  );
 };
