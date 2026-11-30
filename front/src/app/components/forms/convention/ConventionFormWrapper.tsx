@@ -711,7 +711,7 @@ const getRouteToRedirectAfterSubmit = ({
       ({ fetchedConvention }) =>
         frontRoutes.conventionConfirmation({
           conventionId: fetchedConvention.id,
-          hasRightsOnConventionAfterUpdate: false,
+          hasRightsOnConventionAfterUpdate,
         }),
     )
     .with({ fetchedConvention: null }, () => undefined)

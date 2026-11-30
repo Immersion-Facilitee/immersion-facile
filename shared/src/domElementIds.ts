@@ -488,6 +488,8 @@ export const domElementIds = {
     conventionConfirmation: {
       copyConventionIdButton:
         "im-convention-confirmation__copy-convention-id-button",
+      returnToHomepageButton:
+        "im-convention-confirmation__return-to-homepage-button",
     },
   },
 
