@@ -68,8 +68,8 @@ const nextSteps: SectionConventionNextStepsProps["nextSteps"] = [
 export const ConventionConfirmationPage = ({
   route,
 }: ConventionConfirmationPageProps) => {
-  const { conventionId, isSignatoryAfterUpdate } = route.params;
-  const showNotificationInfo = isSignatoryAfterUpdate !== false;
+  const { conventionId, hasRightsOnConventionAfterUpdate } = route.params;
+  const showNotificationInfo = hasRightsOnConventionAfterUpdate !== false;
   const { copyButtonIsDisabled, copyButtonLabel, onCopyButtonClick } =
     useCopyButton("Copier l'identifiant");
   const isValidConventionId = useMemo(
