@@ -1,6 +1,9 @@
 import type { Builder } from "../../Builder";
 import type { DateTimeIsoString } from "../../utils/date";
-import type { OtpChallengeSubjectByPurpose } from "../otpChallenge/otpChallenge.dto";
+import type {
+  OtpChallengePurpose,
+  OtpChallengeSubjectByPurpose,
+} from "../otpChallenge/otpChallenge.dto";
 import type { OtpSession, OtpSessionId } from "./otpSession.dto";
 
 const defaultOtpSession: OtpSession = {
@@ -16,6 +19,10 @@ const defaultOtpSession: OtpSession = {
   createdAt: new Date("2024-04-28T12:00:00.000Z").toISOString(),
 };
 
+type OtpSessionPurposeAndSubject = {
+  [P in OtpChallengePurpose]: Pick<OtpSession<P>, "purpose" | "subject">;
+}[OtpChallengePurpose];
+
 export class OtpSessionDtoBuilder implements Builder<OtpSession> {
   #dto: OtpSession = defaultOtpSession;
 
@@ -25,6 +32,12 @@ export class OtpSessionDtoBuilder implements Builder<OtpSession> {
 
   withId(id: OtpSessionId) {
     return new OtpSessionDtoBuilder({ ...this.#dto, id });
+  }
+
+  withPurposeAndSubject(
+    purposeAndSubject: OtpSessionPurposeAndSubject,
+  ): OtpSessionDtoBuilder {
+    return new OtpSessionDtoBuilder({ ...this.#dto, ...purposeAndSubject });
   }
 
   withSubject(subject: OtpChallengeSubjectByPurpose[OtpSession["purpose"]]) {

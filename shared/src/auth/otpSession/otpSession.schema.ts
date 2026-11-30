@@ -34,12 +34,22 @@ export const getOtpSessionQueryParamsSchema: ZodSchemaWithInputMatchingOutput<Ge
       purpose: z.literal("manageConvention"),
       conventionId: conventionIdSchema,
     }),
+    z.object({
+      purpose: z.literal("accessAssessment"),
+      conventionId: conventionIdSchema,
+    }),
   ]);
 
 export const activeOtpSessionSchema: ZodSchemaWithInputMatchingOutput<ActiveOtpSession> =
   z.discriminatedUnion("purpose", [
     z.object({
       purpose: z.literal("manageConvention"),
+      conventionId: conventionIdSchema,
+      role: conventionActorRoleSchema,
+      expiresAt: dateTimeIsoStringSchema,
+    }),
+    z.object({
+      purpose: z.literal("accessAssessment"),
       conventionId: conventionIdSchema,
       role: conventionActorRoleSchema,
       expiresAt: dateTimeIsoStringSchema,

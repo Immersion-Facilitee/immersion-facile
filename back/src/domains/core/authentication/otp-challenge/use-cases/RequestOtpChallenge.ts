@@ -49,7 +49,7 @@ export const makeRequestOtpChallenge = useCaseBuilder("RequestOtpChallenge")
   }>()
   .build(async ({ inputParams: { channel }, currentUser, uow, deps }) =>
     match(currentUser.purpose)
-      .with("manageConvention", async (): Promise<void> => {
+      .with("manageConvention", "accessAssessment", async (): Promise<void> => {
         const { conventionId, emailHash, role } = currentUser.subject;
 
         const convention = await uow.conventionRepository.getById(conventionId);
@@ -66,7 +66,7 @@ export const makeRequestOtpChallenge = useCaseBuilder("RequestOtpChallenge")
 
         const otpChallenges =
           await uow.otpChallengeRepository.getByPurposeAndSubject({
-            purpose: "manageConvention",
+            purpose: currentUser.purpose,
             subject: currentUser.subject,
           });
 
@@ -94,7 +94,7 @@ export const makeRequestOtpChallenge = useCaseBuilder("RequestOtpChallenge")
 
         await uow.otpChallengeRepository.save({
           id: otpChallengeId,
-          purpose: "manageConvention",
+          purpose: currentUser.purpose,
           subject: currentUser.subject,
           channel,
           recipient,
