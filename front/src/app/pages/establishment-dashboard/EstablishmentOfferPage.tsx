@@ -12,7 +12,6 @@ import {
 import { Feedback } from "src/app/components/feedback/Feedback";
 import { OfferEditionForm } from "src/app/components/forms/establishment/sections/offer/OfferEditionForm";
 import { emptyOffer } from "src/app/components/forms/establishment/sections/offer/OfferFields";
-import { establishmentOfferPageContent } from "src/app/contents/forms/establishment/formEstablishment";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
 import { establishmentDetailsRoutesByMode } from "src/app/routes/routes.hooks";
@@ -73,13 +72,9 @@ export const EstablishmentOfferPage = ({
 
   return (
     <>
-      <h1 className={fr.cx("fr-mb-1v")}>
-        {establishmentOfferPageContent.title}
-      </h1>
+      <h1 className={fr.cx("fr-mb-1v")}>Ajouter / modifier une offre</h1>
       <p className={fr.cx("fr-mb-4w")}>
-        {establishmentOfferPageContent.subtitle(
-          getDisplayedBusinessName(formEstablishment),
-        )}
+        Pour {getDisplayedBusinessName(formEstablishment)}.
       </p>
       <Feedback topics={["form-establishment"]} />
       {isOfferSaved ? (
@@ -94,7 +89,7 @@ export const EstablishmentOfferPage = ({
             establishmentDetailsRoutesByMode[mode].offers({ siret }).push();
           }}
         >
-          {establishmentOfferPageContent.backToEstablishmentDetailsLabel}
+          Revenir à la fiche entreprise
         </Button>
       ) : (
         <OfferEditionForm

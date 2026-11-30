@@ -28,7 +28,6 @@ import { BusinessAndAdminSection } from "src/app/components/forms/establishment/
 import { OffersSection } from "src/app/components/forms/establishment/sections/OffersSection";
 import { OffersSettingsSection } from "src/app/components/forms/establishment/sections/OffersSettingsSection";
 import { SummarySection } from "src/app/components/forms/establishment/sections/SummarySection";
-import { establishmentEditTabsLabels } from "src/app/contents/forms/establishment/formEstablishment";
 import { useGetAcquisitionParams } from "src/app/hooks/acquisition.hooks";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
@@ -46,6 +45,11 @@ import { siretSlice } from "src/core-logic/domain/siret/siret.slice";
 import { match, P } from "ts-pattern";
 
 export type EstablishmentEditTab = "offers" | "informations";
+
+const establishmentEditTabsLabels: Record<EstablishmentEditTab, string> = {
+  offers: "Offres",
+  informations: "Informations de l'entreprise",
+};
 
 type EstablishmentFormProps =
   | { mode: "create" }

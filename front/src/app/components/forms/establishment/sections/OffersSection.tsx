@@ -23,11 +23,7 @@ import {
   emptyOffer,
   OfferFields,
 } from "src/app/components/forms/establishment/sections/offer/OfferFields";
-import {
-  deleteOfferModalContent,
-  firstOfferIntro,
-  formEstablishmentFieldsLabels,
-} from "src/app/contents/forms/establishment/formEstablishment";
+import { formEstablishmentFieldsLabels } from "src/app/contents/forms/establishment/formEstablishment";
 import {
   displayReadableError,
   getFormContents,
@@ -165,17 +161,17 @@ export const OffersSection = ({
       {onDeleteOffer &&
         createPortal(
           <deleteOfferModal.Component
-            title={deleteOfferModalContent.title}
+            title="Supprimer ce métier ?"
             buttons={[
               {
                 doClosesModal: true,
-                children: deleteOfferModalContent.cancelLabel,
+                children: "Annuler",
                 id: domElementIds.formEstablishment.edit
                   .deleteOfferCancelButton,
               },
               {
                 doClosesModal: true,
-                children: deleteOfferModalContent.confirmLabel,
+                children: "Supprimer",
                 id: domElementIds.formEstablishment.edit
                   .deleteOfferConfirmButton,
                 onClick: () => {
@@ -185,9 +181,8 @@ export const OffersSection = ({
               },
             ]}
           >
-            {deleteOfferModalContent.description(
-              offerToDelete?.appellationLabel,
-            )}
+            Le métier « {offerToDelete?.appellationLabel} » sera supprimé de
+            votre fiche entreprise et n'apparaîtra plus dans la recherche.
           </deleteOfferModal.Component>,
           document.body,
         )}
@@ -211,7 +206,10 @@ const FirstOfferSection = ({ mode }: { mode: Mode }): ReactNode => {
 
   return (
     <>
-      <p>{firstOfferIntro}</p>
+      <p>
+        Elle apparaîtra dans la recherche. Vous pourrez ajouter d'autres offres
+        une fois l'inscription terminée.
+      </p>
       <OfferFields
         mode={mode}
         offer={firstOffer}
