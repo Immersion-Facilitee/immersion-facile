@@ -84,7 +84,7 @@ export type FieldsToValidate = (
 
 export type Step = FormStep | null;
 export type OnStepChange = (
-  step: Step,
+  step: FormStep,
   fieldsToValidate: FieldsToValidate,
 ) => void;
 
@@ -134,9 +134,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
     boolean | undefined
   >(undefined);
 
-  const [currentStep, setCurrentStep] = useState<Step>(
-    isEstablishmentCreation ? 1 : null,
-  );
+  const [currentStep, setCurrentStep] = useState<FormStep>(1);
   const acquisitionParams = useGetAcquisitionParams();
 
   const siretFromFederatedIdentity =
@@ -411,7 +409,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       .exhaustive();
 
   const onStepChange: OnStepChange = async (targetStep, fieldsToValidate) => {
-    if (targetStep && currentStep && targetStep < currentStep) {
+    if (targetStep < currentStep) {
       setCurrentStep(targetStep);
       return;
     }
@@ -466,81 +464,8 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
           onSubmit={handleSubmit(onSubmit)}
           id={domElementIds.formEstablishment[mode].form}
         >
-          {match(currentStep)
-            .with(null, () => (
-              <>
-                {currentUser?.isBackofficeAdmin &&
-                  initialFormEstablishment.isEstablishmentBanned && (
-                    <Badge severity="error" className={fr.cx("fr-mb-2w")}>
-                      ENTREPRISE BANNIE
-                    </Badge>
-                  )}
-                {props.mode !== "create" ? (
-                  <Tabs
-                    id={domElementIds.formEstablishment[props.mode].tabs}
-                    selectedTabId={props.selectedTab}
-                    tabs={keys(establishmentEditTabsLabels).map((tab) => ({
-                      tabId: tab,
-                      label: establishmentEditTabsLabels[tab],
-                    }))}
-                    onTabChange={(tabId) => {
-                      const tab = keys(establishmentEditTabsLabels).find(
-                        (tab) => tab === tabId,
-                      );
-                      if (tab) props.onTabChange(tab);
-                    }}
-                  >
-                    {props.selectedTab === "informations" ? (
-                      <>
-                        <BusinessAndAdminSection
-                          mode={mode}
-                          onStepChange={onStepChange}
-                          currentStep={currentStep}
-                        />
-                        <BusinessAddressesSection mode={mode} />
-                        <OffersSettingsSection
-                          mode={mode}
-                          onStepChange={onStepChange}
-                          currentStep={currentStep}
-                          availableForImmersion={availableForImmersion}
-                          setAvailableForImmersion={setAvailableForImmersion}
-                        />
-                      </>
-                    ) : (
-                      <OffersSection
-                        mode={mode}
-                        onStepChange={onStepChange}
-                        currentStep={currentStep}
-                        onEditOffer={props.onEditOffer}
-                        onDeleteOffer={props.onDeleteOffer}
-                      />
-                    )}
-                  </Tabs>
-                ) : (
-                  <>
-                    <BusinessAndAdminSection
-                      mode={mode}
-                      onStepChange={onStepChange}
-                      currentStep={currentStep}
-                    />
-                    <OffersSection
-                      mode={mode}
-                      onStepChange={onStepChange}
-                      currentStep={currentStep}
-                    />
-                    <BusinessAddressesSection mode={mode} />
-                    <OffersSettingsSection
-                      mode={mode}
-                      onStepChange={onStepChange}
-                      currentStep={currentStep}
-                      availableForImmersion={availableForImmersion}
-                      setAvailableForImmersion={setAvailableForImmersion}
-                    />
-                  </>
-                )}
-              </>
-            ))
-            .otherwise((currentStep) => (
+          {match(props)
+            .with({ mode: "create" }, () => (
               <div className={fr.cx("fr-col")}>
                 <Stepper
                   currentStep={currentStep}
@@ -582,7 +507,58 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
                   ))
                   .exhaustive()}
               </div>
-            ))}
+            ))
+            .with({ mode: P.union("edit", "admin") }, (props) => (
+              <>
+                {currentUser?.isBackofficeAdmin &&
+                  initialFormEstablishment.isEstablishmentBanned && (
+                    <Badge severity="error" className={fr.cx("fr-mb-2w")}>
+                      ENTREPRISE BANNIE
+                    </Badge>
+                  )}
+                <Tabs
+                  id={domElementIds.formEstablishment[props.mode].tabs}
+                  selectedTabId={props.selectedTab}
+                  tabs={keys(establishmentEditTabsLabels).map((tab) => ({
+                    tabId: tab,
+                    label: establishmentEditTabsLabels[tab],
+                  }))}
+                  onTabChange={(tabId) => {
+                    const tab = keys(establishmentEditTabsLabels).find(
+                      (tab) => tab === tabId,
+                    );
+                    if (tab) props.onTabChange(tab);
+                  }}
+                >
+                  {props.selectedTab === "informations" ? (
+                    <>
+                      <BusinessAndAdminSection
+                        mode={props.mode}
+                        onStepChange={onStepChange}
+                        currentStep={null}
+                      />
+                      <BusinessAddressesSection mode={props.mode} />
+                      <OffersSettingsSection
+                        mode={props.mode}
+                        onStepChange={onStepChange}
+                        currentStep={null}
+                        availableForImmersion={availableForImmersion}
+                        setAvailableForImmersion={setAvailableForImmersion}
+                      />
+                    </>
+                  ) : (
+                    <OffersSection
+                      mode={props.mode}
+                      onStepChange={onStepChange}
+                      currentStep={null}
+                      onEditOffer={props.onEditOffer}
+                      onDeleteOffer={props.onDeleteOffer}
+                    />
+                  )}
+                </Tabs>
+              </>
+            ))
+            .exhaustive()}
         </form>
       </FormProvider>
     </WithFeedbackReplacer>
