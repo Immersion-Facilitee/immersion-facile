@@ -1,13 +1,15 @@
 import {
+  type ConventionActorRole,
+  type Email,
   errors,
-  frontRoutes,
   getFormattedFirstnameAndLastname,
-  makeRouteAbsoluteUrl,
   type WithAssessmentDto,
   withAssessmentSchema,
 } from "shared";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
+import type { GenerateOtpLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../../utils/jwt";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
+import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
 
 export type NotifyBeneficiaryThatAssessmentIsCreated = ReturnType<
@@ -21,7 +23,8 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
   .withCurrentUser<void>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    config: AppConfig;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
+    timeGateway: TimeGateway;
   }>()
   .build(async ({ uow, inputParams, deps }) => {
     const convention = await uow.conventionRepository.getById(
@@ -39,14 +42,21 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
       establishmentSiret: convention.siret,
     };
 
-    const makeAssessmentDocumentLink = (email: string) =>
-      makeRouteAbsoluteUrl({
-        route: frontRoutes.assessmentDocument({
+    const makeAssessmentDocumentLink = ({
+      role,
+      email,
+    }: {
+      role: ConventionActorRole;
+      email: Email;
+    }) =>
+      deps.generateOtpLinkUrl({
+        purpose: "accessAssessment",
+        subject: {
           conventionId: convention.id,
-          loginPersona: "beneficiary",
-          email,
-        }),
-        baseUrl: deps.config.immersionFacileBaseUrl,
+          role,
+          emailHash: makeEmailHash(email),
+        },
+        now: deps.timeGateway.now(),
       });
 
     await deps.saveNotificationAndRelatedEvent(uow, {
@@ -63,9 +73,10 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
           beneficiaryFirstName: getFormattedFirstnameAndLastname({
             firstname: convention.signatories.beneficiary.firstName,
           }),
-          assessmentDocumentLink: makeAssessmentDocumentLink(
-            convention.signatories.beneficiary.email,
-          ),
+          assessmentDocumentLink: makeAssessmentDocumentLink({
+            role: "beneficiary",
+            email: convention.signatories.beneficiary.email,
+          }),
         },
       },
       followedIds,
@@ -89,9 +100,10 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
             beneficiaryFirstName: getFormattedFirstnameAndLastname({
               firstname: convention.signatories.beneficiary.firstName,
             }),
-            assessmentDocumentLink: makeAssessmentDocumentLink(
-              convention.signatories.beneficiaryRepresentative.email,
-            ),
+            assessmentDocumentLink: makeAssessmentDocumentLink({
+              role: "beneficiary-representative",
+              email: convention.signatories.beneficiaryRepresentative.email,
+            }),
           },
         },
         followedIds,

@@ -15,16 +15,20 @@ import {
   expectObjectInArrayToMatch,
   expectPromiseToFailWithError,
   expectToEqual,
-  frontRoutes,
   getFormattedFirstnameAndLastname,
-  makeRouteAbsoluteUrl,
   reasonableSchedule,
 } from "shared";
 import type { AppConfig } from "../../../config/bootstrap/appConfig";
 import { AppConfigBuilder } from "../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../utils/agency";
-import { createConventionMagicLinkPayload } from "../../../utils/jwt";
-import { fakeGenerateMagicLinkUrlFn } from "../../../utils/jwtTestHelper";
+import {
+  createConventionMagicLinkPayload,
+  makeEmailHash,
+} from "../../../utils/jwt";
+import {
+  fakeGenerateMagicLinkUrlFn,
+  fakeGenerateOtpLinkUrlFn,
+} from "../../../utils/jwtTestHelper";
 import { makeCreateNewEvent } from "../../core/events/ports/EventBus";
 import { makeSaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
@@ -103,6 +107,7 @@ describe("SendAssessmentSignatureReminder", () => {
           timeGateway,
         ),
         generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
         timeGateway,
         shortLinkIdGeneratorGateway,
         config,
@@ -155,13 +160,16 @@ describe("SendAssessmentSignatureReminder", () => {
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
-            assessmentSignatureLink: makeRouteAbsoluteUrl({
-              route: frontRoutes.assessmentDocument({
+            assessmentSignatureLink: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
                 conventionId: convention.id,
-                loginPersona: "beneficiary",
-                email: convention.signatories.beneficiary.email,
-              }),
-              baseUrl: config.immersionFacileBaseUrl,
+                role: "beneficiary",
+                emailHash: makeEmailHash(
+                  convention.signatories.beneficiary.email,
+                ),
+              },
+              now,
             }),
           },
         },
@@ -223,13 +231,16 @@ describe("SendAssessmentSignatureReminder", () => {
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
-            assessmentSignatureLink: makeRouteAbsoluteUrl({
-              route: frontRoutes.assessmentDocument({
+            assessmentSignatureLink: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
                 conventionId: convention.id,
-                loginPersona: "beneficiary",
-                email: convention.signatories.beneficiary.email,
-              }),
-              baseUrl: config.immersionFacileBaseUrl,
+                role: "beneficiary",
+                emailHash: makeEmailHash(
+                  convention.signatories.beneficiary.email,
+                ),
+              },
+              now,
             }),
             createdBy,
           },

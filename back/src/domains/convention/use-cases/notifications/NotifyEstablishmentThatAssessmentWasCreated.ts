@@ -6,7 +6,8 @@ import {
   type WithAssessmentDto,
   withAssessmentSchema,
 } from "shared";
-import type { GenerateConventionMagicLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../../utils/jwt";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
 import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
@@ -21,14 +22,18 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
   .withOutput<void>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    generateLink: GenerateConventionMagicLinkUrl;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
     timeGateway: TimeGateway;
   }>()
   .build(
     async ({
       inputParams: { assessment },
       uow,
-      deps: { saveNotificationAndRelatedEvent, generateLink, timeGateway },
+      deps: {
+        saveNotificationAndRelatedEvent,
+        generateOtpLinkUrl,
+        timeGateway,
+      },
     }) => {
       const convention = await uow.conventionRepository.getById(
         assessment.conventionId,
@@ -69,16 +74,18 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
                     })}`,
               internshipKind: convention.internshipKind,
               businessName: getDisplayedBusinessName(convention),
-              linkToAssessment: generateLink({
-                id: convention.id,
-                email:
-                  role === "establishment-representative"
-                    ? convention.signatories.establishmentRepresentative.email
-                    : convention.establishmentTutor.email,
-                role,
-                targetRoute: "assessmentDocument",
+              linkToAssessment: generateOtpLinkUrl({
+                purpose: "accessAssessment",
+                subject: {
+                  conventionId: convention.id,
+                  role,
+                  emailHash: makeEmailHash(
+                    role === "establishment-representative"
+                      ? convention.signatories.establishmentRepresentative.email
+                      : convention.establishmentTutor.email,
+                  ),
+                },
                 now: timeGateway.now(),
-                lifetime: "1Month",
               }),
             },
           },

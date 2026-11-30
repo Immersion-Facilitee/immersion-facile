@@ -7,21 +7,25 @@ import {
   type ConventionRelatedJwtPayload,
   errors,
   formatHoursCooldownTimeRemaining,
-  frontRoutes,
   getDisplayedBusinessName,
   getFormattedFirstnameAndLastname,
   isBeforeAssessmentSignatureReleaseDate,
   isWithinHoursCooldown,
-  makeRouteAbsoluteUrl,
   type NotificationKind,
   type SendAssessmentLinkRequestDto,
   sendAssessmentLinkRequestSchema,
   type UserId,
 } from "shared";
 import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import type { GenerateConventionMagicLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
+import type {
+  GenerateConventionMagicLinkUrl,
+  GenerateOtpLinkUrl,
+} from "../../../config/bootstrap/magicLinkUrl";
 import { throwErrorIfConventionStatusNotAllowed } from "../../../utils/convention";
-import type { CreateConventionMagicLinkPayloadProperties } from "../../../utils/jwt";
+import {
+  type CreateConventionMagicLinkPayloadProperties,
+  makeEmailHash,
+} from "../../../utils/jwt";
 import { throwIfNotAuthorizedForRole } from "../../connected-users/helpers/authorization.helper";
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import type { SaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
@@ -52,6 +56,7 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
     generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
     timeGateway: TimeGateway;
     shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
     config: AppConfig;
@@ -178,13 +183,15 @@ const sendAssessmentSignatureReminderEmail = async ({
   convention,
   assessmentDto,
   saveNotificationAndRelatedEvent,
-  config,
+  generateOtpLinkUrl,
+  timeGateway,
   uow,
 }: {
   convention: ConventionDto;
   assessmentDto: AssessmentDto;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  config: AppConfig;
+  generateOtpLinkUrl: GenerateOtpLinkUrl;
+  timeGateway: TimeGateway;
   uow: UnitOfWork;
 }) => {
   const beneficiary = convention.signatories.beneficiary;
@@ -204,13 +211,14 @@ const sendAssessmentSignatureReminderEmail = async ({
         }),
         businessName: getDisplayedBusinessName(convention),
         internshipKind: convention.internshipKind,
-        assessmentSignatureLink: makeRouteAbsoluteUrl({
-          route: frontRoutes.assessmentDocument({
+        assessmentSignatureLink: generateOtpLinkUrl({
+          purpose: "accessAssessment",
+          subject: {
             conventionId: convention.id,
-            loginPersona: "beneficiary",
-            email: beneficiary.email,
-          }),
-          baseUrl: config.immersionFacileBaseUrl,
+            role: "beneficiary",
+            emailHash: makeEmailHash(beneficiary.email),
+          },
+          now: timeGateway.now(),
         }),
         ...(assessmentDto.createdBy
           ? { createdBy: assessmentDto.createdBy }
