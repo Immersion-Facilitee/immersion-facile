@@ -7,7 +7,6 @@ import { type ReactNode, useState } from "react";
 import { ErrorNotifications, HeadingSection } from "react-design-system";
 import { createPortal } from "react-dom";
 import { useFormContext } from "react-hook-form";
-import { useDispatch } from "react-redux";
 import {
   type AppellationCode,
   domElementIds,
@@ -25,10 +24,6 @@ import {
   OfferFields,
 } from "src/app/components/forms/establishment/sections/offer/OfferFields";
 import {
-  OfferModal,
-  offerModal,
-} from "src/app/components/forms/establishment/sections/offer/OfferModal";
-import {
   deleteOfferModalContent,
   firstOfferIntro,
   formEstablishmentFieldsLabels,
@@ -39,7 +34,6 @@ import {
   toErrorsWithLabels,
 } from "src/app/hooks/formContents.hooks";
 import type { Mode } from "src/app/routes/routes.hooks";
-import { appellationSlice } from "src/core-logic/domain/appellation/appellation.slice";
 
 const deleteOfferModal = createModal({
   isOpenedByDefault: false,
@@ -69,12 +63,8 @@ export const OffersSection = ({
   const { getFormErrors, getFormFields } = getFormContents(
     formEstablishmentFieldsLabels(mode),
   );
-  const dispatch = useDispatch();
   const formContents = getFormFields();
   const formErrors = getFormErrors();
-  const [selectedOfferIndex, setSelectedOfferIndex] = useState<number | null>(
-    null,
-  );
   const [offerToDelete, setOfferToDelete] =
     useState<EstablishmentFormOffer | null>(null);
 
@@ -85,7 +75,7 @@ export const OffersSection = ({
       ) : (
         <HeadingSection
           title={formContents.offers.label}
-          description=" Chaque métier correspond à une offre qui apparaitra dans la recherche.
+          description="Chaque métier correspond à une offre qui apparaitra dans la recherche.
           Votre entreprise peut donc apparaître dans différentes recherches."
           className={fr.cx("fr-mt-0", "fr-mb-4w")}
         >
@@ -98,8 +88,6 @@ export const OffersSection = ({
             priority="secondary"
             onClick={() => {
               if (onEditOffer) return onEditOffer();
-              setSelectedOfferIndex(null);
-              offerModal.open();
             }}
           >
             Ajouter un métier
@@ -113,19 +101,6 @@ export const OffersSection = ({
                   mode={mode}
                   onEditOfferClick={() => {
                     if (onEditOffer) return onEditOffer(offer.appellationCode);
-                    setSelectedOfferIndex(index);
-                    dispatch(
-                      appellationSlice.actions.selectSuggestionRequested({
-                        item: {
-                          appellationCode: offer.appellationCode,
-                          appellationLabel: offer.appellationLabel,
-                          romeCode: offer.romeCode,
-                          romeLabel: offer.romeLabel,
-                        },
-                        locator: "form-establishment-offer-modal",
-                      }),
-                    );
-                    offerModal.open();
                   }}
                   onDeleteOfferClick={
                     onDeleteOffer &&
@@ -218,12 +193,6 @@ export const OffersSection = ({
               offerToDelete?.appellationLabel,
             )}
           </deleteOfferModal.Component>,
-          document.body,
-        )}
-      {!isStepMode &&
-        !onEditOffer &&
-        createPortal(
-          <OfferModal selectedOfferIndex={selectedOfferIndex} mode={mode} />,
           document.body,
         )}
     </>
