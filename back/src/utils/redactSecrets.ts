@@ -1,30 +1,17 @@
-const secretKeyPattern = /password|secret|token|authorization|api[-_]?key/i;
+const isSecretKey = (key: string): boolean =>
+  /password|secret|token|authorization|api[-_]?key/i.test(key);
 
-export const redactedValue = "[REDACTED]";
-
-const isSecretKey = (key: string): boolean => secretKeyPattern.test(key);
-
-const redactUrlEncodedSecrets = (body: string): string => {
-  const params = new URLSearchParams(body);
-  if (![...params.keys()].some(isSecretKey)) return body;
-
-  return new URLSearchParams(
-    [...params.entries()].map(([key, value]): [string, string] => [
-      key,
-      isSecretKey(key) ? redactedValue : value,
-    ]),
-  ).toString();
-};
+const redact = <T>(entries: [string, T][]): [string, T | string][] =>
+  entries.map(([key, value]) => [key, isSecretKey(key) ? "[REDACTED]" : value]);
 
 export const redactSecrets = (value: unknown): unknown => {
-  if (typeof value === "string") return redactUrlEncodedSecrets(value);
-  if (Array.isArray(value)) return value.map(redactSecrets);
+  if (typeof value === "string") {
+    const params = [...new URLSearchParams(value).entries()];
+    return params.some(([key]) => isSecretKey(key))
+      ? new URLSearchParams(redact(params)).toString()
+      : value;
+  }
   if (value !== null && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([key, nestedValue]) => [
-        key,
-        isSecretKey(key) ? redactedValue : redactSecrets(nestedValue),
-      ]),
-    );
+    return Object.fromEntries(redact(Object.entries(value)));
   return value;
 };
