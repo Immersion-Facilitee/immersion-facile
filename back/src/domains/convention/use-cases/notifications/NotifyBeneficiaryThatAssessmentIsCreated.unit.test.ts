@@ -1,17 +1,18 @@
 import {
+  type AbsoluteUrl,
   type AssessmentDto,
   type AssessmentStatus,
   ConventionDtoBuilder,
+  type ConventionId,
   type ExtractFromExisting,
   errors,
   expectPromiseToFailWithError,
-  frontRoutes,
   getFormattedFirstnameAndLastname,
-  makeRouteAbsoluteUrl,
   reasonableSchedule,
+  type Signatory,
 } from "shared";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
-import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -50,22 +51,40 @@ const assessment: Extract<
 };
 
 describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
+  const now = new Date("2025-01-10T08:00:00.000Z");
   let uow: InMemoryUnitOfWork;
   let usecase: NotifyBeneficiaryThatAssessmentIsCreated;
   let expectSavedNotificationsAndEvents: ExpectSavedNotificationsAndEvents;
-  let config: AppConfig;
+
+  const makeAssessmentDocumentLink = ({
+    conventionId,
+    signatory: { role, email },
+  }: {
+    conventionId: ConventionId;
+    signatory: Signatory;
+  }): AbsoluteUrl =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "accessAssessment",
+      subject: {
+        conventionId,
+        role,
+        emailHash: makeEmailHash(email),
+      },
+      now,
+    });
 
   beforeEach(() => {
     uow = createInMemoryUow();
-    config = new AppConfigBuilder({}).build();
+    const timeGateway = new CustomTimeGateway(now);
     usecase = makeNotifyBeneficiaryThatAssessmentIsCreated({
       uowPerformer: new InMemoryUowPerformer(uow),
       deps: {
         saveNotificationAndRelatedEvent: makeSaveNotificationAndRelatedEvent(
           new UuidV4Generator(),
-          new CustomTimeGateway(),
+          timeGateway,
         ),
-        config,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
+        timeGateway,
       },
     });
     expectSavedNotificationsAndEvents = makeExpectSavedNotificationsAndEvents(
@@ -93,15 +112,6 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
 
       await usecase.execute({ assessment });
 
-      const assessmentDocumentLink = makeRouteAbsoluteUrl({
-        route: frontRoutes.assessmentDocument({
-          conventionId: convention.id,
-          loginPersona: "beneficiary",
-          email: convention.signatories.beneficiary.email,
-        }),
-        baseUrl: config.immersionFacileBaseUrl,
-      });
-
       expectSavedNotificationsAndEvents({
         emails: [
           {
@@ -115,7 +125,10 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
               beneficiaryLastName: getFormattedFirstnameAndLastname({
                 lastname: convention.signatories.beneficiary.lastName,
               }),
-              assessmentDocumentLink,
+              assessmentDocumentLink: makeAssessmentDocumentLink({
+                conventionId: convention.id,
+                signatory: convention.signatories.beneficiary,
+              }),
             },
             recipients: [convention.signatories.beneficiary.email],
           },
@@ -154,16 +167,6 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
 
       await usecase.execute({ assessment: miniStageAssessment });
 
-      const makeAssessmentDocumentLink = (email: string) =>
-        makeRouteAbsoluteUrl({
-          route: frontRoutes.assessmentDocument({
-            conventionId: cciConventionWithRepresentative.id,
-            loginPersona: "beneficiary",
-            email,
-          }),
-          baseUrl: config.immersionFacileBaseUrl,
-        });
-
       const emailParams = {
         internshipKind: cciConventionWithRepresentative.internshipKind,
         conventionId: cciConventionWithRepresentative.id,
@@ -177,20 +180,17 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
         }),
       };
 
-      const beneficiaryRepresentativeEmail =
-        // biome-ignore lint/style/noNonNullAssertion: set in this test
-        cciConventionWithRepresentative.signatories.beneficiaryRepresentative!
-          .email;
-
       expectSavedNotificationsAndEvents({
         emails: [
           {
             kind: "ASSESSMENT_CREATED_BENEFICIARY_NOTIFICATION",
             params: {
               ...emailParams,
-              assessmentDocumentLink: makeAssessmentDocumentLink(
-                cciConventionWithRepresentative.signatories.beneficiary.email,
-              ),
+              assessmentDocumentLink: makeAssessmentDocumentLink({
+                conventionId: cciConventionWithRepresentative.id,
+                signatory:
+                  cciConventionWithRepresentative.signatories.beneficiary,
+              }),
             },
             recipients: [
               cciConventionWithRepresentative.signatories.beneficiary.email,
@@ -200,11 +200,19 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
             kind: "ASSESSMENT_CREATED_BENEFICIARY_NOTIFICATION",
             params: {
               ...emailParams,
-              assessmentDocumentLink: makeAssessmentDocumentLink(
-                beneficiaryRepresentativeEmail,
-              ),
+              assessmentDocumentLink: makeAssessmentDocumentLink({
+                conventionId: cciConventionWithRepresentative.id,
+                signatory:
+                  // biome-ignore lint/style/noNonNullAssertion: <I know that it's define and we are in test file >
+                  cciConventionWithRepresentative.signatories
+                    .beneficiaryRepresentative!,
+              }),
             },
-            recipients: [beneficiaryRepresentativeEmail],
+            recipients: [
+              // biome-ignore lint/style/noNonNullAssertion: <I know that it's define and we are in test file>
+              cciConventionWithRepresentative.signatories
+                .beneficiaryRepresentative!.email,
+            ],
           },
         ],
       });

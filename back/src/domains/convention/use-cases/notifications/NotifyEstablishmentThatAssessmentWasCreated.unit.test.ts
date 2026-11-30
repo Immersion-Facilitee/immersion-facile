@@ -5,7 +5,8 @@ import {
   expectPromiseToFailWithError,
   getFormattedFirstnameAndLastname,
 } from "shared";
-import { fakeGenerateMagicLinkUrlFn } from "../../../../utils/jwtTestHelper";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -45,7 +46,7 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
             new UuidV4Generator(),
             new CustomTimeGateway(),
           ),
-          generateLink: fakeGenerateMagicLinkUrlFn,
+          generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
           timeGateway,
         },
       });
@@ -65,7 +66,7 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
     );
   });
 
-  it("sends the notification to establishment representative and to tutor with a magic link for each role", async () => {
+  it("sends the notification to establishment representative and to tutor with an OTP link for each role", async () => {
     const convention = new ConventionDtoBuilder()
       .withStatus("ACCEPTED_BY_VALIDATOR")
       .withEstablishmentRepresentativeEmail(
@@ -103,13 +104,16 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,
-            linkToAssessment: fakeGenerateMagicLinkUrlFn({
-              email: convention.signatories.establishmentRepresentative.email,
-              role: "establishment-representative",
-              targetRoute: "assessmentDocument",
+            linkToAssessment: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
+                conventionId: convention.id,
+                role: "establishment-representative",
+                emailHash: makeEmailHash(
+                  convention.signatories.establishmentRepresentative.email,
+                ),
+              },
               now,
-              id: convention.id,
-              lifetime: "1Month",
             }),
           },
         },
@@ -127,13 +131,14 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,
-            linkToAssessment: fakeGenerateMagicLinkUrlFn({
-              email: convention.establishmentTutor.email,
-              role: "establishment-tutor",
-              targetRoute: "assessmentDocument",
+            linkToAssessment: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
+                conventionId: convention.id,
+                role: "establishment-tutor",
+                emailHash: makeEmailHash(convention.establishmentTutor.email),
+              },
               now,
-              id: convention.id,
-              lifetime: "1Month",
             }),
           },
         },
@@ -177,13 +182,16 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,
-            linkToAssessment: fakeGenerateMagicLinkUrlFn({
-              email: convention.signatories.establishmentRepresentative.email,
-              role: "establishment-representative",
-              targetRoute: "assessmentDocument",
+            linkToAssessment: fakeGenerateOtpLinkUrlFn({
+              purpose: "accessAssessment",
+              subject: {
+                conventionId: convention.id,
+                role: "establishment-representative",
+                emailHash: makeEmailHash(
+                  convention.signatories.establishmentRepresentative.email,
+                ),
+              },
               now,
-              id: convention.id,
-              lifetime: "1Month",
             }),
           },
         },
