@@ -6,9 +6,11 @@ import {
 } from "date-fns";
 import { keys, mapObjIndexed, values } from "ramda";
 import { agencyRoleIsNotToReview } from "../agency/agency.utils";
+import type { Email } from "../email/email.dto";
 import {
   type AgencyRole,
   allSignatoryRoles,
+  type ConventionActorRole,
   type ConventionEstablishmentRole,
   type EstablishmentRole,
   type Role,
@@ -314,22 +316,31 @@ type ConnectedUserConventionManageAllowedRole =
   | ExtractFromExisting<Role, "back-office">
   | ExcludeFromExisting<AgencyRole, "to-review">;
 
+export const getConventionRolesByEmail = (
+  convention: ConventionDto,
+  email: Email,
+): ConventionActorRole[] => {
+  const roles: ConventionActorRole[] = [];
+  if (convention.signatories.beneficiary.email === email)
+    roles.push("beneficiary");
+  if (convention.signatories.beneficiaryRepresentative?.email === email)
+    roles.push("beneficiary-representative");
+  if (convention.signatories.beneficiaryCurrentEmployer?.email === email)
+    roles.push("beneficiary-current-employer");
+  if (convention.signatories.establishmentRepresentative.email === email)
+    roles.push("establishment-representative");
+  if (convention.establishmentTutor.email === email)
+    roles.push("establishment-tutor");
+  return roles;
+};
+
 export const getConventionManageAllowedRoles = (
   convention: ConventionDto,
   user: UserWithRights,
 ): ConnectedUserConventionManageAllowedRole[] => {
   const roles: ConnectedUserConventionManageAllowedRole[] = [];
   if (user.isBackofficeAdmin) roles.push("back-office");
-  if (convention.signatories.beneficiary.email === user.email)
-    roles.push("beneficiary");
-  if (convention.signatories.beneficiaryRepresentative?.email === user.email)
-    roles.push("beneficiary-representative");
-  if (convention.signatories.beneficiaryCurrentEmployer?.email === user.email)
-    roles.push("beneficiary-current-employer");
-  if (convention.signatories.establishmentRepresentative.email === user.email)
-    roles.push("establishment-representative");
-  if (convention.establishmentTutor.email === user.email)
-    roles.push("establishment-tutor");
+  roles.push(...getConventionRolesByEmail(convention, user.email));
   const agencyRight = user.agencyRights.find(
     (agencyRight) => agencyRight.agency.id === convention.agencyId,
   );
