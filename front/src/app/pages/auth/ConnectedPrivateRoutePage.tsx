@@ -411,7 +411,17 @@ export const ConnectedPrivateRoutePage = ({
       </HeaderFooterLayout>
     );
   return (
-    <HeaderFooterLayout>
+    <HeaderFooterLayout
+      breadcrumbsRoutesParams={
+        route.name === "establishmentDashboardEstablishmentOffer"
+          ? {
+              establishmentDashboardEstablishmentOffers: {
+                siret: route.params.siret,
+              },
+            }
+          : undefined
+      }
+    >
       <MainWrapper layout="default" {...mainWrapperProps}>
         {children}
       </MainWrapper>
