@@ -517,7 +517,7 @@ export type EmailParamsByEmailType = {
   SIGNEE_HAS_SIGNED_CONVENTION: {
     agencyLogoUrl: AbsoluteUrl | undefined;
     conventionId: ConventionId;
-    magicLink: AbsoluteUrl;
+    manageConventionLink: AbsoluteUrl;
     internshipKind: InternshipKind;
     signedAt: string;
     agencyName: string;
