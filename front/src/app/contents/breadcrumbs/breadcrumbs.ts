@@ -1,5 +1,5 @@
 import type { BreadcrumbProps } from "@codegouvfr/react-dsfr/Breadcrumb";
-import { type FrontRouteKeys, frontRoutes, useRoute } from "shared";
+import { type FrontRouteKeys, frontRoutes } from "shared";
 import {
   type Breadcrumbs,
   makeBreadcrumbsSegments,
@@ -117,15 +117,11 @@ const makeBreadcrumbs = (
             children: {
               establishmentDashboardEstablishmentOffers: {
                 label: "Détail de l'entreprise",
-                route: () => {
-                  const route = useRoute();
-                  return frontRoutes.establishmentDashboardEstablishmentOffers({
-                    siret:
-                      route.name === "establishmentDashboardEstablishmentOffer"
-                        ? route.params.siret
-                        : "",
-                  });
-                },
+                route: frontRoutes.establishmentDashboardEstablishmentOffers(
+                  routesParams.establishmentDashboardEstablishmentOffers ?? {
+                    siret: "",
+                  },
+                ),
                 children: {
                   establishmentDashboardEstablishmentOffer: {
                     label: "Ajouter / modifier une offre",
