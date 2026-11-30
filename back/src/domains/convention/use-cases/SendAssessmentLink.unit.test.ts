@@ -20,8 +20,14 @@ import {
 } from "shared";
 import { AppConfigBuilder } from "../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../utils/agency";
-import { createConventionMagicLinkPayload } from "../../../utils/jwt";
-import { fakeGenerateMagicLinkUrlFn } from "../../../utils/jwtTestHelper";
+import {
+  createConventionMagicLinkPayload,
+  makeEmailHash,
+} from "../../../utils/jwt";
+import {
+  fakeGenerateMagicLinkUrlFn,
+  fakeGenerateOtpLinkUrlFn,
+} from "../../../utils/jwtTestHelper";
 import { makeCreateNewEvent } from "../../core/events/ports/EventBus";
 import { makeSaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
@@ -151,6 +157,7 @@ describe("SendAssessmentLink", () => {
           timeGateway,
         ),
         generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
         timeGateway,
         shortLinkIdGeneratorGateway,
         config,
@@ -814,13 +821,22 @@ describe("SendAssessmentLink", () => {
                 beneficiaryLastName: "OCON",
                 conventionId: convention.id,
                 establishmentTutorName: "Robert THÉNARDIER",
-                assessmentCreationLink: makeShortLinkUrl(config, shortLinkId),
+                assessmentCreationLink: fakeGenerateOtpLinkUrlFn({
+                  purpose: "fillAssessment",
+                  subject: {
+                    conventionId: convention.id,
+                    role: "establishment-tutor",
+                    emailHash: makeEmailHash(
+                      convention.establishmentTutor.email,
+                    ),
+                  },
+                  now: timeGateway.now(),
+                }),
                 internshipKind: convention.internshipKind,
               },
             },
           },
         ]);
-        expectToEqual(uow.shortLinkQuery.getShortLinks().length, 1);
       });
     });
 

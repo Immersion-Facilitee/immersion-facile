@@ -3,7 +3,7 @@ import subDays from "date-fns/subDays";
 import { keys } from "ramda";
 import type { DateRange } from "shared";
 import { AppConfig } from "../../config/bootstrap/appConfig";
-import { makeGenerateConventionMagicLinkUrl } from "../../config/bootstrap/magicLinkUrl";
+import { makeGenerateOtpLinkUrl } from "../../config/bootstrap/magicLinkUrl";
 import { makeKyselyDb } from "../../config/pg/kysely/kyselyUtils";
 import { createMakeProductionPgPool } from "../../config/pg/pgPool";
 import { PgAssessmentRepository } from "../../domains/convention/adapters/PgAssessmentRepository";
@@ -11,7 +11,6 @@ import { PgConventionQueries } from "../../domains/convention/adapters/PgConvent
 import { makeCreateNewEvent } from "../../domains/core/events/ports/EventBus";
 import { makeGenerateJwtES256 } from "../../domains/core/jwt";
 import { makeSaveNotificationAndRelatedEvent } from "../../domains/core/notifications/helpers/Notification";
-import { NanoIdShortLinkIdGeneratorGateway } from "../../domains/core/short-link/adapters/short-link-generator-gateway/NanoIdShortLinkIdGeneratorGateway";
 import { RealTimeGateway } from "../../domains/core/time-gateway/adapters/RealTimeGateway";
 import { createDbRelatedSystems } from "../../domains/core/unit-of-work/adapters/createDbRelatedSystems";
 import { UuidV4Generator } from "../../domains/core/uuid-generator/adapters/UuidGeneratorImplementations";
@@ -61,7 +60,7 @@ const sendAssessmentNeededNotificationsScript = async () => {
   const conventionQueries = new PgConventionQueries(kyselyDb);
   const assessmentRepository = new PgAssessmentRepository(kyselyDb);
 
-  const generateConventionJwt = makeGenerateJwtES256<"convention">(
+  const generateOtpJwt = makeGenerateJwtES256<"otp">(
     config.jwtPrivateKey,
     3600 * 24 * 30,
   );
@@ -75,18 +74,13 @@ const sendAssessmentNeededNotificationsScript = async () => {
   const sendAssessmentNeededNotifications =
     makeSendAssessmentNeededNotifications({
       deps: {
-        config,
         createNewEvent: makeCreateNewEvent({
           timeGateway,
           uuidGenerator: new UuidV4Generator(),
         }),
-        generateConventionMagicLinkUrl: makeGenerateConventionMagicLinkUrl(
-          config,
-          generateConventionJwt,
-        ),
+        generateOtpLinkUrl: makeGenerateOtpLinkUrl(config, generateOtpJwt),
         outOfTransaction: { conventionQueries, assessmentRepository },
         saveNotificationAndRelatedEvent,
-        shortLinkIdGeneratorGateway: new NanoIdShortLinkIdGeneratorGateway(),
         timeGateway,
         uowPerformer,
       },

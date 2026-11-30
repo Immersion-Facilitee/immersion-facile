@@ -94,6 +94,7 @@ export const fakeGenerateEmailAuthCodeUrlFn: GenerateEmailAuthCodeUrl = ({
 const fakeOtpRouteByPurpose = {
   manageConvention: frontRoutes.manageConvention,
   accessAssessment: frontRoutes.assessmentDocument,
+  fillAssessment: frontRoutes.assessment,
 } as const;
 
 export const fakeGenerateOtpLinkUrlFn: GenerateOtpLinkUrl = ({
