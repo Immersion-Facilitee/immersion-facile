@@ -860,6 +860,7 @@ export const domElementIds = {
       nextAvailabilityDateValue:
         "im-form-manage-establishment-admin__current-next-availablity-date-value",
       offerCard: "im-form-manage-establishment-admin__offer-card",
+      tabs: "im-form-manage-establishment-admin__tabs",
       backToEstablishmentButton:
         "im-form-manage-establishment-admin__back-to-establishment-button",
     },
@@ -1420,6 +1421,13 @@ export const domElementIds = {
   adminUserDetailAgencies: {},
   adminUserDetailEstablishments: {},
   adminAgencyDetail: {},
+  adminEstablishmentInformations: {},
+  adminEstablishmentOffers: {},
+  adminEstablishmentOffer: {
+    submitButton: "im-admin-establishment-offer__submit-button",
+    backToEstablishmentDetailsButton:
+      "im-admin-establishment-offer__back-to-establishment-details-button",
+  },
   agencyDashboardMain: {},
   agencyDashboardOnboarding: {},
   statsEstablishmentDetails: {},

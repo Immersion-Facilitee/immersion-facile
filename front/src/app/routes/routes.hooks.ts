@@ -65,10 +65,26 @@ export type RouteByMode = {
     | typeof frontRoutes.establishmentDashboardEstablishmentOffers
     | typeof frontRoutes.establishmentDashboardEstablishmentInformations
   >;
-  admin: Route<typeof frontRoutes.adminEstablishments>;
+  admin: Route<
+    | typeof frontRoutes.adminEstablishmentOffers
+    | typeof frontRoutes.adminEstablishmentInformations
+  >;
 };
 
 export type Mode = keyof RouteByMode;
+
+export const establishmentDetailsRoutesByMode = {
+  edit: {
+    offers: frontRoutes.establishmentDashboardEstablishmentOffers,
+    informations: frontRoutes.establishmentDashboardEstablishmentInformations,
+    offer: frontRoutes.establishmentDashboardEstablishmentOffer,
+  },
+  admin: {
+    offers: frontRoutes.adminEstablishmentOffers,
+    informations: frontRoutes.adminEstablishmentInformations,
+    offer: frontRoutes.adminEstablishmentOffer,
+  },
+};
 
 type EstablishmentRouteName = RouteByMode[Mode]["name"];
 
@@ -76,7 +92,8 @@ const establishmentRouteNames = [
   frontRoutes.formEstablishment.name,
   frontRoutes.establishmentDashboardEstablishmentOffers.name,
   frontRoutes.establishmentDashboardEstablishmentInformations.name,
-  frontRoutes.adminEstablishments.name,
+  frontRoutes.adminEstablishmentOffers.name,
+  frontRoutes.adminEstablishmentInformations.name,
 ] as const;
 
 const useEstablishmentTypedRoute = makeUseTypedRoute<EstablishmentRouteName>();

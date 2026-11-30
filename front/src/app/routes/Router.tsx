@@ -130,6 +130,33 @@ const getPageByRouteName: {
     </AdminPrivateRoutePage>
   ),
   ...adminRoutes,
+  adminEstablishments: (route) =>
+    route.params.siret ? (
+      <RedirectTo
+        route={frontRoutes.adminEstablishmentOffers({
+          siret: route.params.siret,
+        })}
+      />
+    ) : (
+      <AdminPrivateRoutePage route={route}>
+        <AdminTabs route={route} />
+      </AdminPrivateRoutePage>
+    ),
+  adminEstablishmentOffers: (route) => (
+    <AdminPrivateRoutePage route={route}>
+      <EstablishmentDetailsPage route={route} />
+    </AdminPrivateRoutePage>
+  ),
+  adminEstablishmentInformations: (route) => (
+    <AdminPrivateRoutePage route={route}>
+      <EstablishmentDetailsPage route={route} />
+    </AdminPrivateRoutePage>
+  ),
+  adminEstablishmentOffer: (route) => (
+    <AdminPrivateRoutePage route={route}>
+      <EstablishmentOfferPage route={route} />
+    </AdminPrivateRoutePage>
+  ),
   adminConventionDetail: (route) => (
     <AdminPrivateRoutePage route={route}>
       <AdminConventionDetail route={route} />

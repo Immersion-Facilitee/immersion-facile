@@ -42,6 +42,7 @@ export const checkAvailabilityThoughBackOfficeAdmin =
       page,
       updatedEstablishment.siret,
     );
+    await goToEstablishmentFormTab(page, "informations", "admin");
     await checkAvailabilityButtons(page, "admin", "Oui");
   };
 
@@ -62,6 +63,7 @@ export const checkAvailabilityThoughEstablishmentDashboard =
 export const deleteEstablishmentInBackOfficeAdmin = async (
   page: Page,
 ): Promise<void> => {
+  await goToEstablishmentFormTab(page, "informations", "admin");
   await page.click(
     `#${domElementIds.admin.manageEstablishment.submitDeleteButton}`,
   );
@@ -73,6 +75,17 @@ const checkEstablishment = async (
   updatedEstablishmentInfos: FormEstablishmentDto,
 ): Promise<void> => {
   await waitForVisibleLoaderHidden(page, ".im-loader");
+  const firstOfferCardContent = await page
+    .locator(`#${domElementIds.formEstablishment.admin.offerCard}-0`)
+    .innerText();
+
+  await expect(firstOfferCardContent).toContain("routage");
+
+  await expect(firstOfferCardContent).toContain(
+    remoteWorkModeLabels.ON_SITE.label.toLocaleUpperCase(),
+  );
+
+  await goToEstablishmentFormTab(page, "informations", "admin");
   const adminRight = updatedEstablishmentInfos.userRights.find(
     (right) => right.role === "establishment-admin",
   );
@@ -158,16 +171,6 @@ const checkEstablishment = async (
         .inputValue()
     ).toLowerCase(),
   ).toContain(businessAddress.rawAddress.toLowerCase());
-
-  const firstOfferCardContent = await page
-    .locator(`#${domElementIds.formEstablishment.admin.offerCard}-0`)
-    .innerText();
-
-  await expect(firstOfferCardContent).toContain("routage");
-
-  await expect(firstOfferCardContent).toContain(
-    remoteWorkModeLabels.ON_SITE.label.toLocaleUpperCase(),
-  );
 
   await expect(
     await page.locator(

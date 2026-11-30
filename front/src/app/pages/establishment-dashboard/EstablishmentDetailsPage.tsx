@@ -1,5 +1,6 @@
 import { fr } from "@codegouvfr/react-dsfr";
 import Alert from "@codegouvfr/react-dsfr/Alert";
+import Button from "@codegouvfr/react-dsfr/Button";
 import { type ReactNode, useCallback, useEffect } from "react";
 import { Loader } from "react-design-system";
 import { useDispatch } from "react-redux";
@@ -13,6 +14,7 @@ import {
   EstablishmentForm,
 } from "src/app/components/forms/establishment/EstablishmentForm";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
+import { establishmentDetailsRoutesByMode } from "src/app/routes/routes.hooks";
 import { authSelectors } from "src/core-logic/domain/auth/auth.selectors";
 import { connectedUserSelectors } from "src/core-logic/domain/connected-user/connectedUser.selectors";
 import { establishmentSelectors } from "src/core-logic/domain/establishment/establishment.selectors";
@@ -25,6 +27,8 @@ type EstablishmentDetailsPageProps = {
   route: Route<
     | typeof frontRoutes.establishmentDashboardEstablishmentOffers
     | typeof frontRoutes.establishmentDashboardEstablishmentInformations
+    | typeof frontRoutes.adminEstablishmentOffers
+    | typeof frontRoutes.adminEstablishmentInformations
   >;
 };
 
@@ -39,8 +43,15 @@ export const EstablishmentDetailsPage = ({
     establishmentSelectors.formEstablishment,
   );
   const siret = route.params.siret;
+  const mode =
+    route.name === "adminEstablishmentOffers" ||
+    route.name === "adminEstablishmentInformations"
+      ? "admin"
+      : "edit";
+  const establishmentDetailsRoutes = establishmentDetailsRoutesByMode[mode];
 
   const isUserNotAdminOfEstablishment =
+    mode === "edit" &&
     !!currentUser &&
     !currentUser.establishments?.some(
       (establishment) =>
@@ -68,16 +79,11 @@ export const EstablishmentDetailsPage = ({
 
   const goToEstablishmentEditTab = useCallback(
     (tab: EstablishmentEditTab): void => {
-      const params = { siret: formEstablishment.siret };
-      if (tab === "informations") {
-        frontRoutes
-          .establishmentDashboardEstablishmentInformations(params)
-          .push();
-        return;
-      }
-      frontRoutes.establishmentDashboardEstablishmentOffers(params).push();
+      establishmentDetailsRoutes[tab]({
+        siret: formEstablishment.siret,
+      }).push();
     },
-    [formEstablishment.siret],
+    [establishmentDetailsRoutes, formEstablishment.siret],
   );
 
   if (!currentUser)
@@ -94,26 +100,36 @@ export const EstablishmentDetailsPage = ({
 
   return (
     <>
+      {mode === "admin" && (
+        <Button
+          linkProps={frontRoutes.adminEstablishments().link}
+          iconId="fr-icon-arrow-go-back-line"
+          iconPosition="left"
+          size="small"
+          priority="tertiary"
+          className={fr.cx("fr-mb-2w")}
+        >
+          Retour
+        </Button>
+      )}
       {formEstablishment.siret === siret && (
         <h1 className={fr.cx("fr-mb-4w")}>
           {getDisplayedBusinessName(formEstablishment)}
         </h1>
       )}
       <EstablishmentForm
-        mode="edit"
+        mode={mode}
         key={siret}
         selectedTab={
-          route.name === "establishmentDashboardEstablishmentInformations"
+          route.name === "establishmentDashboardEstablishmentInformations" ||
+          route.name === "adminEstablishmentInformations"
             ? "informations"
             : "offers"
         }
         onTabChange={goToEstablishmentEditTab}
         onEditOffer={(appellationCode) =>
-          frontRoutes
-            .establishmentDashboardEstablishmentOffer({
-              siret: formEstablishment.siret,
-              appellationCode,
-            })
+          establishmentDetailsRoutes
+            .offer({ siret: formEstablishment.siret, appellationCode })
             .push()
         }
         onDeleteOffer={(appellationCode) => {

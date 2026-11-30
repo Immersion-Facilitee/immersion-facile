@@ -41,7 +41,7 @@ export const EstablishmentLineBusinessName = ({
         id={`${domElementIds.establishmentDashboard.manageEstablishments.adminEstablishmentLink}-${data.siret}`}
         size="small"
         linkProps={
-          frontRoutes.adminEstablishments({
+          frontRoutes.adminEstablishmentOffers({
             siret: data.siret,
           }).link
         }

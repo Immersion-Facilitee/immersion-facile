@@ -248,6 +248,21 @@ export const {
     { siret: param.path.optional.string },
     ({ siret }) => `/${siret}`,
   ),
+  adminEstablishmentInformations: adminEstablishments.extend(
+    { siret: param.path.string },
+    ({ siret }) => `/${siret}/informations`,
+  ),
+  adminEstablishmentOffers: adminEstablishments.extend(
+    { siret: param.path.string },
+    ({ siret }) => `/${siret}/offres`,
+  ),
+  adminEstablishmentOffer: adminEstablishments.extend(
+    {
+      siret: param.path.string,
+      appellationCode: param.query.optional.string,
+    },
+    ({ siret }) => `/${siret}/offre`,
+  ),
 
   agencyDashboard,
   agencyDashboardMain: agencyDashboard.extend("/dashboard"),
