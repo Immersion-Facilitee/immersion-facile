@@ -1,5 +1,6 @@
 import { addDays, subDays } from "date-fns";
 import {
+  type AbsoluteUrl,
   AgencyDtoBuilder,
   AssessmentDtoBuilder,
   assessmentEmailSender,
@@ -17,9 +18,9 @@ import {
   type TemplatedEmail,
 } from "shared";
 import { v4 as uuid } from "uuid";
-import { AppConfigBuilder } from "../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../utils/agency";
-import { fakeGenerateMagicLinkUrlFn } from "../../../utils/jwtTestHelper";
+import { makeEmailHash } from "../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -29,7 +30,6 @@ import {
   makeSaveNotificationAndRelatedEvent,
   type SaveNotificationAndRelatedEvent,
 } from "../../core/notifications/helpers/Notification";
-import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
 import { CustomTimeGateway } from "../../core/time-gateway/adapters/CustomTimeGateway";
 import {
   createInMemoryUow,
@@ -48,8 +48,6 @@ describe("SendAssessmentNeededNotifications", () => {
   let timeGateway: CustomTimeGateway;
   let expectSavedNotificationsAndEvents: ExpectSavedNotificationsAndEvents;
   let saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  const config = new AppConfigBuilder().build();
-  let shortLinkIdGeneratorGateway: DeterministShortLinkIdGeneratorGateway;
 
   const now = new Date("2021-05-15T08:00:00.000Z");
   const twoDaysAgo = subDays(now, 2);
@@ -102,9 +100,6 @@ describe("SendAssessmentNeededNotifications", () => {
     .withDateEnd(inTwoDays.toISOString())
     .build();
 
-  const shortLink1 = "short-link-id-1";
-  const shortLink2 = "short-link-id-2";
-
   beforeEach(() => {
     const uuidGenerator = new UuidV4Generator();
 
@@ -119,20 +114,17 @@ describe("SendAssessmentNeededNotifications", () => {
       uuidGenerator,
       timeGateway,
     );
-    shortLinkIdGeneratorGateway = new DeterministShortLinkIdGeneratorGateway();
 
     sendEmailWithAssessmentCreationLink = makeSendAssessmentNeededNotifications(
       {
         deps: {
-          config,
           saveNotificationAndRelatedEvent,
           timeGateway,
-          generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
+          generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
           outOfTransaction: {
             conventionQueries: uow.conventionQueries,
             assessmentRepository: uow.assessmentRepository,
           },
-          shortLinkIdGeneratorGateway,
           createNewEvent: makeCreateNewEvent({
             timeGateway,
             uuidGenerator,
@@ -150,13 +142,10 @@ describe("SendAssessmentNeededNotifications", () => {
       }),
     ];
     uow.userRepository.users = [counsellor, validator1, validator2];
-    shortLinkIdGeneratorGateway.addMoreShortLinkIds([shortLink1]);
   });
 
   describe("Right paths", () => {
     it("Sends an email to tutors for immersions that end in time range and are kind immersion", async () => {
-      shortLinkIdGeneratorGateway.addMoreShortLinkIds([shortLink2]);
-
       // Arrange
       uow.conventionRepository.setConventions([
         conventionEndedYesterday,
@@ -181,9 +170,9 @@ describe("SendAssessmentNeededNotifications", () => {
       // Assert
       expectSavedNotificationsAndEvents({
         emails: [
-          makeEstablishmentNotification(conventionEndedYesterday, shortLink1),
+          makeEstablishmentNotification(conventionEndedYesterday),
           makeBeneficiaryNotification(conventionEndedYesterday),
-          makeEstablishmentNotification(conventionEndingTomorrow, shortLink2),
+          makeEstablishmentNotification(conventionEndingTomorrow),
           makeBeneficiaryNotification(conventionEndingTomorrow),
         ],
       });
@@ -389,13 +378,9 @@ describe("SendAssessmentNeededNotifications", () => {
         kind: "ASSESSMENT_ESTABLISHMENT_NOTIFICATION",
         params: {
           internshipKind: "immersion",
-          assessmentCreationLink: fakeGenerateMagicLinkUrlFn({
-            email: conventionEndedYesterday.establishmentTutor.email,
-            id: conventionEndedYesterday.id,
-            targetRoute: "assessment",
-            role: "establishment-tutor",
-            now,
-          }),
+          assessmentCreationLink: makeAssessmentCreationLink(
+            conventionEndedYesterday,
+          ),
           beneficiaryFirstName: getFormattedFirstnameAndLastname({
             firstname:
               conventionEndedYesterday.signatories.beneficiary.firstName,
@@ -728,9 +713,19 @@ describe("SendAssessmentNeededNotifications", () => {
     });
   });
 
+  const makeAssessmentCreationLink = (convention: ConventionDto): AbsoluteUrl =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "establishment-tutor",
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
+      },
+      now,
+    });
+
   const makeEstablishmentNotification = (
     convention: ConventionDto,
-    shortLink: string = shortLink1,
   ): TemplatedEmail => ({
     kind: "ASSESSMENT_ESTABLISHMENT_NOTIFICATION",
     params: {
@@ -747,7 +742,7 @@ describe("SendAssessmentNeededNotifications", () => {
         firstname: convention.establishmentTutor.firstName,
         lastname: convention.establishmentTutor.lastName,
       }),
-      assessmentCreationLink: `${config.immersionFacileBaseUrl}/api/to/${shortLink}`,
+      assessmentCreationLink: makeAssessmentCreationLink(convention),
       internshipKind: convention.internshipKind,
     },
     recipients: [convention.establishmentTutor.email],
