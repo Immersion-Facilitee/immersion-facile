@@ -17,8 +17,8 @@ import {
   withDateRangeSchema,
 } from "shared";
 import { z } from "zod";
-import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import type { GenerateConventionMagicLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../utils/jwt";
 import type { AssessmentRepository } from "../../convention/ports/AssessmentRepository";
 import type { ConventionQueries } from "../../convention/ports/ConventionQueries";
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
@@ -26,8 +26,6 @@ import type {
   NotificationContentAndFollowedIds,
   SaveNotificationAndRelatedEvent,
 } from "../../core/notifications/helpers/Notification";
-import type { ShortLinkIdGeneratorGateway } from "../../core/short-link/ports/ShortLinkIdGeneratorGateway";
-import { prepareConventionMagicShortLinkMaker } from "../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import type { UnitOfWorkPerformer } from "../../core/unit-of-work/ports/UnitOfWorkPerformer";
@@ -58,10 +56,8 @@ type Deps = {
   outOfTransaction: OutOfTransaction;
   uowPerformer: UnitOfWorkPerformer;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
-  shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
+  generateOtpLinkUrl: GenerateOtpLinkUrl;
   timeGateway: TimeGateway;
-  config: AppConfig;
 };
 
 export const makeSendAssessmentNeededNotifications = useCaseBuilder(
@@ -208,21 +204,14 @@ const sendAssessmentNotifications = async (
           makeTutorAssessmentNotification(
             convention,
             agency,
-            await prepareConventionMagicShortLinkMaker({
-              config: deps.config,
-              conventionMagicLinkPayload: {
-                id: convention.id,
-                email: convention.establishmentTutor.email,
+            deps.generateOtpLinkUrl({
+              purpose: "fillAssessment",
+              subject: {
+                conventionId: convention.id,
                 role: "establishment-tutor",
-                now: deps.timeGateway.now(),
+                emailHash: makeEmailHash(convention.establishmentTutor.email),
               },
-              generateConventionMagicLinkUrl:
-                deps.generateConventionMagicLinkUrl,
-              shortLinkIdGeneratorGateway: deps.shortLinkIdGeneratorGateway,
-              uow,
-            })({
-              targetRoute: "assessment",
-              lifetime: "2Days",
+              now: deps.timeGateway.now(),
             }),
           ),
         ]

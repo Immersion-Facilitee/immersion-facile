@@ -1,6 +1,7 @@
 import { subMonths } from "date-fns";
 import subDays from "date-fns/subDays";
 import {
+  type AbsoluteUrl,
   type AgencyDto,
   AgencyDtoBuilder,
   type ConventionDto,
@@ -11,16 +12,14 @@ import {
   type Notification,
   reasonableSchedule,
 } from "shared";
-import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import { AppConfigBuilder } from "../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../utils/agency";
-import { fakeGenerateMagicLinkUrlFn } from "../../../utils/jwtTestHelper";
+import { makeEmailHash } from "../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../utils/jwtTestHelper";
 import type { AssessmentEntity } from "../../convention/entities/AssessmentEntity";
 import {
   makeSaveNotificationAndRelatedEvent,
   type SaveNotificationAndRelatedEvent,
 } from "../../core/notifications/helpers/Notification";
-import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
 import { CustomTimeGateway } from "../../core/time-gateway/adapters/CustomTimeGateway";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import {
@@ -39,8 +38,18 @@ describe("AssessmentReminder", () => {
   let assessmentReminder: AssessmentReminder;
   let timeGateway: TimeGateway;
   let saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  let shortLinkIdGeneratorGateway: DeterministShortLinkIdGeneratorGateway;
-  let config: AppConfig;
+
+  const makeAssessmentCreationLink = (convention: ConventionDto): AbsoluteUrl =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "establishment-tutor",
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
+      },
+      now: timeGateway.now(),
+    });
+
   beforeEach(() => {
     uow = createInMemoryUow();
     timeGateway = new CustomTimeGateway();
@@ -49,8 +58,6 @@ describe("AssessmentReminder", () => {
       new UuidV4Generator(),
       timeGateway,
     );
-    shortLinkIdGeneratorGateway = new DeterministShortLinkIdGeneratorGateway();
-    config = new AppConfigBuilder().build();
     assessmentReminder = makeAssessmentReminder({
       uowPerformer,
       deps: {
@@ -60,9 +67,7 @@ describe("AssessmentReminder", () => {
         },
         timeGateway,
         saveNotificationAndRelatedEvent,
-        generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
-        shortLinkIdGeneratorGateway,
-        config,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
       },
     });
   });
@@ -154,7 +159,6 @@ describe("AssessmentReminder", () => {
           createdAt: subDays(now, 3).toISOString(),
         });
       await uow.notificationRepository.save(initialEstablishmentNotification);
-      shortLinkIdGeneratorGateway.addMoreShortLinkIds(["short-link-id-1"]);
 
       const { numberOfConventionsReminded } = await assessmentReminder.execute({
         mode: "3daysAfterInitialAssessmentEmail",
@@ -188,10 +192,6 @@ describe("AssessmentReminder", () => {
 
       await uow.conventionRepository.save(convention);
       uow.agencyRepository.agencies = [toAgencyWithRights(agency, {})];
-      shortLinkIdGeneratorGateway.addMoreShortLinkIds([
-        "short-link-id-1",
-        "short-link-id-2",
-      ]);
     });
 
     it("send first assessment reminder to tutor", async () => {
@@ -227,7 +227,7 @@ describe("AssessmentReminder", () => {
               establishmentTutorLastName: getFormattedFirstnameAndLastname({
                 lastname: convention.establishmentTutor.lastName,
               }),
-              assessmentCreationLink: `${config.immersionFacileBaseUrl}/api/to/short-link-id-1`,
+              assessmentCreationLink: makeAssessmentCreationLink(convention),
             },
             recipients: [convention.establishmentTutor.email],
             sender: {
@@ -275,7 +275,7 @@ describe("AssessmentReminder", () => {
               establishmentTutorLastName: getFormattedFirstnameAndLastname({
                 lastname: convention.establishmentTutor.lastName,
               }),
-              assessmentCreationLink: `${config.immersionFacileBaseUrl}/api/to/short-link-id-1`,
+              assessmentCreationLink: makeAssessmentCreationLink(convention),
             },
             recipients: [convention.establishmentTutor.email],
             sender: {
@@ -334,7 +334,8 @@ describe("AssessmentReminder", () => {
               establishmentTutorLastName: getFormattedFirstnameAndLastname({
                 lastname: miniStageConvention.establishmentTutor.lastName,
               }),
-              assessmentCreationLink: `${config.immersionFacileBaseUrl}/api/to/short-link-id-1`,
+              assessmentCreationLink:
+                makeAssessmentCreationLink(miniStageConvention),
             },
             recipients: [miniStageConvention.establishmentTutor.email],
             sender: {

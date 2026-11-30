@@ -11,16 +11,14 @@ import {
   localization,
 } from "shared";
 import { z } from "zod";
-import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import type { GenerateConventionMagicLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../utils/jwt";
 import type { AssessmentRepository } from "../../convention/ports/AssessmentRepository";
 import type {
   NotificationContentAndFollowedIds,
   SaveNotificationAndRelatedEvent,
 } from "../../core/notifications/helpers/Notification";
 import type { NotificationRepository } from "../../core/notifications/ports/NotificationRepository";
-import type { ShortLinkIdGeneratorGateway } from "../../core/short-link/ports/ShortLinkIdGeneratorGateway";
-import { prepareConventionMagicShortLinkMaker } from "../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
@@ -34,9 +32,7 @@ type SendAssessmentReminderParams = {
   convention: ConventionDto;
   now: Date;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
-  shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
-  config: AppConfig;
+  generateOtpLinkUrl: GenerateOtpLinkUrl;
 };
 
 const allAssessmentReminderModes = [
@@ -65,9 +61,7 @@ export const makeAssessmentReminder = useCaseBuilder("AssessmentReminder")
   .withDeps<{
     timeGateway: TimeGateway;
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
-    shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
-    config: AppConfig;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
     outOfTrx: OutOfTrxDependencies;
   }>()
   .build(async ({ inputParams: params, uow, deps }) => {
@@ -85,10 +79,8 @@ export const makeAssessmentReminder = useCaseBuilder("AssessmentReminder")
           conventionId,
           uow,
           now,
-          generateConventionMagicLinkUrl: deps.generateConventionMagicLinkUrl,
+          generateOtpLinkUrl: deps.generateOtpLinkUrl,
           saveNotificationAndRelatedEvent: deps.saveNotificationAndRelatedEvent,
-          shortLinkIdGeneratorGateway: deps.shortLinkIdGeneratorGateway,
-          config: deps.config,
         }),
     );
 
@@ -103,10 +95,8 @@ const sendAssessmentReminderIfNeeded = async ({
   uow,
   conventionId,
   now,
-  generateConventionMagicLinkUrl,
+  generateOtpLinkUrl,
   saveNotificationAndRelatedEvent,
-  shortLinkIdGeneratorGateway,
-  config,
 }: Omit<SendAssessmentReminderParams, "convention"> & {
   conventionId: ConventionId;
 }): Promise<boolean> => {
@@ -120,10 +110,8 @@ const sendAssessmentReminderIfNeeded = async ({
     uow,
     convention,
     now,
-    generateConventionMagicLinkUrl,
+    generateOtpLinkUrl,
     saveNotificationAndRelatedEvent,
-    shortLinkIdGeneratorGateway,
-    config,
   });
 
   return true;
@@ -218,32 +206,19 @@ const sendTutorAssessmentReminder = async ({
   saveNotificationAndRelatedEvent,
   convention,
   now,
-  generateConventionMagicLinkUrl,
-  shortLinkIdGeneratorGateway,
-  config,
+  generateOtpLinkUrl,
 }: SendAssessmentReminderParams) => {
-  const tutorEmail = convention.establishmentTutor.email;
-  const makeShortMagicLink = prepareConventionMagicShortLinkMaker({
-    config,
-    conventionMagicLinkPayload: {
-      id: convention.id,
-      email: tutorEmail,
-      role: "establishment-tutor",
-      now,
-    },
-    generateConventionMagicLinkUrl: generateConventionMagicLinkUrl,
-    shortLinkIdGeneratorGateway: shortLinkIdGeneratorGateway,
-    uow,
-  });
-  const assessmentCreationLink = await makeShortMagicLink({
-    targetRoute: "assessment",
-    lifetime: "2Days",
-    extraQueryParams: { at_campaign: "assessment-reminder" },
-  });
-
   const notification = createTutorNotification({
     convention,
-    assessmentCreationLink,
+    assessmentCreationLink: generateOtpLinkUrl({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "establishment-tutor",
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
+      },
+      now,
+    }),
   });
   await saveNotificationAndRelatedEvent(uow, notification);
 };

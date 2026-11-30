@@ -1126,6 +1126,7 @@ export const createUseCases = ({
         config,
         saveNotificationAndRelatedEvent,
         generateConventionMagicLinkUrl,
+        generateOtpLinkUrl,
         shortLinkIdGeneratorGateway: gateways.shortLinkGenerator,
         createNewEvent,
       },
