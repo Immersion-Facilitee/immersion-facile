@@ -22,6 +22,7 @@ import {
   domElementIds,
   errors,
   frontRoutes,
+  getConventionManageAllowedRoles,
   hasAllowedRolesToEditConvention,
   type InternshipKind,
   isSignatory,
@@ -118,12 +119,12 @@ export const ConventionFormWrapper = ({
   const userRolesForFetchedConvention = useAppSelector(
     connectedUserSelectors.userRolesForFetchedConvention,
   );
-  const signatoryData = useAppSelector(conventionSelectors.signatoryData);
   const conventionIsLoading = useAppSelector(conventionSelectors.isLoading);
   const conventionDraftIsLoading = useAppSelector(
     conventionDraftSelectors.isLoading,
   );
   const currentUserIsLoading = useAppSelector(connectedUserSelectors.isLoading);
+  const currentUser = useAppSelector(connectedUserSelectors.currentUser);
   const isLoading =
     conventionIsLoading || currentUserIsLoading || conventionDraftIsLoading;
   const fetchConventionError =
@@ -211,10 +212,12 @@ export const ConventionFormWrapper = ({
 
   const routeToRedirectTo = getRouteToRedirectAfterSubmit({
     mode,
-    userRolesOnConvention,
+    userRolesOnUpdatedConvention:
+      fetchedConvention && currentUser
+        ? getConventionManageAllowedRoles(fetchedConvention, currentUser)
+        : [],
     route,
     fetchedConvention,
-    hasRightsOnConventionAfterUpdate: signatoryData.signatory !== null,
   });
 
   if (routeConventionDraftId && fetchConventionDraftError) {
@@ -681,45 +684,45 @@ const DuplicateConventionAlert = (props: {
 
 const getRouteToRedirectAfterSubmit = ({
   mode,
-  userRolesOnConvention,
+  userRolesOnUpdatedConvention,
   route,
   fetchedConvention,
-  hasRightsOnConventionAfterUpdate,
 }: {
   mode: ConventionFormMode;
-  userRolesOnConvention: Role[];
+  userRolesOnUpdatedConvention: Role[];
   route: SupportedConventionRoutes;
   fetchedConvention: { id: string } | null;
-  hasRightsOnConventionAfterUpdate: boolean;
 }) =>
   match({
     mode,
-    userRolesOnConvention,
+    userRolesOnUpdatedConvention,
     route,
     fetchedConvention,
-    hasRightsOnConventionAfterUpdate,
   })
-    .with(
-      {
-        mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) =>
-          roles.some((role) => isSignatory(role)),
-        ),
-        fetchedConvention: { id: P.string },
-        hasRightsOnConventionAfterUpdate: false,
-      },
-      ({ fetchedConvention }) =>
-        frontRoutes.conventionConfirmation({
-          conventionId: fetchedConvention.id,
-          hasRightsOnConventionAfterUpdate,
-        }),
-    )
     .with({ fetchedConvention: null }, () => undefined)
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) =>
-          roles.some((role) => isSignatory(role)),
+        userRolesOnUpdatedConvention: P.when(
+          (roles) =>
+            roles.every((role) => !isSignatory(role)) &&
+            !roles.includes("establishment-tutor"),
+        ),
+        fetchedConvention: { id: P.string },
+      },
+      ({ fetchedConvention }) =>
+        frontRoutes.conventionConfirmation({
+          conventionId: fetchedConvention.id,
+          hasRightsOnConventionAfterUpdate: false,
+        }),
+    )
+    .with(
+      {
+        mode: "edit-convention",
+        userRolesOnUpdatedConvention: P.when(
+          (roles) =>
+            roles.some((role) => isSignatory(role)) ||
+            roles.includes("establishment-tutor"),
         ),
         route: {
           params: {
@@ -745,7 +748,9 @@ const getRouteToRedirectAfterSubmit = ({
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) => roles.includes("back-office")),
+        userRolesOnUpdatedConvention: P.when((roles) =>
+          roles.includes("back-office"),
+        ),
         fetchedConvention: { id: P.string },
       },
       ({ fetchedConvention }) =>
@@ -756,7 +761,7 @@ const getRouteToRedirectAfterSubmit = ({
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when(
+        userRolesOnUpdatedConvention: P.when(
           (roles) => intersection(roles, agencyModifierRoles).length > 0,
         ),
         route: {
