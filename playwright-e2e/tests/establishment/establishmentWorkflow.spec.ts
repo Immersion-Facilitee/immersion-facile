@@ -114,7 +114,7 @@ test.describe("Establishment creation and modification workflow", () => {
           page.waitForResponse((response) =>
             response.url().includes(formEstablishmentApiPath),
           ),
-          page.goto(frontRoutes.adminEstablishments({ siret }).href),
+          page.goto(frontRoutes.adminEstablishmentOffers({ siret }).href),
         ]);
         if (establishmentResponse.status() === 404) return;
         await goToEstablishmentFormTab(page, "informations", "admin");
