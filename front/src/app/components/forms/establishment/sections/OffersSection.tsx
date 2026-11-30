@@ -86,9 +86,7 @@ export const OffersSection = ({
             title="Ajouter un métier"
             id={domElementIds.formEstablishment[mode].addOfferButton}
             priority="secondary"
-            onClick={() => {
-              if (onEditOffer) return onEditOffer();
-            }}
+            onClick={() => onEditOffer?.()}
           >
             Ajouter un métier
           </Button>
@@ -99,9 +97,7 @@ export const OffersSection = ({
                   key={`${offer.appellationCode}-${index}`}
                   index={index}
                   mode={mode}
-                  onEditOfferClick={() => {
-                    if (onEditOffer) return onEditOffer(offer.appellationCode);
-                  }}
+                  onEditOfferClick={() => onEditOffer?.(offer.appellationCode)}
                   onDeleteOfferClick={
                     onDeleteOffer &&
                     (() => {

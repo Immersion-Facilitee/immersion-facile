@@ -5,7 +5,7 @@ import Stepper, { type StepperProps } from "@codegouvfr/react-dsfr/Stepper";
 import Tabs from "@codegouvfr/react-dsfr/Tabs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { keys } from "ramda";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Loader, useScrollTo } from "react-design-system";
 import { FormProvider, type SubmitHandler, useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
@@ -88,7 +88,7 @@ export type OnStepChange = (
   fieldsToValidate: FieldsToValidate,
 ) => void;
 
-export const EstablishmentForm = (props: EstablishmentFormProps) => {
+export const EstablishmentForm = (props: EstablishmentFormProps): ReactNode => {
   const { mode } = props;
   const dispatch = useDispatch();
   const route = useEstablishmentRoute();
@@ -585,7 +585,7 @@ export const validateEstablishmentFormFields = async ({
     field: keyof FormEstablishmentDto | DotNestedKeys<FormEstablishmentDto>,
   ) => Promise<boolean>;
   onSuccess: () => void;
-}) => {
+}): Promise<void> => {
   const validatedFields = await Promise.all(
     fieldsToValidate.map((field) => trigger(field)),
   );
