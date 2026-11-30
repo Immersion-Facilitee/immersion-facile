@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { HeadingSection } from "react-design-system";
 import { useFormContext } from "react-hook-form";
 import {
@@ -15,7 +16,11 @@ import { getFormContents } from "src/app/hooks/formContents.hooks";
 import type { Mode } from "src/app/routes/routes.hooks";
 import { v4 as uuidV4 } from "uuid";
 
-export const BusinessAddressesSection = ({ mode }: { mode: Mode }) => {
+export const BusinessAddressesSection = ({
+  mode,
+}: {
+  mode: Mode;
+}): ReactNode => {
   const { setValue, watch } = useFormContext<FormEstablishmentDto>();
   const formValues = watch();
   const { getFormFields } = getFormContents(

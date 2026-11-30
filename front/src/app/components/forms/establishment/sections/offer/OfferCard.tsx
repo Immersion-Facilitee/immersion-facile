@@ -1,6 +1,7 @@
 import { fr } from "@codegouvfr/react-dsfr";
 import Badge from "@codegouvfr/react-dsfr/Badge";
 import ButtonsGroup from "@codegouvfr/react-dsfr/ButtonsGroup";
+import type { ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 import {
   domElementIds,
@@ -20,7 +21,7 @@ export const OfferCard = ({
   mode: Mode;
   onEditOfferClick: () => void;
   onDeleteOfferClick?: () => void;
-}) => {
+}): ReactNode => {
   const { setValue, watch } = useFormContext<FormEstablishmentDto>();
   const formValues = watch();
   const { appellationLabel, remoteWorkMode } = formValues.offers[index];

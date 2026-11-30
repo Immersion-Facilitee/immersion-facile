@@ -1,27 +1,18 @@
 import { fr } from "@codegouvfr/react-dsfr";
 import Button from "@codegouvfr/react-dsfr/Button";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Loader } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
   domElementIds,
-  type EstablishmentFormOffer,
-  establishmentFormOfferSchema,
   type frontRoutes,
   getDisplayedBusinessName,
   replaceAtIndex,
 } from "shared";
 import { Feedback } from "src/app/components/feedback/Feedback";
-import {
-  type CurrentOffer,
-  emptyOffer,
-  OfferFields,
-  offerFieldsErrorsFromIssues,
-} from "src/app/components/forms/establishment/sections/offer/OfferFields";
-import {
-  establishmentEditSubmitLabel,
-  establishmentOfferPageContent,
-} from "src/app/contents/forms/establishment/formEstablishment";
+import { OfferEditionForm } from "src/app/components/forms/establishment/sections/offer/OfferEditionForm";
+import { emptyOffer } from "src/app/components/forms/establishment/sections/offer/OfferFields";
+import { establishmentOfferPageContent } from "src/app/contents/forms/establishment/formEstablishment";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
 import { establishmentDetailsRoutesByMode } from "src/app/routes/routes.hooks";
@@ -30,7 +21,6 @@ import { establishmentSelectors } from "src/core-logic/domain/establishment/esta
 import { establishmentSlice } from "src/core-logic/domain/establishment/establishment.slice";
 import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import type { Route } from "type-route";
-import type { $ZodIssue } from "zod/v4/core";
 
 type EstablishmentOfferPageProps = {
   route: Route<
@@ -136,42 +126,5 @@ export const EstablishmentOfferPage = ({
       )}
       {isLoading && <Loader />}
     </>
-  );
-};
-
-const OfferEditionForm = ({
-  submitButtonId,
-  initialOffer,
-  onOfferSubmitted,
-}: {
-  submitButtonId: string;
-  initialOffer: CurrentOffer;
-  onOfferSubmitted: (offer: EstablishmentFormOffer) => void;
-}): ReactNode => {
-  const [offer, setOffer] = useState(initialOffer);
-  const [issues, setIssues] = useState<$ZodIssue[]>([]);
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        const result = establishmentFormOfferSchema.safeParse(offer);
-        if (!result.success) return setIssues(result.error.issues);
-        onOfferSubmitted(result.data);
-      }}
-    >
-      <OfferFields
-        mode="edit"
-        offer={offer}
-        onOfferChange={(offer) => {
-          setIssues([]);
-          setOffer(offer);
-        }}
-        {...offerFieldsErrorsFromIssues(issues)}
-      />
-      <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
-        {establishmentEditSubmitLabel}
-      </Button>
-    </form>
   );
 };

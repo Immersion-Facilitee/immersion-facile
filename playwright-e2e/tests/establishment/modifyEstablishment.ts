@@ -104,7 +104,7 @@ export const goToEstablishmentFormTab = (
   page: Page,
   tab: "offers" | "informations",
   mode: "edit" | "admin" = "edit",
-) =>
+): Promise<void> =>
   page.click(
     `#tabpanel-${domElementIds.formEstablishment[mode].tabs}-${tab === "offers" ? 0 : 1}`,
   );

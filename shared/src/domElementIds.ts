@@ -651,8 +651,6 @@ export const domElementIds = {
   unregisterEstablishmentLead: {},
 
   formEstablishment: {
-    offerModal: "im-offer-modal",
-    offerModalSubmitButton: "im-offer-modal__submit-button",
     create: {
       form: "im-form-create-establishment",
       addOfferButton: "im-form-create-establishment__add-offer-button",
