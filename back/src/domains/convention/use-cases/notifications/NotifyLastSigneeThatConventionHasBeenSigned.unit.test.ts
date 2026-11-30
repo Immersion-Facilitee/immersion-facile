@@ -1,14 +1,14 @@
 import {
+  type AbsoluteUrl,
   type AgencyWithUsersRights,
   type ConventionDto,
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
-  frontRoutes,
-  makeRouteAbsoluteUrl,
+  type Signatory,
 } from "shared";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
-import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -27,12 +27,12 @@ import {
 } from "./NotifyLastSigneeThatConventionHasBeenSigned";
 
 describe("NotifyLastSigneeThatConventionHasBeenSigned", () => {
+  const now = new Date("2025-01-10T08:00:00.000Z");
   let conventionSignedByNoOne: ConventionDto;
   let notifyLastSignee: NotifyLastSigneeThatConventionHasBeenSigned;
   let uow: InMemoryUnitOfWork;
   let agency: AgencyWithUsersRights;
   let expectSavedNotificationsAndEvents: ExpectSavedNotificationsAndEvents;
-  let config: AppConfig;
 
   beforeEach(() => {
     uow = createInMemoryUow();
@@ -48,35 +48,33 @@ describe("NotifyLastSigneeThatConventionHasBeenSigned", () => {
       uow.outboxRepository,
     );
 
-    config = new AppConfigBuilder({}).build();
-
-    const uuidGenerator = new UuidV4Generator();
+    const timeGateway = new CustomTimeGateway(now);
     const saveNotificationAndRelatedEvent = makeSaveNotificationAndRelatedEvent(
-      uuidGenerator,
-      new CustomTimeGateway(),
+      new UuidV4Generator(),
+      timeGateway,
     );
 
     notifyLastSignee = makeNotifyLastSigneeThatConventionHasBeenSigned({
       uowPerformer: new InMemoryUowPerformer(uow),
       deps: {
         saveNotificationAndRelatedEvent,
-        config,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
+        timeGateway,
       },
     });
   });
 
-  const manageConventionUrl = (
-    conventionId: string,
-    loginPersona: "beneficiary" | "professional",
-    email: string,
-  ) =>
-    makeRouteAbsoluteUrl({
-      route: frontRoutes.manageConventionConnectedUser({
-        conventionId,
-        loginPersona,
-        email,
-      }),
-      baseUrl: config.immersionFacileBaseUrl,
+  const makeManageConventionLink = ({
+    conventionId,
+    signatory: { role, email },
+  }: {
+    conventionId: string;
+    signatory: Signatory;
+  }): AbsoluteUrl =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "manageConvention",
+      subject: { conventionId, role, emailHash: makeEmailHash(email) },
+      now,
     });
 
   it("Last signed by beneficiary, no more signees", async () => {
@@ -96,11 +94,10 @@ describe("NotifyLastSigneeThatConventionHasBeenSigned", () => {
             conventionId: signedConvention.id,
             // biome-ignore lint/style/noNonNullAssertion: signedAt is set in this test
             signedAt: signedConvention.signatories.beneficiary.signedAt!,
-            magicLink: manageConventionUrl(
-              signedConvention.id,
-              "beneficiary",
-              signedConvention.signatories.beneficiary.email,
-            ),
+            manageConventionLink: makeManageConventionLink({
+              conventionId: signedConvention.id,
+              signatory: signedConvention.signatories.beneficiary,
+            }),
             agencyLogoUrl: agency.logoUrl ?? undefined,
             agencyName: agency.name,
           },
@@ -130,11 +127,11 @@ describe("NotifyLastSigneeThatConventionHasBeenSigned", () => {
               signedConvention.signatories.establishmentRepresentative
                 .signedAt!,
             conventionId: signedConvention.id,
-            magicLink: manageConventionUrl(
-              signedConvention.id,
-              "professional",
-              signedConvention.signatories.establishmentRepresentative.email,
-            ),
+            manageConventionLink: makeManageConventionLink({
+              conventionId: signedConvention.id,
+              signatory:
+                signedConvention.signatories.establishmentRepresentative,
+            }),
             agencyLogoUrl: agency.logoUrl ?? undefined,
             agencyName: agency.name,
           },
