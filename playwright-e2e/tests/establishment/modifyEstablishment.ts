@@ -58,6 +58,7 @@ export const updateEstablishmentAvailabilityThroughBackOfficeAdmin =
       page,
       updatedEstablishment.siret,
     );
+    await goToEstablishmentFormTab(page, "informations", "admin");
 
     await page
       .locator(`#${domElementIds.formEstablishment.admin.availabilityButton}`)
@@ -102,9 +103,10 @@ const editEstablishmentInEstablishmentDashboard = async (
 export const goToEstablishmentFormTab = (
   page: Page,
   tab: "offers" | "informations",
+  mode: "edit" | "admin" = "edit",
 ) =>
   page.click(
-    `#tabpanel-${domElementIds.formEstablishment.edit.tabs}-${tab === "offers" ? 0 : 1}`,
+    `#tabpanel-${domElementIds.formEstablishment[mode].tabs}-${tab === "offers" ? 0 : 1}`,
   );
 
 const goBackToEstablishmentDetails = (page: Page): Promise<void> =>

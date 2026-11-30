@@ -19,6 +19,7 @@ import {
   deleteEstablishmentInBackOfficeAdmin,
 } from "./manageEstablishment";
 import {
+  goToEstablishmentFormTab,
   updateEstablishmentAvailabilityThroughBackOfficeAdmin,
   updateEstablishmentThroughEstablishmentDashboard,
 } from "./modifyEstablishment";
@@ -116,6 +117,7 @@ test.describe("Establishment creation and modification workflow", () => {
           page.goto(frontRoutes.adminEstablishments({ siret }).href),
         ]);
         if (establishmentResponse.status() === 404) return;
+        await goToEstablishmentFormTab(page, "informations", "admin");
 
         const deleteButton = page.locator(
           `#${domElementIds.admin.manageEstablishment.submitDeleteButton}`,

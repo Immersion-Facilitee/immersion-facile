@@ -46,7 +46,7 @@ const useEstablishmentUserFormRoute =
     (
       | typeof frontRoutes.establishmentDashboardEstablishmentOffers
       | typeof frontRoutes.establishmentDashboardEstablishmentInformations
-      | typeof frontRoutes.adminEstablishments
+      | typeof frontRoutes.adminEstablishmentInformations
       | typeof frontRoutes.establishmentUserRegistration
     )["name"]
   >();
@@ -63,7 +63,7 @@ export const EstablishmentUserForm = ({
   const route = useEstablishmentUserFormRoute([
     "establishmentDashboardEstablishmentOffers",
     "establishmentDashboardEstablishmentInformations",
-    "adminEstablishments",
+    "adminEstablishmentInformations",
     "establishmentUserRegistration",
   ]);
   const isEstablishmentDetails =
@@ -71,7 +71,8 @@ export const EstablishmentUserForm = ({
     route.name === "establishmentDashboardEstablishmentInformations";
   const isEstablishmentUserRegistration =
     route.name === "establishmentUserRegistration";
-  const isManageEstablishmentAdmin = route.name === "adminEstablishments";
+  const isManageEstablishmentAdmin =
+    route.name === "adminEstablishmentInformations";
   const dispatch = useDispatch();
   const emptyValues = {
     email: "",

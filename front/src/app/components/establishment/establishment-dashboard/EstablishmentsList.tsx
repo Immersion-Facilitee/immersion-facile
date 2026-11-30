@@ -378,7 +378,8 @@ const EstablishmentActions = ({
         priority="tertiary no outline"
         size="small"
         linkProps={
-          frontRoutes.adminEstablishments({ siret: establishment.siret }).link
+          frontRoutes.adminEstablishmentOffers({ siret: establishment.siret })
+            .link
         }
       >
         Voir comme admin IF

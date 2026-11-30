@@ -48,9 +48,9 @@ import { match, P } from "ts-pattern";
 export type EstablishmentEditTab = "offers" | "informations";
 
 type EstablishmentFormProps =
-  | { mode: Exclude<Mode, "edit"> }
+  | { mode: "create" }
   | {
-      mode: "edit";
+      mode: Exclude<Mode, "create">;
       selectedTab: EstablishmentEditTab;
       onTabChange: (tab: EstablishmentEditTab) => void;
       onEditOffer: (appellationCode?: AppellationCode) => void;
@@ -93,11 +93,8 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
   const dispatch = useDispatch();
   const route = useEstablishmentRoute();
 
-  const isEstablishmentCreation = route.name === "formEstablishment";
-  const isEstablishmentAdmin = route.name === "adminEstablishments";
-  const isEstablishmentDashboard =
-    route.name === "establishmentDashboardEstablishmentOffers" ||
-    route.name === "establishmentDashboardEstablishmentInformations";
+  const isEstablishmentCreation = mode === "create";
+  const isEstablishmentAdmin = mode === "admin";
 
   const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
   const federatedIdentity = useAppSelector(authSelectors.federatedIdentity);
@@ -138,7 +135,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
   >(undefined);
 
   const [currentStep, setCurrentStep] = useState<Step>(
-    isEstablishmentAdmin || isEstablishmentDashboard ? null : 1,
+    isEstablishmentCreation ? 1 : null,
   );
   const acquisitionParams = useGetAcquisitionParams();
 
@@ -222,7 +219,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       )
       .with(
         {
-          route: { name: "adminEstablishments" },
+          route: { name: adminEstablishmentRouteNames },
           connectedUserJwt: P.nullish,
         },
         () => {
@@ -231,7 +228,10 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       )
       .with(
         {
-          route: { name: "adminEstablishments", params: { siret: P.string } },
+          route: {
+            name: adminEstablishmentRouteNames,
+            params: { siret: P.string },
+          },
           connectedUserJwt: P.not(P.nullish),
         },
         ({ route, connectedUserJwt }) =>
@@ -247,7 +247,10 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       )
       .with(
         {
-          route: { name: "adminEstablishments", params: { siret: P.nullish } },
+          route: {
+            name: adminEstablishmentRouteNames,
+            params: { siret: P.nullish },
+          },
           connectedUserJwt: P.not(P.nullish),
         },
         () => undefined,
@@ -345,7 +348,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       )
       .with(
         {
-          route: { name: "adminEstablishments" },
+          route: { name: adminEstablishmentRouteNames },
           connectedUserJwt: P.nullish,
         },
         () => {
@@ -354,7 +357,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
       )
       .with(
         {
-          route: { name: "adminEstablishments" },
+          route: { name: adminEstablishmentRouteNames },
           connectedUserJwt: P.not(P.nullish),
         },
         ({ connectedUserJwt }) =>
@@ -472,9 +475,9 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
                       ENTREPRISE BANNIE
                     </Badge>
                   )}
-                {props.mode === "edit" ? (
+                {props.mode !== "create" ? (
                   <Tabs
-                    id={domElementIds.formEstablishment.edit.tabs}
+                    id={domElementIds.formEstablishment[props.mode].tabs}
                     selectedTabId={props.selectedTab}
                     tabs={keys(establishmentEditTabsLabels).map((tab) => ({
                       tabId: tab,
@@ -585,6 +588,11 @@ export const EstablishmentForm = (props: EstablishmentFormProps) => {
     </WithFeedbackReplacer>
   );
 };
+
+const adminEstablishmentRouteNames = P.union(
+  "adminEstablishmentOffers",
+  "adminEstablishmentInformations",
+);
 
 const establishmentDashboardRouteNames = P.union(
   "establishmentDashboardEstablishmentOffers",

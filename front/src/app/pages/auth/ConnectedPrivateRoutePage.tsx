@@ -64,7 +64,10 @@ export type FrontAdminRoute =
   | Route<typeof frontRoutes.adminUserDetailAgencies>
   | Route<typeof frontRoutes.adminUserDetailEstablishments>
   | Route<typeof frontRoutes.adminConventionDetail>
-  | Route<typeof frontRoutes.adminAgencyDetail>;
+  | Route<typeof frontRoutes.adminAgencyDetail>
+  | Route<typeof frontRoutes.adminEstablishmentOffers>
+  | Route<typeof frontRoutes.adminEstablishmentInformations>
+  | Route<typeof frontRoutes.adminEstablishmentOffer>;
 
 export const agencyDashboardTabsList = [
   "agencyDashboardMain",

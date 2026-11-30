@@ -7,7 +7,7 @@ import {
   domElementIds,
   type EstablishmentFormOffer,
   establishmentFormOfferSchema,
-  frontRoutes,
+  type frontRoutes,
   getDisplayedBusinessName,
   replaceAtIndex,
 } from "shared";
@@ -24,6 +24,7 @@ import {
 } from "src/app/contents/forms/establishment/formEstablishment";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
+import { establishmentDetailsRoutesByMode } from "src/app/routes/routes.hooks";
 import { authSelectors } from "src/core-logic/domain/auth/auth.selectors";
 import { establishmentSelectors } from "src/core-logic/domain/establishment/establishment.selectors";
 import { establishmentSlice } from "src/core-logic/domain/establishment/establishment.slice";
@@ -32,13 +33,17 @@ import type { Route } from "type-route";
 import type { $ZodIssue } from "zod/v4/core";
 
 type EstablishmentOfferPageProps = {
-  route: Route<typeof frontRoutes.establishmentDashboardEstablishmentOffer>;
+  route: Route<
+    | typeof frontRoutes.establishmentDashboardEstablishmentOffer
+    | typeof frontRoutes.adminEstablishmentOffer
+  >;
 };
 
 export const EstablishmentOfferPage = ({
   route,
 }: EstablishmentOfferPageProps): ReactNode => {
   const { siret, appellationCode } = route.params;
+  const mode = route.name === "adminEstablishmentOffer" ? "admin" : "edit";
   const dispatch = useDispatch();
   const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
   const formEstablishment = useAppSelector(
@@ -91,23 +96,19 @@ export const EstablishmentOfferPage = ({
         <Button
           type="button"
           priority="secondary"
-          id={
-            domElementIds.establishmentDashboardEstablishmentOffer
-              .backToEstablishmentDetailsButton
-          }
+          id={domElementIds[route.name].backToEstablishmentDetailsButton}
           size="small"
           className={fr.cx("fr-mt-2w")}
           onClick={() => {
             dispatch(feedbackSlice.actions.clearFeedbacksTriggered());
-            frontRoutes
-              .establishmentDashboardEstablishmentOffers({ siret })
-              .push();
+            establishmentDetailsRoutesByMode[mode].offers({ siret }).push();
           }}
         >
           {establishmentOfferPageContent.backToEstablishmentDetailsLabel}
         </Button>
       ) : (
         <OfferEditionForm
+          submitButtonId={domElementIds[route.name].submitButton}
           initialOffer={formEstablishment.offers[offerIndex] ?? emptyOffer}
           onOfferSubmitted={(offer) => {
             if (!connectedUserJwt) return;
@@ -139,9 +140,11 @@ export const EstablishmentOfferPage = ({
 };
 
 const OfferEditionForm = ({
+  submitButtonId,
   initialOffer,
   onOfferSubmitted,
 }: {
+  submitButtonId: string;
   initialOffer: CurrentOffer;
   onOfferSubmitted: (offer: EstablishmentFormOffer) => void;
 }): ReactNode => {
@@ -166,11 +169,7 @@ const OfferEditionForm = ({
         }}
         {...offerFieldsErrorsFromIssues(issues)}
       />
-      <Button
-        type="submit"
-        iconId="fr-icon-save-line"
-        id={domElementIds.establishmentDashboardEstablishmentOffer.submitButton}
-      >
+      <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
         {establishmentEditSubmitLabel}
       </Button>
     </form>

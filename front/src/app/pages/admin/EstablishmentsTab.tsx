@@ -1,35 +1,18 @@
 import { fr } from "@codegouvfr/react-dsfr";
-import Button from "@codegouvfr/react-dsfr/Button";
-import { frontRoutes, useRoute } from "shared";
+import Alert from "@codegouvfr/react-dsfr/Alert";
 import { AddEstablishmentsByBatch } from "src/app/components/admin/establishments/AddEstablishmentsByBatch";
 import { AdminEstablishmentListSection } from "src/app/components/admin/establishments/AdminEstablishmentListSection";
 import { ManageEstablishment } from "src/app/components/admin/establishments/ManageEstablishment";
 import { Feedback } from "src/app/components/feedback/Feedback";
-import { EstablishmentForm } from "src/app/components/forms/establishment/EstablishmentForm";
 import { makeStyles } from "tss-react/dsfr";
-import type { Route } from "type-route";
+import { useAdminDashboard } from "./useAdminDashboard";
 
 export const EstablishmentsTab = () => {
-  const route = useRoute() as Route<typeof frontRoutes.adminEstablishments>;
-  const { siret } = route.params;
+  const {error } = useAdminDashboard({ name: "adminEstablishments" });
   const { cx } = useStyles();
 
-  if (siret)
-    return (
-      <>
-        <Button
-          linkProps={frontRoutes.adminEstablishments().link}
-          iconId="fr-icon-arrow-go-back-line"
-          iconPosition="left"
-          size="small"
-          priority="tertiary"
-          className={cx("fr-mb-2w")}
-        >
-          Retour
-        </Button>
-        <EstablishmentForm mode="admin" />
-      </>
-    );
+  if (error)
+    return <Alert severity="error" title="Erreur" description={error} />;
 
   return (
     <div className={cx("admin-tab__import-establishments")}>

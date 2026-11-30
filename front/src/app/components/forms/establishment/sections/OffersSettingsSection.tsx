@@ -41,7 +41,7 @@ import {
   makeFieldError,
 } from "src/app/hooks/formContents.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
-import { type Mode, useEstablishmentRoute } from "src/app/routes/routes.hooks";
+import type { Mode } from "src/app/routes/routes.hooks";
 import { authSelectors } from "src/core-logic/domain/auth/auth.selectors";
 import { connectedUserSelectors } from "src/core-logic/domain/connected-user/connectedUser.selectors";
 import { establishmentSlice } from "src/core-logic/domain/establishment/establishment.slice";
@@ -91,8 +91,7 @@ export const OffersSettingsSection = ({
   const { setValue, watch, clearErrors, getValues, register, formState } =
     useFormContext<FormEstablishmentDto>();
   const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
-  const route = useEstablishmentRoute();
-  const isEstablishmentAdmin = route.name === "adminEstablishments";
+  const isEstablishmentAdmin = mode === "admin";
 
   const dispatch = useDispatch();
   const isStepMode = currentStep !== null;
