@@ -16,15 +16,14 @@ import {
 } from "src/core-logic/domain/geocoding/geocoding.slice";
 import { AddressAutocomplete } from "./AddressAutocomplete";
 
-export type AddressAutocompleteWithCountrySelectProps =
-  RSAutocompleteComponentProps<
-    "address",
-    AddressWithCountryCodeAndPosition,
-    AddressAutocompleteLocator
-  > & {
-    countryCode?: SupportedCountryCode;
-    hideCountrySelect?: boolean;
-  };
+type AddressAutocompleteWithCountrySelectProps = RSAutocompleteComponentProps<
+  "address",
+  AddressWithCountryCodeAndPosition,
+  AddressAutocompleteLocator
+> & {
+  countryCode?: SupportedCountryCode;
+  hideCountrySelect?: boolean;
+};
 
 export const AddressAutocompleteWithCountrySelect = ({
   onAddressClear,

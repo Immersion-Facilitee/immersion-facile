@@ -15,7 +15,7 @@ import {
 } from "./emailBlock";
 import type { EmailVariables, RawEmailVariables } from "./emailVariables";
 
-export type EmailContentParts = {
+type EmailContentParts = {
   greetings: string;
   contentWithoutButtons: string;
   signature: string;

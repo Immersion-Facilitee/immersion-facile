@@ -19,7 +19,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type FetchAgencyAction = ActionOfSlice<typeof fetchAgencySlice>;
+type FetchAgencyAction = ActionOfSlice<typeof fetchAgencySlice>;
 type UpdateAgencyAction = ActionOfSlice<typeof updateAgencySlice>;
 type CloseAgencyAndTransferConventionsAction = ActionOfSlice<
   typeof closeAgencyAndTransferConventionsSlice

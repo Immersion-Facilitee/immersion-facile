@@ -6,7 +6,7 @@ import {
   type Role,
 } from "shared";
 
-export type AssessmentLabelsAndSeverity = {
+type AssessmentLabelsAndSeverity = {
   shortLabel: {
     agencyLabel: string;
     beneficiaryLabel: string;

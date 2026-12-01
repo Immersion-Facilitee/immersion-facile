@@ -22,7 +22,7 @@ type ReminderModal = {
   close: () => void;
 };
 
-export type SendReminderModalProps = {
+type SendReminderModalProps = {
   modal: ReminderModal;
   title: string;
   description: ReactNode;

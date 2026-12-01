@@ -26,6 +26,7 @@
     "check": "pnpm -w check:glob ./back/src",
     "start-prod": "NODE_ENV=production tsx --max-old-space-size=1536 src/scripts/startServer.ts",
     "start": "NODE_ENV=local tsx --max-old-space-size=1536 src/scripts/startServer.ts",
+    "start-crawler": "tsx src/scripts/startCrawlerScript.ts",
     "test:all": "bun test --path-ignore-patterns='**/*.manual.test.ts'",
     "test:e2e": "bun test --watch .e2e.test.ts",
     "test:integration": "bun test --path-ignore-patterns='**/*.manual.test.ts' .integration.test.ts",

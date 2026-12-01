@@ -7,7 +7,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type EditConventionWithFinalStatusAction = ActionOfSlice<
+type EditConventionWithFinalStatusAction = ActionOfSlice<
   typeof editConventionWithFinalStatusSlice
 >;
 

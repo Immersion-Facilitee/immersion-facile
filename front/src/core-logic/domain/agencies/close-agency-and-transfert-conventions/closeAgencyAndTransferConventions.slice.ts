@@ -8,7 +8,7 @@ import type {
   PayloadActionWithFeedbackTopicError,
 } from "src/core-logic/domain/feedback/feedback.slice";
 
-export type CloseAgencyAndTransferConventionsState = {
+type CloseAgencyAndTransferConventionsState = {
   isLoading: boolean;
 };
 

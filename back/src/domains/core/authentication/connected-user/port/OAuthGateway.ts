@@ -30,7 +30,7 @@ export type FTConnectAccessTokenResult = AccessTokenResultCommon & {
   type: "ftConnect";
 };
 
-export type ProConnectAccessTokenResult = AccessTokenResultCommon & {
+type ProConnectAccessTokenResult = AccessTokenResultCommon & {
   payload: ProConnectGetAccessTokenPayload;
   type: "proConnect";
 };

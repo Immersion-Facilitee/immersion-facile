@@ -47,7 +47,7 @@ export const ConventionPageForExternals = ({
   );
 };
 
-export type ConventionFormSource = keyof typeof externalConsumers;
+type ConventionFormSource = keyof typeof externalConsumers;
 const externalConsumers = {
   diagoriente: { isIframe: true },
   "milo-paris": { isIframe: false },

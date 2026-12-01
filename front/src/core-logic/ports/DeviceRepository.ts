@@ -6,7 +6,7 @@ import type {
   WithAcquisition,
 } from "shared";
 
-export type GenericPair<K extends string, Payload> = {
+type GenericPair<K extends string, Payload> = {
   key: K;
   payload: Payload;
 };

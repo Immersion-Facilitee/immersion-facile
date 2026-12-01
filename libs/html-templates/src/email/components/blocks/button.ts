@@ -1,6 +1,6 @@
 import { emailBodyTextStyle } from "../typography";
 
-export type EmailButtonPriority = "primary" | "secondary" | "tertiary";
+type EmailButtonPriority = "primary" | "secondary" | "tertiary";
 
 export type EmailButtonProps = {
   url: string;
@@ -8,7 +8,7 @@ export type EmailButtonProps = {
   priority?: EmailButtonPriority;
 };
 
-export type EmailButtonDisplay = "inline-block" | "block";
+type EmailButtonDisplay = "inline-block" | "block";
 
 const buttonColorsByPriority: Record<EmailButtonPriority, string> = {
   primary:

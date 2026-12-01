@@ -18,7 +18,7 @@ import { Button } from "@codegouvfr/react-dsfr/Button";
 
 type SearchResultMode = "list" | "map-preview";
 
-export type EnterpriseSearchResultProps = {
+type EnterpriseSearchResultProps = {
   mode: SearchResultMode;
   searchResult: OfferDto;
   linkProps: Link;

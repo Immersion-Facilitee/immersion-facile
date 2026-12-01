@@ -13,7 +13,7 @@ import type { UnitOfWorkPerformer } from "../../unit-of-work/ports/UnitOfWorkPer
 import { useCaseBuilder } from "../../useCaseBuilder";
 import type { UpdatePhonePayload } from "./UpdateInvalidPhone";
 
-export type VerifyAndRequestInvalidPhonesUpdateReport = {
+type VerifyAndRequestInvalidPhonesUpdateReport = {
   nbOfCorrectPhones: number;
   nbOfFixedPhones: number;
   nbOfPhonesSetToDefault: number;

@@ -21,7 +21,7 @@ import {
   inactiveUserNotificationEventPriority,
 } from "./inactiveUserConstants";
 
-export type WarnInactiveUsersResult = {
+type WarnInactiveUsersResult = {
   numberOfWarningsSent: number;
 };
 

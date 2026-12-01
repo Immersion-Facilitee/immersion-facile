@@ -6,7 +6,7 @@ import {
   type SubmitFeedBack,
 } from "src/core-logic/domain/SubmitFeedback";
 
-export type SubmitFeedbackProps<T extends string> = {
+type SubmitFeedbackProps<T extends string> = {
   submitFeedback: SubmitFeedBack<T>;
   messageByKind: Record<
     T,

@@ -7,9 +7,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type SendAssessmentLinkAction = ActionOfSlice<
-  typeof sendAssessmentLinkSlice
->;
+type SendAssessmentLinkAction = ActionOfSlice<typeof sendAssessmentLinkSlice>;
 
 type SendAssessmentLinkEpic = AppEpic<
   SendAssessmentLinkAction | { type: "do-nothing" }

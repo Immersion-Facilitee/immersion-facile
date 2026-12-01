@@ -13,7 +13,7 @@ import {
   geosearchSlice,
 } from "src/core-logic/domain/geosearch/geosearch.slice";
 
-export type PlaceAutocompleteProps = RSAutocompleteComponentProps<
+type PlaceAutocompleteProps = RSAutocompleteComponentProps<
   "place",
   LookupSearchResult,
   GeosearchLocator

@@ -13,7 +13,7 @@ import type {
   PayloadActionWithFeedbackTopicError,
 } from "src/core-logic/domain/feedback/feedback.slice";
 
-export type FetchConventionsWithUnfinalizedAssessmentRequestedPayload = {
+type FetchConventionsWithUnfinalizedAssessmentRequestedPayload = {
   jwt: string;
   filters: FlatGetConventionsWithUnfinalizedAssessmentParams;
 };

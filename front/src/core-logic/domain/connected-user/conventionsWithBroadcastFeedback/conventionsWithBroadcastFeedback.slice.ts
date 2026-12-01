@@ -10,12 +10,12 @@ import type {
 } from "src/core-logic/domain/feedback/feedback.slice";
 import type { ConventionWithBroadcastFeedbackReadDto } from "../../../../../../shared/src/convention/conventionWithBroadcastFeedback.dto";
 
-export type FetchConventionsWithErroredBroadcastFeedbackRequestedPayload = {
+type FetchConventionsWithErroredBroadcastFeedbackRequestedPayload = {
   jwt: string;
   filters: FlatGetConventionsWithErroredBroadcastFeedbackParams;
 };
 
-export type ConventionsWithBroadcastFeedbackState = {
+type ConventionsWithBroadcastFeedbackState = {
   isLoading: boolean;
   erroredBroadcastConventionsWithPagination: DataWithPagination<ConventionWithBroadcastFeedbackReadDto> & {
     filters: FlatGetConventionsWithErroredBroadcastFeedbackParams;

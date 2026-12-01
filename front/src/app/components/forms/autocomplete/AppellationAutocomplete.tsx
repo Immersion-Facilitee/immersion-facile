@@ -13,7 +13,7 @@ import {
   appellationSlice,
 } from "src/core-logic/domain/appellation/appellation.slice";
 
-export type AppellationAutocompleteProps = RSAutocompleteComponentProps<
+type AppellationAutocompleteProps = RSAutocompleteComponentProps<
   "appellation",
   AppellationAndRomeDto,
   AppellationAutocompleteLocator

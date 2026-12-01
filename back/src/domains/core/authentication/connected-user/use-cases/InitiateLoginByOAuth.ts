@@ -7,10 +7,7 @@ import { useCaseBuilder } from "../../../useCaseBuilder";
 import type { UuidGenerator } from "../../../uuid-generator/ports/UuidGenerator";
 import type { OAuthGateway } from "../port/OAuthGateway";
 
-export type OAuthGatewayByProvider = Record<
-  OAuthProviderForLogin,
-  OAuthGateway
->;
+type OAuthGatewayByProvider = Record<OAuthProviderForLogin, OAuthGateway>;
 
 type Deps = {
   uuidGenerator: UuidGenerator;

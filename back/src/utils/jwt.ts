@@ -95,7 +95,7 @@ export const createConventionMagicLinkPayload = ({
   };
 };
 
-export type CreateConnectedUserJwtPayloadProperties = {
+type CreateConnectedUserJwtPayloadProperties = {
   durationHours: number;
   now: Date;
   expOverride?: number;
@@ -118,7 +118,7 @@ export const createConnectedUserJwtPayload = ({
   };
 };
 
-export type EmailAuthCodeJwtPayloadProperties = {
+type EmailAuthCodeJwtPayloadProperties = {
   now: Date;
   durationMinutes: number;
   expOverride?: number;

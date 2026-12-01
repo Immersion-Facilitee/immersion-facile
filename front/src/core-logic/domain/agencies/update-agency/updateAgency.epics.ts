@@ -8,7 +8,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type UpdateAgencyAction = ActionOfSlice<typeof updateAgencySlice>;
+type UpdateAgencyAction = ActionOfSlice<typeof updateAgencySlice>;
 
 type UpdateAgencyEpic = AppEpic<UpdateAgencyAction | { type: "do-nothing" }>;
 

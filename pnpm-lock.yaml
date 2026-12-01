@@ -479,9 +479,6 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.5
         version: 18.3.5(@types/react@18.3.18)
-      '@types/react-modal':
-        specifier: ^3.13.1
-        version: 3.13.1
       classnames:
         specifier: ^2.3.1
         version: 2.5.1
@@ -524,9 +521,6 @@ importers:
       commander:
         specifier: ^10.0.0
         version: 10.0.0
-      fs:
-        specifier: 0.0.1-security
-        version: 0.0.1-security
       sass:
         specifier: ^1.97.3
         version: 1.97.3
@@ -626,9 +620,6 @@ importers:
 
   shared:
     dependencies:
-      axios:
-        specifier: ^1.20.0
-        version: 1.20.0
       date-fns:
         specifier: 2.28.0
         version: 2.28.0
@@ -647,9 +638,6 @@ importers:
       openapi-types:
         specifier: ^12.1.3
         version: 12.1.3
-      pino:
-        specifier: ^10.1.0
-        version: 10.1.0
       ramda:
         specifier: ^0.30.1
         version: 0.30.1
@@ -3423,9 +3411,6 @@ packages:
     peerDependencies:
       '@types/react': ^18.0.0
 
-  '@types/react-modal@3.13.1':
-    resolution: {integrity: sha512-iY/gPvTDIy6Z+37l+ibmrY+GTV4KQTHcCyR5FIytm182RQS69G5ps4PH2FxtC7bAQ2QRHXMevsBgck7IQruHNg==}
-
   '@types/react-redux@7.1.24':
     resolution: {integrity: sha512-7FkurKcS1k0FHZEtdbbgN8Oc6b+stGSfZYjQGicofJ0j4U0qIn/jaSvnP2pLwZKiai3/17xqqxkkrxTgN8UNbQ==}
 
@@ -4767,9 +4752,6 @@ packages:
 
   fs.realpath@1.0.0:
     resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
-
-  fs@0.0.1-security:
-    resolution: {integrity: sha512-3XY9e1pP0CVEUCdj5BmfIZxRBTSDycnbqhIOGec9QYtmVH2fbLpj86CFWkrNOkt/Fvty4KZG5lTglL9j/gJ87w==}
 
   fsevents@2.3.2:
     resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
@@ -10551,10 +10533,6 @@ snapshots:
     dependencies:
       '@types/react': 18.3.18
 
-  '@types/react-modal@3.13.1':
-    dependencies:
-      '@types/react': 18.3.18
-
   '@types/react-redux@7.1.24':
     dependencies:
       '@types/hoist-non-react-statics': 3.3.1
@@ -11946,8 +11924,6 @@ snapshots:
       universalify: 2.0.1
 
   fs.realpath@1.0.0: {}
-
-  fs@0.0.1-security: {}
 
   fsevents@2.3.2:
     optional: true

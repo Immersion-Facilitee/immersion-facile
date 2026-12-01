@@ -77,48 +77,11 @@ export const fillAutocomplete = async ({
   await firstOption.click();
 };
 
-const logHttpResponse = ({
-  page,
-  onlyErrors,
-}: {
-  page: Page;
-  onlyErrors?: boolean;
-}) => {
-  page.on("response", async (response) => {
-    if (
-      onlyErrors &&
-      response.status() >= 400 &&
-      response.url().includes("/api/")
-    ) {
-      console.info(
-        "<<",
-        response.request().method(),
-        response.status(),
-        response.url(),
-        (await response.body()).toString(),
-      );
-    } else if (response.url().includes("/api/")) {
-      console.info(
-        "<<",
-        response.request().method(),
-        response.status(),
-        response.url(),
-        await response.text(),
-      );
-    }
-  });
-};
-
 export const expectLocatorToBeVisibleAndEnabled = async (
   locator: Locator,
 ): Promise<void> => {
   await expect(locator).toBeVisible();
   await expect(locator).toBeEnabled();
-};
-
-const expectLocatorToBeReadOnly = async (locator: Locator): Promise<void> => {
-  await expect(locator).toBeVisible();
-  await expect(locator).not.toBeEditable();
 };
 
 export const acceptCookiesIfBannerVisible = async (page: Page) => {

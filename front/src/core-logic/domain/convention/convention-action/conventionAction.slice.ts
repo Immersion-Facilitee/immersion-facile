@@ -31,7 +31,7 @@ type TransferConventionToAgencyPayload = {
   transferConventionToAgencyParams: TransferConventionToAgencyRequestDto;
 };
 
-export type EditCounsellorNamePayload = {
+type EditCounsellorNamePayload = {
   jwt: ConventionSupportedJwt;
   editCounsellorNameParams: EditConventionCounsellorNameRequestDto;
 };

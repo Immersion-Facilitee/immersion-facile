@@ -12,7 +12,7 @@ import type {
 } from "src/core-logic/storeConfig/redux.helpers";
 import { fetchAgencyOptionsSlice } from "./fetchAgencyOptions.slice";
 
-export type AgencyAction = ActionOfSlice<typeof fetchAgencyOptionsSlice>;
+type AgencyAction = ActionOfSlice<typeof fetchAgencyOptionsSlice>;
 
 type AgencyEpic = AppEpic<AgencyAction | { type: "do-nothing" }>;
 

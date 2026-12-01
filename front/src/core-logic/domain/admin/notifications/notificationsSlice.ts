@@ -5,7 +5,7 @@ import type {
   SmsNotification,
 } from "shared";
 
-export type SentEmailsState = {
+type SentEmailsState = {
   isLoading: boolean;
   error: string | null;
   lastEmails: EmailNotification[];

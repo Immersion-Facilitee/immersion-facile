@@ -76,7 +76,7 @@ type VerificationActionOnClickParams = {
   convention: ConventionReadDto;
 };
 
-export type VerificationActionParams = BaseVerificationActionParams &
+type VerificationActionParams = BaseVerificationActionParams &
   (
     | VerificationActionLinkParams
     | VerificationActionModalParams

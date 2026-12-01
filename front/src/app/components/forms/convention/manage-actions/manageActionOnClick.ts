@@ -8,7 +8,7 @@ import {
 } from "shared";
 import type { VerificationActionWithOnClick } from "src/app/components/forms/convention/manage-actions/getVerificationActionButtonProps";
 
-export type OnClickWithoutModalParams = {
+type OnClickWithoutModalParams = {
   convention: ConventionReadDto;
   onActionClick: (params: {
     conventionDraft: ConventionDraftDto;

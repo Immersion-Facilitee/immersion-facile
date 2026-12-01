@@ -82,7 +82,7 @@ type ConventionFormWrapperProps = {
   mode: ConventionFormMode;
 };
 
-export type SupportedConventionRoutes =
+type SupportedConventionRoutes =
   | ConventionImmersionPageRoute
   | ConventionMiniStagePageRoute
   | ConventionImmersionForExternalsRoute

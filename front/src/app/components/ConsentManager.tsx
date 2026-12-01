@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-export const { ConsentBannerAndConsentManagement, useConsent } =
+const { ConsentBannerAndConsentManagement, useConsent } =
   createConsentManagement({
     finalityDescription: () => ({
       statistics: {
@@ -75,6 +75,8 @@ export const { ConsentBannerAndConsentManagement, useConsent } =
       href: "/pages/politique-de-confidentialite",
     },
   });
+
+export { useConsent };
 
 export const getConsentModal = () => {
   const modalElement = document.querySelector("#fr-consent-modal");

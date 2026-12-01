@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "commander": "^10.0.0",
-    "fs": "0.0.1-security",
     "sass": "^1.97.3",
     "string-extract-class-names": "6.1.0"
   },

@@ -7,9 +7,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type SendSignatureLinkAction = ActionOfSlice<
-  typeof sendSignatureLinkSlice
->;
+type SendSignatureLinkAction = ActionOfSlice<typeof sendSignatureLinkSlice>;
 
 type SendSignatureLinkEpic = AppEpic<
   SendSignatureLinkAction | { type: "do-nothing" }

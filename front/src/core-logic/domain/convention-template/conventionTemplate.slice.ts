@@ -9,11 +9,11 @@ import type {
   PayloadActionWithFeedbackTopicError,
 } from "src/core-logic/domain/feedback/feedback.slice";
 
-export type FetchConventionTemplatesRequestedPayload = {
+type FetchConventionTemplatesRequestedPayload = {
   jwt: ConnectedUserJwt;
 };
 
-export interface ConventionTemplateState {
+interface ConventionTemplateState {
   isLoading: boolean;
   conventionTemplates: ConventionTemplate[];
 }

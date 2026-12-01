@@ -6,7 +6,7 @@ import type {
 import type { FormFieldAttributesForContent } from "src/app/contents/forms/types";
 import type { FormFieldsObjectForContent } from "src/app/hooks/formContents.hooks";
 
-export type FormTextImageAndRedirectFieldsLabels = FormFieldsObjectForContent<
+type FormTextImageAndRedirectFieldsLabels = FormFieldsObjectForContent<
   Record<
     Partial<keyof FeatureFlagTextImageAndRedirect["value"]>,
     FormFieldAttributesForContent
@@ -48,7 +48,7 @@ export const formTextImageAndRedirectFieldsLabels: FormTextImageAndRedirectField
     },
   };
 
-export type FeatureFlagTextWithOptionsFieldsLabels = FormFieldsObjectForContent<
+type FeatureFlagTextWithOptionsFieldsLabels = FormFieldsObjectForContent<
   Record<
     Partial<keyof FeatureFlagTextWithSeverity["value"]>,
     FormFieldAttributesForContent

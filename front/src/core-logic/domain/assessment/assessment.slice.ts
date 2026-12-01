@@ -12,7 +12,7 @@ import type {
   PayloadActionWithFeedbackTopicError,
 } from "src/core-logic/domain/feedback/feedback.slice";
 
-export interface AssessmentState {
+interface AssessmentState {
   isLoading: boolean;
   currentAssessment: AssessmentDto | LegacyAssessmentDto | null;
 }
