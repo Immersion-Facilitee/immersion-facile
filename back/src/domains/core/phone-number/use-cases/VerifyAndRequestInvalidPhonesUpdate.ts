@@ -4,8 +4,6 @@ import {
   allDefaultPhoneNumbers,
   defaultPhoneNumber,
   getSupportedCountryCodesForCountry,
-  type Phone,
-  phoneStatus,
   type TriggeredBy,
 } from "shared";
 import z from "zod";
@@ -14,13 +12,6 @@ import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
 import type { UnitOfWorkPerformer } from "../../unit-of-work/ports/UnitOfWorkPerformer";
 import { useCaseBuilder } from "../../useCaseBuilder";
 import type { UpdatePhonePayload } from "./UpdateInvalidPhone";
-
-export const phoneSchema: z.ZodType<Phone> = z.object({
-  id: z.number(),
-  phoneNumber: z.string(),
-  verifiedAt: z.date().nullable(),
-  status: z.enum(phoneStatus),
-});
 
 export type VerifyAndRequestInvalidPhonesUpdateReport = {
   nbOfCorrectPhones: number;

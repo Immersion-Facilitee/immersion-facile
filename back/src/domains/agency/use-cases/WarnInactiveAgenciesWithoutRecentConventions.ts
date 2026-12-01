@@ -23,10 +23,6 @@ import {
 } from "../helpers/inactiveAgencies.helpers";
 import type { GetAgenciesFilters } from "../ports/AgencyRepository";
 
-export type WarnInactiveAgenciesWithoutRecentConventionsInput = {
-  numberOfMonthsWithoutConvention: number;
-};
-
 export type WarnInactiveAgenciesWithoutRecentConventionsResult = {
   numberOfAgenciesWarned: number;
 };

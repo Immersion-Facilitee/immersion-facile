@@ -5,8 +5,6 @@ import {
 } from "shared";
 import { useCaseBuilder } from "../../useCaseBuilder";
 
-export type RomeSearch = ReturnType<typeof makeRomeSearch>;
-
 export const makeRomeSearch = useCaseBuilder("RomeSearch")
   .withInput(zStringMinLength1Max1024)
   .withOutput<RomeDto[]>()

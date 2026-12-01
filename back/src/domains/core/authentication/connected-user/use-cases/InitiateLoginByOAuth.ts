@@ -12,8 +12,6 @@ export type OAuthGatewayByProvider = Record<
   OAuthGateway
 >;
 
-export type InitiateLoginByOAuth = ReturnType<typeof makeInitiateLoginByOAuth>;
-
 type Deps = {
   uuidGenerator: UuidGenerator;
   oAuthGateways: OAuthGatewayByProvider;

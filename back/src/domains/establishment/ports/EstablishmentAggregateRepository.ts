@@ -20,7 +20,7 @@ import type {
 import type { EstablishmentAggregate } from "../entities/EstablishmentAggregate";
 import type { EstablishmentEntity } from "../entities/EstablishmentEntity";
 import type { OfferEntity } from "../entities/OfferEntity";
-import type { GeoParams, SearchMade } from "../entities/SearchMadeEntity";
+import type { GeoParams } from "../entities/SearchMadeEntity";
 
 export type RepositorySearchResultDto = Omit<InternalOfferDto, "urlOfPartner">;
 export type RepositorySearchImmersionResult = Omit<
@@ -30,12 +30,6 @@ export type RepositorySearchImmersionResult = Omit<
 export type OfferWithSiret = OfferEntity & { siret: SiretDto };
 export type SearchImmersionResult = InternalOfferDto & {
   nextAvailabilityDate?: DateTimeIsoString;
-};
-
-export type LegacySearchImmersionParams = {
-  searchMade: SearchMade;
-  fitForDisabledWorkers?: boolean;
-  maxResults?: number;
 };
 
 type GetOffersFilters = {

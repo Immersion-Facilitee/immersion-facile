@@ -1,16 +1,12 @@
-import {
-  type AgencyId,
-  type Beneficiary,
-  type ConventionActorRole,
-  type ConventionDto,
-  type Email,
-  type EmailHash,
-  errors,
-  type Role,
-  type UserWithAdminRights,
+import type {
+  Beneficiary,
+  ConventionActorRole,
+  ConventionDto,
+  Email,
+  EmailHash,
+  Role,
+  UserWithAdminRights,
 } from "shared";
-import type { UnitOfWork } from "../domains/core/unit-of-work/ports/UnitOfWork";
-import { agencyWithRightToAgencyDto } from "./agency";
 import { conventionEmailsByRole } from "./convention";
 import { makeEmailHash } from "./jwt";
 
@@ -18,26 +14,6 @@ export const isSomeEmailMatchingEmailHash = (
   emails: Email[],
   emailHash: EmailHash,
 ): boolean => emails.some((email) => makeEmailHash(email) === emailHash);
-
-export const getAgencyEmailFromEmailHash = async (
-  uow: UnitOfWork,
-  agencyId: AgencyId,
-  emailHash: string,
-): Promise<Email> => {
-  const agencyWithRights = await uow.agencyRepository.getById(agencyId);
-  if (!agencyWithRights) throw errors.agency.notFound({ agencyId });
-  const agency = await agencyWithRightToAgencyDto(uow, agencyWithRights);
-
-  const agencyEmails = [...agency.validatorEmails, ...agency.counsellorEmails];
-
-  const email = agencyEmails.find(
-    (agencyEmail) => makeEmailHash(agencyEmail) === emailHash,
-  );
-
-  if (!email) throw errors.agency.emailNotFound({ agencyId });
-
-  return email;
-};
 
 export const isHashMatchConventionEmails = ({
   convention,
