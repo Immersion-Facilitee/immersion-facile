@@ -94,6 +94,8 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           kind: "ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION",
           recipients: [establishmentRepresentative.email],
           params: {
+            recipientEmail: establishmentRepresentative.email,
+            recipientPhoneNumber: establishmentRepresentative.phone,
             beneficiaryFullName: getFormattedFirstnameAndLastname({
               firstname: beneficiary.firstName,
               lastname: beneficiary.lastName,
@@ -121,6 +123,8 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           kind: "ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION",
           recipients: [establishmentTutor.email],
           params: {
+            recipientEmail: establishmentTutor.email,
+            recipientPhoneNumber: establishmentTutor.phone,
             beneficiaryFullName: getFormattedFirstnameAndLastname({
               firstname: convention.signatories.beneficiary.firstName,
               lastname: convention.signatories.beneficiary.lastName,
@@ -172,6 +176,8 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           kind: "ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION",
           recipients: [establishmentRepresentative.email],
           params: {
+            recipientEmail: establishmentRepresentative.email,
+            recipientPhoneNumber: establishmentRepresentative.phone,
             beneficiaryFullName: getFormattedFirstnameAndLastname({
               firstname: beneficiary.firstName,
               lastname: beneficiary.lastName,

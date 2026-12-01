@@ -230,6 +230,7 @@ const sendEmail = async ({
   uow: UnitOfWork;
   signatory: {
     email: string;
+    phone: string;
     firstName: string;
     lastName: string;
   };
@@ -253,6 +254,7 @@ const sendEmail = async ({
           lastname: signatory.lastName,
         }),
         signatoryEmail: signatory.email,
+        signatoryPhoneNumber: signatory.phone,
         beneficiaryName: getFormattedFirstnameAndLastname({
           firstname: convention.signatories.beneficiary.firstName,
           lastname: convention.signatories.beneficiary.lastName,

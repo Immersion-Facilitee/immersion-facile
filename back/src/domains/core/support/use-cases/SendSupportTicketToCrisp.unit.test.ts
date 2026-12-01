@@ -74,6 +74,9 @@ describe("SendSupportTicketToCrisp", () => {
           businessName: conventionWithAssessmentLink.businessName,
           linkToAssessment: assessmentLink,
           internshipKind: conventionWithAssessmentLink.internshipKind,
+          recipientEmail: conventionWithAssessmentLink.establishmentTutor.email,
+          recipientPhoneNumber:
+            conventionWithAssessmentLink.establishmentTutor.phone,
         },
       },
       followedIds: {

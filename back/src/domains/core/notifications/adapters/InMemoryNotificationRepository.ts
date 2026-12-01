@@ -315,6 +315,7 @@ export const expectEmailSignatoryConfirmationSignatureRequestMatchingConvention 
           lastname: signatory.lastName,
         }),
         signatoryEmail: signatory.email,
+        signatoryPhoneNumber: signatory.phone,
         beneficiaryName: getFormattedFirstnameAndLastname({
           firstname: beneficiary.firstName,
           lastname: beneficiary.lastName,

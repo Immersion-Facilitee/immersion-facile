@@ -297,6 +297,8 @@ const makeTutorAssessmentNotification = (
       }),
       assessmentCreationLink,
       internshipKind: convention.internshipKind,
+      recipientEmail: convention.establishmentTutor.email,
+      recipientPhoneNumber: convention.establishmentTutor.phone,
     },
   },
   followedIds: {

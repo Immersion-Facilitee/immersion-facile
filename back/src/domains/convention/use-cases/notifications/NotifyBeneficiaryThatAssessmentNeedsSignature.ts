@@ -79,6 +79,8 @@ export const makeNotifyBeneficiaryThatAssessmentNeedsSignature = useCaseBuilder(
             },
             now: deps.timeGateway.now(),
           }),
+          recipientEmail: beneficiary.email,
+          recipientPhoneNumber: beneficiary.phone,
           ...(createdBy ? { createdBy } : {}),
         },
       },

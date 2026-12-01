@@ -195,6 +195,8 @@ const createTutorNotification = ({
         lastname: convention.establishmentTutor.lastName,
       }),
       assessmentCreationLink,
+      recipientEmail: convention.establishmentTutor.email,
+      recipientPhoneNumber: convention.establishmentTutor.phone,
     },
     recipients: [convention.establishmentTutor.email],
     sender: immersionFacileNoReplyEmailSender,

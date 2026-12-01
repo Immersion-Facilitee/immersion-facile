@@ -220,6 +220,8 @@ const sendAssessmentSignatureReminderEmail = async ({
           },
           now: timeGateway.now(),
         }),
+        recipientEmail: beneficiary.email,
+        recipientPhoneNumber: beneficiary.phone,
         ...(assessmentDto.createdBy
           ? { createdBy: assessmentDto.createdBy }
           : {}),

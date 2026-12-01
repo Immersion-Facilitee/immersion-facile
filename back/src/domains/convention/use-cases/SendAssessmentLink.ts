@@ -281,6 +281,8 @@ const sendEmail = async ({
         agencyLogoUrl: undefined,
         assessmentCreationLink,
         internshipKind: convention.internshipKind,
+        recipientEmail: convention.establishmentTutor.email,
+        recipientPhoneNumber: convention.establishmentTutor.phone,
       },
     },
   });

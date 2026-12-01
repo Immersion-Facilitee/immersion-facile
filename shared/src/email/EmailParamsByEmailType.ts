@@ -154,6 +154,8 @@ export type EmailParamsByEmailType = {
     assessmentSignatureLink: string;
     conventionId: ConventionId;
     createdBy?: AssessmentCreator;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_CREATED_BENEFICIARY_NOTIFICATION: {
     internshipKind: InternshipKind;
@@ -161,6 +163,8 @@ export type EmailParamsByEmailType = {
     beneficiaryFirstName: string;
     beneficiaryLastName: string;
     assessmentDocumentLink: string;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION: {
     recipientFullName: string;
@@ -168,6 +172,8 @@ export type EmailParamsByEmailType = {
     businessName: string;
     linkToAssessment: AbsoluteUrl;
     internshipKind: InternshipKind;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_CREATED_WITH_STATUS_COMPLETED_AGENCY_NOTIFICATION: {
     agencyReferentName: string | undefined;
@@ -201,6 +207,8 @@ export type EmailParamsByEmailType = {
     conventionId: ConventionId;
     establishmentTutorName: string;
     internshipKind: InternshipKind;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_ESTABLISHMENT_REMINDER: {
     assessmentCreationLink: string;
@@ -210,6 +218,8 @@ export type EmailParamsByEmailType = {
     establishmentTutorLastName: string;
     conventionId: ConventionId;
     internshipKind: InternshipKind;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_DELETED_ESTABLISHMENT_NOTIFICATION: {
     assessmentCreationLink: string;
@@ -455,6 +465,7 @@ export type EmailParamsByEmailType = {
     conventionSignatureLink: AbsoluteUrl;
     signatoryEmail: string;
     signatoryName: string;
+    signatoryPhoneNumber: string;
     renewed?: Renewed;
   };
   NEW_CONVENTION_CONFIRMATION_REQUEST_SIGNATURE_AFTER_MODIFICATION: {
@@ -535,6 +546,8 @@ export type EmailParamsByEmailType = {
     agencyName: string;
     agencyLogoUrl: AbsoluteUrl | undefined;
     manageConventionLink: AbsoluteUrl;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber | undefined;
   };
   ACCOUNT_DELETION_WARNING: {
     fullName: string;

@@ -73,6 +73,7 @@ describe("Convention routes", () => {
         conventionSignatureLink: "https://signature.link",
         signatoryEmail: convention.signatories.beneficiary.email,
         signatoryName: "Signatory",
+        signatoryPhoneNumber: convention.signatories.beneficiary.phone,
       },
     },
   };
