@@ -56,6 +56,7 @@ import phoneSvg from "../../../../../assets/img/phone.svg";
 import studentSvg from "../../../../../assets/img/student.svg";
 import userSvg from "../../../../../assets/img/user.svg";
 import type { OnStepChange, Step } from "../EstablishmentForm";
+import Styles from "./OffersSettingsSection.styles";
 
 const searchableByValues: Record<
   "all" | keyof EstablishmentSearchableBy,
@@ -521,6 +522,7 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
     <>
       <RadioButtons
         id={domElementIds.formEstablishment[mode].contactMode}
+        className={Styles.contactModes}
         {...contactModeRegister}
         options={[
           {
