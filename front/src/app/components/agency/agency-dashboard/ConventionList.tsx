@@ -200,6 +200,9 @@ export const ConventionList = () => {
       titleAction={
         currentUser?.dashboards.agencies.agencyDashboardUrl ? (
           <MetabaseFullScreenButton
+            id={
+              domElementIds.agencyDashboardMain.conventionListMetabaseExportLink
+            }
             url={currentUser.dashboards.agencies.agencyDashboardUrl}
             label="Télécharger les données (Excel/CSV)"
             tooltipText="L’export se fait depuis l’ancien tableau Metabase."

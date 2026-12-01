@@ -143,6 +143,10 @@ export const DiscussionList = ({ viewer }: { viewer: ExchangeRole }) => {
         viewer === "establishment" &&
         currentUser?.dashboards.establishments.discussions ? (
           <MetabaseFullScreenButton
+            id={
+              domElementIds.establishmentDashboardDiscussions
+                .discussionListMetabaseBackupLink
+            }
             url={currentUser.dashboards.establishments.discussions}
             label="Voir l'ancien tableau"
           />
