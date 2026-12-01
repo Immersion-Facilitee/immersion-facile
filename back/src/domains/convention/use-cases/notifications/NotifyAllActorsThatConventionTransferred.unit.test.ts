@@ -1,8 +1,11 @@
 import {
+  type AbsoluteUrl,
   AgencyDtoBuilder,
   ConnectedUserBuilder,
   type ConnectedUserDomainJwtPayload,
+  type ConventionActorRole,
   ConventionDtoBuilder,
+  type Email,
   errors,
   expectPromiseToFailWithError,
   frontRoutes,
@@ -12,6 +15,8 @@ import {
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
 import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
 import { toAgencyWithRights } from "../../../../utils/agency";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
@@ -31,6 +36,7 @@ import {
 } from "./NotifyAllActorsThatConventionTransferred";
 
 describe("NotifyAllActorsThatConventionTransferred", () => {
+  const now = new Date("2025-01-10T08:00:00.000Z");
   const previousAgency = new AgencyDtoBuilder()
     .withId("previous-agency")
     .build();
@@ -74,17 +80,37 @@ describe("NotifyAllActorsThatConventionTransferred", () => {
       uow.outboxRepository,
     );
 
+    const timeGateway = new CustomTimeGateway(now);
     usecase = makeNotifyAllActorsThatConventionTransferred({
       uowPerformer: new InMemoryUowPerformer(uow),
       deps: {
         saveNotificationAndRelatedEvent: makeSaveNotificationAndRelatedEvent(
           new UuidV4Generator(),
-          new CustomTimeGateway(),
+          timeGateway,
         ),
         config,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
+        timeGateway,
       },
     });
   });
+
+  const makeManageConventionLink = ({
+    role,
+    email,
+  }: {
+    role: ConventionActorRole;
+    email: Email;
+  }): AbsoluteUrl =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "manageConvention",
+      subject: {
+        conventionId: convention.id,
+        role,
+        emailHash: makeEmailHash(email),
+      },
+      now,
+    });
 
   it("throw if new agency not found", async () => {
     uow.agencyRepository.agencies = [toAgencyWithRights(previousAgency, {})];
@@ -158,19 +184,6 @@ describe("NotifyAllActorsThatConventionTransferred", () => {
       shouldNotifyActors: true,
     });
 
-    const makeManageConventionLink = (
-      loginPersona: "beneficiary" | "professional",
-      email: string,
-    ) =>
-      makeRouteAbsoluteUrl({
-        route: frontRoutes.manageConventionConnectedUser({
-          conventionId: convention.id,
-          loginPersona,
-          email,
-        }),
-        baseUrl: config.immersionFacileBaseUrl,
-      });
-
     expectSavedNotificationsAndEvents({
       emails: [
         {
@@ -211,8 +224,7 @@ describe("NotifyAllActorsThatConventionTransferred", () => {
             businessName: convention.businessName,
             justification: "agency change",
             manageConventionLink: makeManageConventionLink(
-              "beneficiary",
-              convention.signatories.beneficiary.email,
+              convention.signatories.beneficiary,
             ),
             conventionId: convention.id,
           },
@@ -232,8 +244,7 @@ describe("NotifyAllActorsThatConventionTransferred", () => {
             businessName: convention.businessName,
             justification: "agency change",
             manageConventionLink: makeManageConventionLink(
-              "professional",
-              convention.signatories.establishmentRepresentative.email,
+              convention.signatories.establishmentRepresentative,
             ),
             conventionId: convention.id,
           },
@@ -251,8 +262,7 @@ describe("NotifyAllActorsThatConventionTransferred", () => {
             businessName: convention.businessName,
             justification: "agency change",
             manageConventionLink: makeManageConventionLink(
-              "professional",
-              convention.establishmentTutor.email,
+              convention.establishmentTutor,
             ),
             conventionId: convention.id,
           },
