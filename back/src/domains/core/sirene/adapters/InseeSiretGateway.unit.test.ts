@@ -1,9 +1,17 @@
+import { addMinutes } from "date-fns";
 import { expectToEqual } from "shared";
+import type { HttpClient } from "shared-routes";
+import { withNoCache } from "../../caching-gateway/adapters/withNoCache";
+import { noRetries } from "../../retry-strategy/ports/RetryStrategy";
+import { CustomTimeGateway } from "../../time-gateway/adapters/CustomTimeGateway";
 import {
   convertInseeRawEstablishmentToInseeEstablishmentDto,
   convertSirenRawEstablishmentToSirenEstablishmentDto,
   type InseeApiRawEstablishment,
+  InseeSiretGateway,
+  type SirenGatewayAnswer,
 } from "./InseeSiretGateway";
+import type { InseeExternalRoutes } from "./InseeSiretGateway.routes";
 
 const validEstablishment: InseeApiRawEstablishment = {
   siret: "12345678901234",
@@ -302,4 +310,97 @@ describe("convertInseeRawEstablishmentToInseeEstablishmentDto", () => {
       }),
     ).toBeUndefined();
   });
+});
+
+describe("InseeSiretGateway access token", () => {
+  const makeGateway = (accessTokenStatus: 200 | 401) => {
+    const accessTokenRequests: unknown[] = [];
+    const emptyInseeAnswer: SirenGatewayAnswer = {
+      header: { statut: 200, message: "OK", total: 0, debut: 0, nombre: 0 },
+      etablissements: [],
+    };
+    const timeGateway = new CustomTimeGateway();
+    const httpClient: HttpClient<InseeExternalRoutes> = {
+      getAccessToken: async (request) => {
+        accessTokenRequests.push(request);
+        return accessTokenStatus === 200
+          ? { status: 200, body: { access_token: "token" }, headers: {} }
+          : {
+              status: 401,
+              body: { error: "invalid_grant", error_description: "" },
+              headers: {},
+            };
+      },
+      getEstablishmentUpdatedBetween: async () => ({
+        status: 200,
+        body: emptyInseeAnswer,
+        headers: {},
+      }),
+      getEstablishmentBySiret: async () => ({
+        status: 200,
+        body: emptyInseeAnswer,
+        headers: {},
+      }),
+    };
+
+    return {
+      accessTokenRequests,
+      timeGateway,
+      gateway: new InseeSiretGateway(
+        {
+          clientId: "client-id",
+          clientSecret: "client-secret",
+          username: "username",
+          password: "password",
+        },
+        httpClient,
+        timeGateway,
+        noRetries,
+        withNoCache,
+      ),
+    };
+  };
+
+  it("shares one access token request between concurrent lookups", async () => {
+    const { gateway, accessTokenRequests } = makeGateway(200);
+
+    await Promise.all([
+      gateway.getInseeEstablishmentsBySirets(["11111111111111"]),
+      gateway.getInseeEstablishmentsBySirets(["22222222222222"]),
+    ]);
+
+    expectToEqual(accessTokenRequests.length, 1);
+  });
+
+  it("fails fast on every lookup without requesting an access token again right after a failure", async () => {
+    const { gateway, accessTokenRequests } = makeGateway(401);
+
+    await expect(
+      gateway.getInseeEstablishmentsBySirets(["11111111111111"]),
+    ).rejects.toThrow();
+    await expect(
+      gateway.getInseeEstablishmentsBySirets(["22222222222222"]),
+    ).rejects.toThrow("INSEE access token unavailable");
+    await expect(
+      gateway.getEstablishmentBySiret("33333333333333"),
+    ).rejects.toThrow("INSEE access token unavailable");
+
+    expectToEqual(accessTokenRequests.length, 1);
+  });
+
+  it("requests an access token again once the failure cooldown is over", async () => {
+    const { gateway, accessTokenRequests, timeGateway } = makeGateway(401);
+    const failureDate = new Date("2026-11-30T10:00:00.000Z");
+    timeGateway.defaultDate = failureDate;
+
+    await expect(
+      gateway.getInseeEstablishmentsBySirets(["11111111111111"]),
+    ).rejects.toThrow();
+    timeGateway.defaultDate = addMinutes(failureDate, 2);
+    await expect(
+      gateway.getInseeEstablishmentsBySirets(["22222222222222"]),
+    ).rejects.toThrow("Could not access INSEE SIREN API");
+
+    expectToEqual(accessTokenRequests.length, 2);
+  }, 10_000);
 });

@@ -1,5 +1,5 @@
 import Bottleneck from "bottleneck";
-import { format, formatISO } from "date-fns";
+import { addMinutes, format, formatISO } from "date-fns";
 import {
   type CommuneInseeCode,
   type DepartmentCode,
@@ -40,6 +40,7 @@ const inseeMaxRequestPerInterval = 1;
 const rate_ms = 3_000;
 
 const ONE_MINUTE_MS = 60 * 1000;
+const accessTokenFailureCooldownInMinutes = 1;
 const makeSiretsQuery = (sirets: SiretDto[]): string =>
   `(${sirets.map((siret) => `siret:${siret}`).join(" OR ")})`;
 // The documentation can be found here:
@@ -71,6 +72,10 @@ export class InseeSiretGateway implements SiretGateway {
 
   #withCache: WithCache;
 
+  #pendingAccessTokenRequest: Promise<{ access_token: string }> | undefined;
+
+  #accessTokenUnavailableUntil: Date | undefined;
+
   constructor(
     config: InseeAccessTokenConfig,
     httpClient: HttpClient<InseeExternalRoutes>,
@@ -90,14 +95,13 @@ export class InseeSiretGateway implements SiretGateway {
     includeClosedEstablishments = false,
   ): Promise<SiretEstablishmentResponseDto | undefined> {
     return this.#retryStrategy.apply(async () => {
-      const response = await this.#limiter.schedule(async () =>
+      const accessToken = (await this.#getAccessToken()).access_token;
+      const response = await this.#limiter.schedule(() =>
         this.#httpClient.getEstablishmentBySiret({
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
             Accept: "application/json",
-            Authorization: `Bearer ${
-              (await this.#getAccessToken()).access_token
-            }`,
+            Authorization: `Bearer ${accessToken}`,
           },
           queryParams: this.#createSiretQueryParams(
             siret,
@@ -248,7 +252,33 @@ export class InseeSiretGateway implements SiretGateway {
     return response.body.etablissements;
   }
 
-  async #getAccessToken() {
+  #getAccessToken(): Promise<{ access_token: string }> {
+    if (
+      this.#accessTokenUnavailableUntil &&
+      this.#timeGateway.now() < this.#accessTokenUnavailableUntil
+    )
+      return Promise.reject(
+        new Error(
+          `INSEE access token unavailable until ${this.#accessTokenUnavailableUntil.toISOString()}.`,
+        ),
+      );
+
+    this.#pendingAccessTokenRequest ??= this.#requestAccessToken()
+      .catch((error) => {
+        this.#accessTokenUnavailableUntil = addMinutes(
+          this.#timeGateway.now(),
+          accessTokenFailureCooldownInMinutes,
+        );
+        throw error;
+      })
+      .finally(() => {
+        this.#pendingAccessTokenRequest = undefined;
+      });
+
+    return this.#pendingAccessTokenRequest;
+  }
+
+  async #requestAccessToken() {
     return this.#withCache({
       overrideCacheDurationInHours: 5 / 60, //5 minutes
       getCacheKey: () => "insee_access_token",
