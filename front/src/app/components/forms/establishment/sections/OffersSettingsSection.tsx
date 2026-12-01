@@ -610,14 +610,15 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
         .with("EMAIL", () => (
           <>
             <RadioButtons
-              legend="Si vous ne répondez pas dans les 15 jours, est-ce que vous consentez à ce que le candidat vous contacte par téléphone ? *"
+              legend="Si vous ne répondez pas à une demande sous 15 jours, pouvons-nous donner le numéro choisi au candidat ? *"
+              hintText="Sans réponse de votre part au bout de 15 jours, nous envoyons votre numéro au candidat par e-mail. Il pourra ainsi vous appeler pour avoir une réponse."
               id={
                 domElementIds.formEstablishment[mode].businessContact
                   .isMainContactByPhone
               }
               options={[
                 {
-                  label: "Oui",
+                  label: "Oui, vous pouvez donner mon numéro au candidat",
                   nativeInputProps: {
                     name: register(
                       `userRights.${currentUserRightIndex}.isMainContactByPhone`,
@@ -639,7 +640,7 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
                   },
                 },
                 {
-                  label: "Non",
+                  label: "Non, ne donnez pas mon numéro",
                   nativeInputProps: {
                     name: register(
                       `userRights.${currentUserRightIndex}.isMainContactByPhone`,
@@ -727,32 +728,40 @@ const UserToContact = ({ mode }: { mode: Mode }): React.ReactNode => {
       selected: userRight.email === currentUserToContact?.email,
     }));
 
+  const userToContactLabel = match(contactMode)
+    .with("IN_PERSON", () => "Interlocuteur sur place")
+    .with("EMAIL", () => "Numéro communiqué")
+    .otherwise(() => "Numéro de téléphone");
+
+  const displayedContactName =
+    federatedIdentity?.provider === "proConnect" && currentUser
+      ? getFormattedFirstnameAndLastname({
+          firstname: currentUser.firstName,
+          lastname: currentUser.lastName,
+        })
+      : undefined;
+
+  const displayedPhone = defaultUserToContact.phone
+    ? toDisplayedPhoneNumber(defaultUserToContact.phone)
+    : undefined;
+
   return match(mode)
-    .with("create", () => (
-      <div>
-        <strong>
-          {contactMode === "IN_PERSON"
-            ? "Interlocuteur sur place *"
-            : "Numéro de téléphone *"}
-        </strong>{" "}
-        :{" "}
-        {defaultUserToContact.phone &&
-          toDisplayedPhoneNumber(defaultUserToContact.phone)}{" "}
-        {federatedIdentity?.provider === "proConnect" &&
-          currentUser &&
-          `(${getFormattedFirstnameAndLastname({
-            firstname: currentUser.firstName,
-            lastname: currentUser.lastName,
-          })})`}
-      </div>
-    ))
+    .with("create", () =>
+      contactMode === "EMAIL" ? (
+        <p>
+          <strong>{userToContactLabel} :</strong>{" "}
+          {[displayedContactName, displayedPhone].filter(Boolean).join(" - ")}
+        </p>
+      ) : (
+        <div>
+          <strong>{userToContactLabel} *</strong> : {displayedPhone}{" "}
+          {displayedContactName && `(${displayedContactName})`}
+        </div>
+      ),
+    )
     .with(P.union("edit", "admin"), () => (
       <Select
-        label={
-          contactMode === "IN_PERSON"
-            ? "Interlocuteur sur place *"
-            : "Numéro de téléphone *"
-        }
+        label={`${userToContactLabel} *`}
         hint={
           contactMode === "IN_PERSON"
             ? "Veuillez choisir la personne qui accueillera les candidats parmi vos utilisateurs"
