@@ -43,7 +43,7 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignature", () => {
   const beneficiaryRepresentative: BeneficiaryRepresentative = {
     firstName: "Tom",
     lastName: "Cruise",
-    phone: "0665454271",
+    phone: "+33665454271",
     role: "beneficiary-representative",
     email: "beneficiary@representative.fr",
   };

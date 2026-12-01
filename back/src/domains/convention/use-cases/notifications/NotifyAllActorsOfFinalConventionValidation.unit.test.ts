@@ -7,6 +7,7 @@ import {
   type ConventionDto,
   ConventionDtoBuilder,
   type ConventionRole,
+  conventionSignatoryRoleBySignatoryKey,
   type Email,
   type EmailParamsByEmailType,
   type EstablishmentRepresentative,
@@ -15,8 +16,10 @@ import {
   type FtConnectImmersionAdvisorDto,
   frontRoutes,
   isConventionActorRole,
+  isSignatoryRole,
   loginPersonaByConventionRole,
   makeRouteAbsoluteUrl,
+  type PhoneNumber,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
 import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
@@ -413,5 +416,18 @@ describe("NotifyAllActorsOfFinalConventionValidation", () => {
       role,
       email,
     }),
+    recipientEmail: email,
+    recipientPhoneNumber: recipientPhoneNumber(convention, role),
   });
+
+  const recipientPhoneNumber = (
+    convention: ConventionDto,
+    role: ConventionRole,
+  ): PhoneNumber | undefined => {
+    if (role === "establishment-tutor")
+      return convention.establishmentTutor.phone;
+    if (!isSignatoryRole(role)) return undefined;
+    return convention.signatories[conventionSignatoryRoleBySignatoryKey[role]]
+      ?.phone;
+  };
 });

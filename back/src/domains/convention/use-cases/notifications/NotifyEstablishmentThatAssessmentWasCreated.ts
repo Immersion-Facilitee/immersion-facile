@@ -44,34 +44,28 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
           conventionId: assessment.conventionId,
         });
 
-      const sendEmailForRole = (role: ConventionEstablishmentRole) =>
-        saveNotificationAndRelatedEvent(uow, {
+      const sendEmailForRole = (role: ConventionEstablishmentRole) => {
+        const recipient =
+          role === "establishment-representative"
+            ? convention.signatories.establishmentRepresentative
+            : convention.establishmentTutor;
+
+        return saveNotificationAndRelatedEvent(uow, {
           kind: "email",
           templatedContent: {
             kind: "ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION",
-            recipients:
-              role === "establishment-representative"
-                ? [convention.signatories.establishmentRepresentative.email]
-                : [convention.establishmentTutor.email],
+            recipients: [recipient.email],
             params: {
+              recipientEmail: recipient.email,
+              recipientPhoneNumber: recipient.phone,
               beneficiaryFullName: getFormattedFirstnameAndLastname({
                 firstname: convention.signatories.beneficiary.firstName,
                 lastname: convention.signatories.beneficiary.lastName,
               }),
-              recipientFullName:
-                role === "establishment-representative"
-                  ? `${getFormattedFirstnameAndLastname({
-                      firstname:
-                        convention.signatories.establishmentRepresentative
-                          .firstName,
-                      lastname:
-                        convention.signatories.establishmentRepresentative
-                          .lastName,
-                    })}`
-                  : `${getFormattedFirstnameAndLastname({
-                      firstname: convention.establishmentTutor.firstName,
-                      lastname: convention.establishmentTutor.lastName,
-                    })}`,
+              recipientFullName: getFormattedFirstnameAndLastname({
+                firstname: recipient.firstName,
+                lastname: recipient.lastName,
+              }),
               internshipKind: convention.internshipKind,
               businessName: getDisplayedBusinessName(convention),
               linkToAssessment: generateOtpLinkUrl({
@@ -79,11 +73,7 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
                 subject: {
                   conventionId: convention.id,
                   role,
-                  emailHash: makeEmailHash(
-                    role === "establishment-representative"
-                      ? convention.signatories.establishmentRepresentative.email
-                      : convention.establishmentTutor.email,
-                  ),
+                  emailHash: makeEmailHash(recipient.email),
                 },
                 now: timeGateway.now(),
               }),
@@ -94,6 +84,7 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
             conventionId: assessment.conventionId,
           },
         });
+      };
 
       await Promise.all([
         sendEmailForRole("establishment-representative"),

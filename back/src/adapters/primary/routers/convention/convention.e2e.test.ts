@@ -2137,6 +2137,10 @@ describe("convention e2e", () => {
               businessName: conventionWithAssessment.businessName,
               internshipKind: conventionWithAssessment.internshipKind,
               assessmentSignatureLink: "https://example.com",
+              recipientEmail:
+                conventionWithAssessment.signatories.beneficiary.email,
+              recipientPhoneNumber:
+                conventionWithAssessment.signatories.beneficiary.phone,
             },
           },
         },

@@ -138,6 +138,10 @@ export const conventionSeed = async (
           targetRoute: "assessment",
         }),
         internshipKind: conventionWithAssessmentReadyToFill.internshipKind,
+        recipientEmail:
+          conventionWithAssessmentReadyToFill.establishmentTutor.email,
+        recipientPhoneNumber:
+          conventionWithAssessmentReadyToFill.establishmentTutor.phone,
       },
     },
     followedIds: {

@@ -394,6 +394,9 @@ describe("SendAssessmentNeededNotifications", () => {
             lastname: conventionEndedYesterday.establishmentTutor.lastName,
           }),
           agencyLogoUrl: undefined,
+          recipientEmail: conventionEndedYesterday.establishmentTutor.email,
+          recipientPhoneNumber:
+            conventionEndedYesterday.establishmentTutor.phone,
         },
         recipients: [conventionEndedYesterday.establishmentTutor.email],
         sender: assessmentEmailSender,
@@ -744,6 +747,8 @@ describe("SendAssessmentNeededNotifications", () => {
       }),
       assessmentCreationLink: makeAssessmentCreationLink(convention),
       internshipKind: convention.internshipKind,
+      recipientEmail: convention.establishmentTutor.email,
+      recipientPhoneNumber: convention.establishmentTutor.phone,
     },
     recipients: [convention.establishmentTutor.email],
     sender: assessmentEmailSender,

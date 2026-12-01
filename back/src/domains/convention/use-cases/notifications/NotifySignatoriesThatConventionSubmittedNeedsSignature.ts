@@ -100,6 +100,7 @@ const makeEmail = ({
       lastname: signatory.lastName,
     }),
     signatoryEmail: signatory.email,
+    signatoryPhoneNumber: signatory.phone,
     beneficiaryName: getFormattedFirstnameAndLastname({
       firstname: convention.signatories.beneficiary.firstName,
       lastname: convention.signatories.beneficiary.lastName,

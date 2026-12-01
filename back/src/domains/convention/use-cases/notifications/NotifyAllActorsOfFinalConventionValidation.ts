@@ -9,6 +9,7 @@ import {
   isConventionActorRole,
   loginPersonaByConventionRole,
   makeRouteAbsoluteUrl,
+  type PhoneNumber,
   type TemplatedEmail,
   withConventionSchema,
 } from "shared";
@@ -34,6 +35,7 @@ type Deps = {
 type EmailAndRole = {
   role: ConventionRole;
   email: Email;
+  phone: PhoneNumber | undefined;
 };
 
 export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
@@ -60,6 +62,7 @@ export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
         ...Object.values(convention.signatories).map((signatory) => ({
           role: signatory.role,
           email: signatory.email,
+          phone: signatory.phone,
         })),
         ...(convention.signatories.establishmentRepresentative.email !==
         convention.establishmentTutor.email
@@ -67,18 +70,21 @@ export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
               {
                 role: convention.establishmentTutor.role,
                 email: convention.establishmentTutor.email,
+                phone: convention.establishmentTutor.phone,
               },
             ]
           : []),
         ...agency.counsellorEmails.map<EmailAndRole>((counsellorEmail) => ({
           role: "counsellor",
           email: counsellorEmail,
+          phone: undefined,
         })),
         ...(conventionBeneficiaryAdvisor
           ? [
               {
                 email: conventionBeneficiaryAdvisor.email,
                 role: "validator",
+                phone: undefined,
               } satisfies EmailAndRole,
             ]
           : []),
@@ -90,7 +96,10 @@ export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
     const makeManageConventionLink = ({
       role,
       email,
-    }: EmailAndRole): AbsoluteUrl =>
+    }: {
+      role: ConventionRole;
+      email: Email;
+    }): AbsoluteUrl =>
       isConventionActorRole(role)
         ? deps.generateOtpLinkUrl({
             purpose: "manageConvention",
@@ -111,7 +120,7 @@ export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
           });
 
     await executeInSequence(
-      recipientsRoleAndEmail.map<TemplatedEmail>(({ email, role }) => ({
+      recipientsRoleAndEmail.map<TemplatedEmail>(({ email, role, phone }) => ({
         kind: "VALIDATED_CONVENTION_FINAL_CONFIRMATION",
         recipients: [email],
         params: {
@@ -119,6 +128,8 @@ export const makeNotifyAllActorsOfFinalConventionValidation = useCaseBuilder(
           agencyLogoUrl: agency.logoUrl ?? undefined,
           agencyName: agency.name,
           manageConventionLink: makeManageConventionLink({ email, role }),
+          recipientEmail: email,
+          recipientPhoneNumber: phone,
         },
       })),
       (templatedContent) =>
