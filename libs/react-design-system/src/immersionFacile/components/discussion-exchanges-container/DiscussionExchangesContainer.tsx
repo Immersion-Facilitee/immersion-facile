@@ -41,7 +41,12 @@ export const DiscussionExchangesContainer = ({
         </div>
       )}
       {exchangeFormComponent && (
-        <div className={cx(fr.cx("fr-p-2w", "fr-pt-0"), Styles.formContainer)}>
+        <div
+          className={cx(
+            fr.cx("fr-p-2w", "fr-pt-0", "fr-mt-2w"),
+            Styles.formContainer,
+          )}
+        >
           {exchangeFormComponent}
         </div>
       )}
