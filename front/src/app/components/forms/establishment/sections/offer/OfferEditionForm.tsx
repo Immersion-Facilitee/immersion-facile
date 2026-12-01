@@ -22,7 +22,7 @@ export const OfferEditionForm = ({
 }): ReactNode => {
   const {
     handleSubmit,
-    watch,
+    getValues,
     reset,
     formState: { errors },
   } = useForm<EstablishmentFormOffer>({
@@ -34,7 +34,7 @@ export const OfferEditionForm = ({
     <form onSubmit={handleSubmit(onOfferSubmitted)}>
       <OfferFields
         mode="edit"
-        offer={watch()}
+        offer={getValues()}
         onOfferChange={(offer) => reset(offer)}
         hasAppellationError={
           !!errors.appellationCode ||
