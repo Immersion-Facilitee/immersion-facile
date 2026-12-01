@@ -60,6 +60,7 @@ const getCurrentUserEpic: ConnectedUserEpic = (
       (action) =>
         connectedUserSlice.actions.currentUserFetchRequested.match(action) ||
         connectedUserSlice.actions.registerAgenciesSucceeded.match(action) ||
+        establishmentSlice.actions.createEstablishmentSucceeded.match(action) ||
         establishmentSlice.actions.updateEstablishmentSucceeded.match(action),
     ),
     switchMap(({ payload }) =>
