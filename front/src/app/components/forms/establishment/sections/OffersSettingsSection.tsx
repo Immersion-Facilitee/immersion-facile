@@ -9,7 +9,7 @@ import RadioButtons, {
 import Select, { type SelectProps } from "@codegouvfr/react-dsfr/SelectNext";
 import { equals } from "ramda";
 import { useEffect, useState } from "react";
-import { HeadingSection } from "react-design-system";
+import { HeadingSection, RichRadioButtons } from "react-design-system";
 import { useFormContext } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import {
@@ -56,7 +56,6 @@ import phoneSvg from "../../../../../assets/img/phone.svg";
 import studentSvg from "../../../../../assets/img/student.svg";
 import userSvg from "../../../../../assets/img/user.svg";
 import type { OnStepChange, Step } from "../EstablishmentForm";
-import Styles from "./OffersSettingsSection.styles";
 
 const searchableByValues: Record<
   "all" | keyof EstablishmentSearchableBy,
@@ -520,9 +519,8 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
 
   return (
     <>
-      <RadioButtons
+      <RichRadioButtons
         id={domElementIds.formEstablishment[mode].contactMode}
-        className={Styles.contactModes}
         {...contactModeRegister}
         options={[
           {
