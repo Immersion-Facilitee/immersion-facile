@@ -25,7 +25,7 @@
     "libs/http-client/**",
     "**/*.tsbuildinfo"
   ],
-  "ignoreDependencies": ["pino-pretty", "node-pg-migrate", "pg-format"],
+  "ignoreDependencies": ["bun", "pino-pretty", "node-pg-migrate", "pg-format"],
   "ignoreBinaries": ["k6"],
   "ignoreUnresolvedImports": ["/assets/**", "/env-config.js", "/src/assets/**"],
   "duplicates": {
