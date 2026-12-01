@@ -50,12 +50,11 @@ export const OffersSection = ({
   onDeleteOffer?: (appellationCode: AppellationCode) => void;
 }): ReactNode => {
   const isStepMode = currentStep !== null;
-  const methods = useFormContext<FormEstablishmentDto>();
   const {
-    watch,
+    getValues,
     formState: { errors },
-  } = methods;
-  const formValues = watch();
+  } = useFormContext<FormEstablishmentDto>();
+  const offers = getValues("offers");
   const { getFormErrors, getFormFields } = getFormContents(
     formEstablishmentFieldsLabels(mode),
   );
@@ -86,9 +85,9 @@ export const OffersSection = ({
           >
             Ajouter un métier
           </Button>
-          {formValues.offers.length > 0 && (
+          {offers.length > 0 && (
             <div className={fr.cx("fr-grid-row", "fr-grid-row--gutters")}>
-              {formValues.offers.map((offer, index) => (
+              {offers.map((offer, index) => (
                 <OfferCard
                   key={`${offer.appellationCode}-${index}`}
                   index={index}
@@ -197,11 +196,11 @@ const defaultFirstOffer: EstablishmentFormOffer = {
 
 const FirstOfferSection = ({ mode }: { mode: Mode }): ReactNode => {
   const {
-    watch,
+    getValues,
     setValue,
     formState: { errors },
   } = useFormContext<FormEstablishmentDto>();
-  const firstOffer = watch("offers")[0] ?? defaultFirstOffer;
+  const firstOffer = getValues("offers")[0] ?? defaultFirstOffer;
   const firstOfferErrors = errors.offers?.[0];
 
   return (
