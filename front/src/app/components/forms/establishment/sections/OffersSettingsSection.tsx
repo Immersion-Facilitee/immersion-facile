@@ -536,7 +536,7 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
                 const newUserRights = allUserRights.map((userRight, index) => ({
                   ...userRight,
                   isMainContactInPerson: false,
-                  isMainContactByPhone: index === 0, // Default to first user for phone contact
+                  isMainContactByPhone: index === 0 ? null : false,
                 }));
                 setValue("userRights", newUserRights);
               },
@@ -583,6 +583,7 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
                 const newUserRights = allUserRights.map((userRight, index) => ({
                   ...userRight,
                   isMainContactInPerson: index === currentUserRightIndex,
+                  isMainContactByPhone: userRight.isMainContactByPhone ?? false,
                 }));
                 setValue("userRights", newUserRights);
                 if (
@@ -628,7 +629,9 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
                           isMainContactByPhone: index === currentUserRightIndex,
                         }),
                       );
-                      setValue("userRights", newUserRights);
+                      setValue("userRights", newUserRights, {
+                        shouldValidate: true,
+                      });
                     },
                     checked:
                       currentUserRightFromWatched?.isMainContactByPhone ===
@@ -646,11 +649,13 @@ const ContactModeSection = ({ mode }: { mode: Mode }) => {
                         ...userRight,
                         isMainContactByPhone: false,
                       }));
-                      setValue("userRights", newUserRights);
+                      setValue("userRights", newUserRights, {
+                        shouldValidate: true,
+                      });
                     },
                     checked:
-                      currentUserRightFromWatched?.isMainContactByPhone !==
-                      true,
+                      currentUserRightFromWatched?.isMainContactByPhone ===
+                      false,
                   },
                 },
               ]}

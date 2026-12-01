@@ -124,7 +124,7 @@ export const EstablishmentForm = (props: EstablishmentFormProps): ReactNode => {
               job: "",
               status: "ACCEPTED",
               phone: "",
-              isMainContactByPhone: true,
+              isMainContactByPhone: null,
               role: "establishment-admin",
               shouldReceiveDiscussionNotifications: true,
             },
