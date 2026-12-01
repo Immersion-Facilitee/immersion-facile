@@ -349,6 +349,8 @@ export const defaultEmailValueByEmailKind: {
     establishmentTutorName: "ESTABLISHMENT_TUTOR_NAME",
     assessmentCreationLink: "ASSESSMENT_CREATION_LINK",
     internshipKind: "immersion",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   ASSESSMENT_ESTABLISHMENT_REMINDER: {
     assessmentCreationLink: "ASSESSMENT_CREATION_LINK",
@@ -358,6 +360,8 @@ export const defaultEmailValueByEmailKind: {
     establishmentTutorLastName: "ESTABLISHMENT_TUTOR_LAST_NAME",
     conventionId: "CONVENTION_ID",
     internshipKind: "immersion",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   ASSESSMENT_CREATED_ESTABLISHMENT_NOTIFICATION: {
     internshipKind: "immersion",
@@ -365,6 +369,8 @@ export const defaultEmailValueByEmailKind: {
     recipientFullName: "RECIPIENT_FULL_NAME",
     businessName: "BUSINESS_NAME",
     linkToAssessment: "http://fake.url",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   ASSESSMENT_DELETED_BENEFICIARY_NOTIFICATION: {
     internshipKind: "immersion",
@@ -617,6 +623,8 @@ export const defaultEmailValueByEmailKind: {
     beneficiaryFirstName: "BENEFICIARY_FIRST_NAME",
     beneficiaryLastName: "BENEFICIARY_LAST_NAME",
     assessmentDocumentLink: "http://ASSESSMENT_DOCUMENT_LINK",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   ASSESSMENT_NEEDS_SIGNATURE_BENEFICIARY_NOTIFICATION: {
     conventionId: "CONVENTION_ID",
@@ -625,6 +633,8 @@ export const defaultEmailValueByEmailKind: {
     businessName: "BUSINESS_NAME",
     internshipKind: "immersion",
     assessmentSignatureLink: "http://SIGNATURE_LINK",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
     createdBy: {
       role: "counsellor",
       firstName: "Marie",
@@ -642,6 +652,7 @@ export const defaultEmailValueByEmailKind: {
       "http://MANAGE_CONVENTION_CONNECTED_USER?loginPersona=beneficiary",
     signatoryEmail: "SIGNATORY_EMAIL",
     signatoryName: "SIGNATORY_NAME",
+    signatoryPhoneNumber: "+33601020304",
     renewed: {
       from: "11111111-1111-4111-1111-111111111111",
       justification: "EXCELLENTE_RAISON_DE_RENOUVELLEMENT",
@@ -721,6 +732,8 @@ export const defaultEmailValueByEmailKind: {
     agencyName: "AGENCY_NAME",
     convention: new ConventionDtoBuilder().build(),
     manageConventionLink: "http://MANAGE_CONVENTION_LINK",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   ESTABLISHMENT_USER_RIGHTS_UPDATED: {
     businessName: "BUSINESS_NAME",

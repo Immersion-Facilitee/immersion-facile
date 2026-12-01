@@ -551,6 +551,8 @@ describe("Send signature link", () => {
             }),
             signatoryEmail:
               convention.signatories.establishmentRepresentative.email,
+            signatoryPhoneNumber:
+              convention.signatories.establishmentRepresentative.phone,
             beneficiaryName: getFormattedFirstnameAndLastname({
               firstname: convention.signatories.beneficiary.firstName,
               lastname: convention.signatories.beneficiary.lastName,
@@ -1115,6 +1117,7 @@ describe("Send signature link", () => {
                     lastname: recipient.lastName,
                   }),
                   signatoryEmail: recipient.email,
+                  signatoryPhoneNumber: recipient.phone,
                   beneficiaryName: getFormattedFirstnameAndLastname({
                     firstname: convention.signatories.beneficiary.firstName,
                     lastname: convention.signatories.beneficiary.lastName,

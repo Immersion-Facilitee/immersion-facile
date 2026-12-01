@@ -77,6 +77,8 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
             role: "beneficiary",
             email: convention.signatories.beneficiary.email,
           }),
+          recipientEmail: convention.signatories.beneficiary.email,
+          recipientPhoneNumber: convention.signatories.beneficiary.phone,
         },
       },
       followedIds,
@@ -104,6 +106,10 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
               role: "beneficiary-representative",
               email: convention.signatories.beneficiaryRepresentative.email,
             }),
+            recipientEmail:
+              convention.signatories.beneficiaryRepresentative.email,
+            recipientPhoneNumber:
+              convention.signatories.beneficiaryRepresentative.phone,
           },
         },
         followedIds,

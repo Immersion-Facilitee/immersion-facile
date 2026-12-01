@@ -577,6 +577,7 @@ describe("Get Convention", () => {
               conventionSignatureLink: "https://short.link",
               signatoryEmail: convention.signatories.beneficiary.email,
               signatoryName: "Signatory",
+              signatoryPhoneNumber: convention.signatories.beneficiary.phone,
             },
           },
         };
@@ -598,6 +599,8 @@ describe("Get Convention", () => {
               conventionId: convention.id,
               establishmentTutorName: "Tutor",
               internshipKind: convention.internshipKind,
+              recipientEmail: convention.establishmentTutor.email,
+              recipientPhoneNumber: convention.establishmentTutor.phone,
             },
           },
         };

@@ -184,6 +184,7 @@ describe("conventionDtosToConventionReadDtos", () => {
         conventionSignatureLink: "https://signature.link",
         signatoryEmail: recipientEmail,
         signatoryName: "Signatory",
+        signatoryPhoneNumber: "+33600000000",
       },
     },
   });
@@ -235,6 +236,8 @@ describe("conventionDtosToConventionReadDtos", () => {
         conventionId: convention.id,
         establishmentTutorName: "Tutor",
         internshipKind: convention.internshipKind,
+        recipientEmail: convention.establishmentTutor.email,
+        recipientPhoneNumber: convention.establishmentTutor.phone,
       },
     },
   });
@@ -260,6 +263,8 @@ describe("conventionDtosToConventionReadDtos", () => {
         internshipKind: convention.internshipKind,
         assessmentSignatureLink: "https://short.link",
         conventionId: convention.id,
+        recipientEmail: convention.signatories.beneficiary.email,
+        recipientPhoneNumber: convention.signatories.beneficiary.phone,
       },
     },
   });

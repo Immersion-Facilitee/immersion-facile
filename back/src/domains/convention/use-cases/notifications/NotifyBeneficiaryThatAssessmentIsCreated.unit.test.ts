@@ -129,6 +129,8 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
                 conventionId: convention.id,
                 signatory: convention.signatories.beneficiary,
               }),
+              recipientEmail: convention.signatories.beneficiary.email,
+              recipientPhoneNumber: convention.signatories.beneficiary.phone,
             },
             recipients: [convention.signatories.beneficiary.email],
           },
@@ -191,6 +193,10 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
                 signatory:
                   cciConventionWithRepresentative.signatories.beneficiary,
               }),
+              recipientEmail:
+                cciConventionWithRepresentative.signatories.beneficiary.email,
+              recipientPhoneNumber:
+                cciConventionWithRepresentative.signatories.beneficiary.phone,
             },
             recipients: [
               cciConventionWithRepresentative.signatories.beneficiary.email,
@@ -207,6 +213,8 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
                   cciConventionWithRepresentative.signatories
                     .beneficiaryRepresentative!,
               }),
+              recipientEmail: "legal.rep@mail.fr",
+              recipientPhoneNumber: "+33601010102",
             },
             recipients: [
               // biome-ignore lint/style/noNonNullAssertion: <I know that it's define and we are in test file>

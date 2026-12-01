@@ -228,6 +228,8 @@ describe("AssessmentReminder", () => {
                 lastname: convention.establishmentTutor.lastName,
               }),
               assessmentCreationLink: makeAssessmentCreationLink(convention),
+              recipientEmail: convention.establishmentTutor.email,
+              recipientPhoneNumber: convention.establishmentTutor.phone,
             },
             recipients: [convention.establishmentTutor.email],
             sender: {
@@ -276,6 +278,8 @@ describe("AssessmentReminder", () => {
                 lastname: convention.establishmentTutor.lastName,
               }),
               assessmentCreationLink: makeAssessmentCreationLink(convention),
+              recipientEmail: convention.establishmentTutor.email,
+              recipientPhoneNumber: convention.establishmentTutor.phone,
             },
             recipients: [convention.establishmentTutor.email],
             sender: {
@@ -336,6 +340,9 @@ describe("AssessmentReminder", () => {
               }),
               assessmentCreationLink:
                 makeAssessmentCreationLink(miniStageConvention),
+              recipientEmail: miniStageConvention.establishmentTutor.email,
+              recipientPhoneNumber:
+                miniStageConvention.establishmentTutor.phone,
             },
             recipients: [miniStageConvention.establishmentTutor.email],
             sender: {
@@ -381,6 +388,8 @@ const buildEstablishmentNotificationFrom = ({
       conventionId: convention.id,
       internshipKind: convention.internshipKind,
       assessmentCreationLink: "old-link",
+      recipientEmail: convention.establishmentTutor.email,
+      recipientPhoneNumber: convention.establishmentTutor.phone,
     },
   },
 });

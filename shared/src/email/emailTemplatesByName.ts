@@ -18,6 +18,8 @@ import type {
 import { labelsForContactLevelOfEducation } from "../discussion/discussion.dto";
 import { isDiscussionExchangeForbiddenParamsWithRequestEstablishmentRegistrationUrl } from "../discussion/discussion.schema";
 import { getDisplayedBusinessName } from "../establishment/establishment.utils";
+import type { PhoneNumber } from "../phone/phone.dto";
+import { isValidMobilePhone } from "../phone/phone.schema";
 import type { AgencyRole } from "../role/role.dto";
 import { titleByRole } from "../role/role.utils";
 import { frontRoutes, makeRouteAbsoluteUrl } from "../routes/routes";
@@ -37,6 +39,7 @@ import {
 import { advices } from "./advices";
 import type { EmailParamsByEmailType } from "./EmailParamsByEmailType";
 import { emailAttachements } from "./email.content";
+import type { Email } from "./email.dto";
 import {
   immersionFacileContactEmail,
   immersionFacileDelegationEmail,
@@ -1003,6 +1006,8 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         assessmentSignatureLink,
         conventionId,
         createdBy,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => {
         const internshipKindLabel =
           internshipKind === "immersion"
@@ -1014,7 +1019,6 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               lastname: createdBy.lastName,
             })
           : "";
-
         return {
           subject: `Votre bilan d'immersion est prêt à être signé`,
           greetings: greetingsWithConventionId(
@@ -1028,25 +1032,17 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
           blocks: [
             {
               kind: "paragraph",
-              content: `
-        <strong>Nous espérons que votre ${internshipKindLabel} au sein de ${businessName} s’est bien déroulée et que cette expérience vous a été bénéfique.</strong>
-       
-        ${
-          createdBy
-            ? `Le bilan de votre ${internshipKindLabel} a été complété par ${
-                createdByFullName
-                  ? `${createdByFullName} (${createdBy.email})`
-                  : createdBy.email
-              }, de ${createdBy.organizationName}. Vous pouvez dès maintenant le consulter et le signer en ligne.`
-            : `Vous pouvez dès maintenant consulter et signer le bilan de votre ${internshipKindLabel} en ligne.`
-        }
-        `,
-              marginBottom: "lg",
+              content: `<strong>Nous espérons que votre ${internshipKindLabel} au sein de ${businessName} s’est bien déroulée et que cette expérience vous a été bénéfique.</strong>`,
             },
             {
-              kind: "button",
-              label: "Consulter et signer le bilan",
-              url: assessmentSignatureLink,
+              kind: "paragraph",
+              content: createdBy
+                ? `Le bilan de votre ${internshipKindLabel} a été complété par ${
+                    createdByFullName
+                      ? `${createdByFullName} (${createdBy.email})`
+                      : createdBy.email
+                  }, de ${createdBy.organizationName}. Vous pouvez dès maintenant le consulter et le signer en ligne.`
+                : `Votre tuteur a rempli le bilan de votre ${internshipKindLabel}. Vous pouvez dès maintenant le consulter et le signer en ligne.`,
               marginBottom: "lg",
             },
             {
@@ -1065,10 +1061,24 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             },
             {
               kind: "paragraph",
-              content: `Si vous décidez d’ajouter un commentaire, il sera intégré directement dans le bilan final.
-
-        Une fois signé, un lien vous permettant de télécharger le bilan vous sera automatiquement envoyé, ainsi qu'à l’entreprise et à votre accompagnateur au format PDF.
-        `,
+              content:
+                "Si vous décidez d’ajouter un commentaire, il sera intégré directement dans le bilan final.",
+              marginBottom: "lg",
+            },
+            {
+              kind: "button",
+              label: "Consulter et signer le bilan",
+              url: assessmentSignatureLink,
+              marginBottom: "lg",
+            },
+            ...otpAccessBlocks({
+              email: recipientEmail,
+              phoneNumber: recipientPhoneNumber,
+            }),
+            {
+              kind: "paragraph",
+              content:
+                "Une fois signé, le bilan sera automatiquement envoyé à vous, à l’entreprise et à votre accompagnateur au format PDF.",
             },
           ],
           signature: defaultSignature(internshipKind),
@@ -1089,6 +1099,8 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         beneficiaryFirstName,
         beneficiaryLastName,
         assessmentDocumentLink,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => ({
         subject: `Immersion Facilitée - Le bilan de votre ${
           internshipKind === "immersion" ? "immersion" : "mini-stage"
@@ -1103,16 +1115,20 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         blocks: [
           {
             kind: "paragraph",
-            content: `
-          Vous avez signé le bilan de votre période ${
-            internshipKind === "immersion" ? "d'immersion" : "de mini-stage"
-          }.
-          La version finale, comprenant votre signature ainsi que les éventuels commentaires que vous avez ajoutés, est désormais disponible au format PDF.
-
-          Ce retour peut être un atout pour vos futures candidatures en mettant en valeur vos expériences et compétences acquises.
-          
-          Nous vous invitons à télécharger dès maintenant en cliquant sur le bouton ci-dessous.
-          `,
+            content: `Vous avez signé le bilan de votre période ${
+              internshipKind === "immersion" ? "d'immersion" : "de mini-stage"
+            }.
+          La version finale, comprenant votre signature ainsi que les éventuels commentaires que vous avez ajoutés, est désormais disponible au format PDF.`,
+          },
+          {
+            kind: "paragraph",
+            content:
+              "Ce bilan peut être un atout pour vos futures candidatures en mettant en valeur vos expériences et compétences acquises.",
+          },
+          {
+            kind: "paragraph",
+            content:
+              "Nous vous invitons à télécharger dès maintenant en cliquant sur le bouton ci-dessous.",
             marginBottom: "lg",
           },
           {
@@ -1121,14 +1137,19 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             url: assessmentDocumentLink,
             marginBottom: "lg",
           },
+          ...otpAccessBlocks({
+            email: recipientEmail,
+            phoneNumber: recipientPhoneNumber,
+          }),
           {
             kind: "paragraph",
-            content: `
-          Nous vous encourageons à intégrer ce document dans vos candidatures afin de valoriser votre expérience auprès de vos futurs employeurs.
-          
-          N'hésitez pas à revenir vers nous si vous avez des questions ou besoin d'aide supplémentaire.
-           
-          `,
+            content:
+              "Nous vous encourageons à intégrer ce document dans vos candidatures afin de valoriser votre expérience auprès de vos futurs employeurs.",
+          },
+          {
+            kind: "paragraph",
+            content:
+              "N'hésitez pas à revenir vers nous si vous avez des questions ou besoin d'aide supplémentaire.",
           },
         ],
         signature: defaultSignature(internshipKind),
@@ -1149,6 +1170,8 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         linkToAssessment,
         businessName,
         internshipKind,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => ({
         subject: `Le bilan ${
           internshipKind === "immersion" ? "de l'immersion" : "du mini stage"
@@ -1159,14 +1182,14 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             kind: "paragraph",
             content: `Le bilan ${
               internshipKind === "immersion"
-                ? "de l'immersion"
+                ? "de l’immersion"
                 : "du mini stage"
-            } de ${beneficiaryFullName} au sein de votre entreprise ${businessName} est désormais finalisé et signé par le candidat.
-        
-        Vous pouvez télécharger la version finale en PDF, incluant toutes les informations et éventuels commentaires du candidat, en cliquant sur le bouton ci-dessous.
-
-        Ce lien a une validité de 1 mois.
-        `,
+            } de ${beneficiaryFullName} au sein de votre entreprise ${businessName} est désormais finalisé et signé par le candidat.`,
+          },
+          {
+            kind: "paragraph",
+            content:
+              "Vous pouvez télécharger la version finale en PDF, incluant toutes les informations et éventuels commentaires du candidat, en cliquant sur le bouton ci-dessous.",
             marginBottom: "lg",
           },
           {
@@ -1175,13 +1198,15 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             url: linkToAssessment,
             marginBottom: "lg",
           },
+          ...otpAccessBlocks({
+            email: recipientEmail,
+            phoneNumber: recipientPhoneNumber,
+          }),
           {
             kind: "paragraph",
-            content: `
-        Merci pour votre engagement dans l'accueil des candidats en ${
-          internshipKind === "immersion" ? "immersion" : "stage"
-        }. Votre contribution est précieuse pour la réussite de leur parcours.
-        `,
+            content: `Merci pour votre engagement dans l’accueil et l’accompagnement des personnes en ${
+              internshipKind === "immersion" ? "immersion" : "mini stage"
+            }. Votre contribution est précieuse pour la réussite de leur parcours.`,
           },
         ],
         signature: defaultSignature(internshipKind),
@@ -1397,52 +1422,72 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         establishmentTutorName,
         assessmentCreationLink,
         internshipKind,
-      }) => ({
-        subject: `Pour action : complétez le bilan ${
-          internshipKind === "immersion" ? "de l'immersion" : "du mini stage"
-        } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}`,
-        greetings: greetingsWithConventionId(
-          conventionId,
-          establishmentTutorName,
-        ),
-        blocks: [
-          {
-            kind: "paragraph",
-            content: `
-      ${
-        internshipKind === "immersion"
-          ? "L'immersion professionnelle"
-          : "Le mini stage"
-      } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de votre entreprise est en passe de s'achever.
+        recipientEmail,
+        recipientPhoneNumber,
+      }) => {
+        const beneficiaryName = getFormattedFirstnameAndLastname({
+          firstname: beneficiaryFirstName,
+          lastname: beneficiaryLastName,
+        });
+        const isImmersion = internshipKind === "immersion";
+        return {
+          subject: `Pour action : complétez le bilan ${
+            isImmersion ? "de l'immersion" : "du mini stage"
+          } de ${beneficiaryName}`,
+          greetings: greetingsWithConventionId(
+            conventionId,
+            establishmentTutorName,
+          ),
+          blocks: [
+            {
+              kind: "paragraph",
+              content: `${
+                isImmersion ? "L'immersion professionnelle" : "Le mini stage"
+              } de ${beneficiaryName} au sein de votre entreprise est en passe de s'achever.`,
+            },
+            {
+              kind: "paragraph",
+              content: "Nous vous remercions de votre accueil.",
+            },
+            {
+              kind: "paragraph",
+              content: `Pouvez-vous indiquer si ${
+                isImmersion
+                  ? "cette immersion s'est bien déroulée"
+                  : "ce mini stage s'est bien déroulé"
+              } jusqu'à sa date de fin prévue ?`,
+              marginBottom: "lg",
+            },
+            {
+              kind: "button",
+              label: "Compléter le bilan",
+              url: assessmentCreationLink,
+              marginBottom: "lg",
+            },
+            ...otpAccessBlocks({
+              email: recipientEmail,
+              phoneNumber: recipientPhoneNumber,
+            }),
+            {
+              kind: "paragraph",
+              content:
+                "Ces informations sont importantes pour la suite de son parcours professionnel.",
+            },
+            {
+              kind: "paragraph",
+              content:
+                "En cas de difficulté, prévenez au plus vite la structure d'accompagnement pour que vous soyez conseillé au mieux.",
+            },
+            {
+              kind: "paragraph",
+              content: "Merci !",
+            },
+          ],
+          signature: defaultSignature(internshipKind),
 
-      Nous vous remercions de votre accueil. 
-
-      Pouvez-vous indiquer si ${
-        internshipKind ? "cette immersion" : "ce mini stage"
-      } s'est bien déroulée jusqu'à sa date de fin prévue ?`,
-            marginBottom: "lg",
-          },
-          {
-            kind: "button",
-            label: "Compléter le bilan",
-            url: assessmentCreationLink,
-            marginBottom: "lg",
-          },
-          {
-            kind: "paragraph",
-            content: `
-      Ces informations sont importantes pour la suite de son parcours professionnel. 
-
-      En cas de difficulté, prévenez au plus vite la structure d’accompagnement pour que vous soyez conseillé au mieux.
-       
-      Merci  !      
-      `,
-          },
-        ],
-        signature: defaultSignature(internshipKind),
-
-        agencyLogoUrl,
-      }),
+          agencyLogoUrl,
+        };
+      },
     },
     ASSESSMENT_ESTABLISHMENT_REMINDER: {
       niceName: "Bilan - Entreprise - Relance",
@@ -1460,6 +1505,8 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         establishmentTutorLastName,
         conventionId,
         internshipKind,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => ({
         subject: `Immersion Facilitée - Bilan non complété pour l'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName })}`,
         greetings: greetingsWithConventionId(
@@ -1472,17 +1519,12 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         blocks: [
           {
             kind: "paragraph",
-            content: `
-        L'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de votre établissement s'est terminée il y a quelques jours.
-        
-        Pour finaliser cette démarche, il vous reste à compléter le bilan de fin d’immersion.
-        `,
-            marginBottom: "lg",
+            content: `L'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de votre établissement s'est terminée il y a quelques jours.`,
           },
           {
-            kind: "button",
-            label: "Compléter le bilan",
-            url: assessmentCreationLink,
+            kind: "paragraph",
+            content:
+              "Pour finaliser cette démarche, il vous reste à compléter le bilan de fin d'immersion.",
             marginBottom: "lg",
           },
           {
@@ -1497,14 +1539,26 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               "Il aide les prescripteurs à mieux l'accompagner dans la suite de son parcours,",
               "Il contribue à améliorer le fonctionnement de notre service.",
             ],
+            marginBottom: "lg",
+          },
+          {
+            kind: "button",
+            label: "Compléter le bilan",
+            url: assessmentCreationLink,
+            marginBottom: "lg",
+          },
+          ...otpAccessBlocks({
+            email: recipientEmail,
+            phoneNumber: recipientPhoneNumber,
+          }),
+          {
+            kind: "paragraph",
+            content:
+              "En cas de difficulté, prévenez au plus vite la structure d'accompagnement pour que vous soyez conseillé au mieux.",
           },
           {
             kind: "paragraph",
-            content: `En cas de difficulté, prévenez au plus vite la structure d'accompagnement pour que vous soyez conseillé au mieux.
-        
-        Merci !
-        
-        `,
+            content: "Merci !",
           },
         ],
         signature: defaultSignature(internshipKind),
@@ -3315,6 +3369,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         internshipKind,
         conventionSignatureLink,
         signatoryEmail,
+        signatoryPhoneNumber,
         signatoryName,
         renewed,
       }) => {
@@ -3333,23 +3388,8 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
                 renewed
                   ? `<strong>Un renouvellement de la convention ${conventionKindLabel} n°${renewed.from} pour ${beneficiaryName} est prêt à être signé.</strong>`
                   : `<strong>Une demande de convention ${conventionKindLabel} pour ${beneficiaryName} est prête à être signée.</strong>`
-              }
-
-          🖊️ <strong>Comment signer la demande ${
-            renewed ? "de renouvellement" : "de convention"
-          } ?</strong>`,
+              }`,
               marginBottom: "sm",
-            },
-            {
-              kind: "list",
-              numbered: true,
-              items: [
-                "Cliquez sur le bouton ci-dessous.",
-                `Connectez-vous à Immersion Facilitée avec l'adresse email <strong>${signatoryEmail}</strong>.`,
-                "Une fois connecté, vérifiez les informations puis cliquez sur <strong>«Signer la convention»</strong>.",
-                "Si les informations ne sont pas correctes, cliquez sur le bouton <strong>«Modifier une autre information»</strong>.",
-              ],
-              marginBottom: "lg",
             },
             {
               kind: "button",
@@ -3357,6 +3397,10 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
               label: "Se connecter et signer la convention",
               marginBottom: "lg",
             },
+            ...otpAccessBlocks({
+              email: signatoryEmail,
+              phoneNumber: signatoryPhoneNumber,
+            }),
             {
               kind: "highlight",
               content: `⚠️ Attention, ne démarrez pas ${
@@ -4041,6 +4085,8 @@ L'équipe d'Immersion Facilitée`,
         agencyName,
         convention,
         manageConventionLink,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => {
         const emergencyContactInfos = displayEmergencyContactInfos({
           beneficiaryRepresentative:
@@ -4055,7 +4101,7 @@ L'équipe d'Immersion Facilitée`,
           });
 
         const displayedBusinessName = getDisplayedBusinessName(convention);
-
+        const isImmersion = convention.internshipKind === "immersion";
         return {
           subject:
             convention.internshipKind === "immersion"
@@ -4065,22 +4111,21 @@ L'équipe d'Immersion Facilitée`,
           blocks: [
             {
               kind: "paragraph",
-              content: `
-      Bonne nouvelle ! 
-
-      La demande faite par ${beneficiaryFirstNameAndLastName} (né(e) le ${
-        isStringDate(convention.signatories.beneficiary.birthdate)
-          ? toDisplayedDate({
-              date: new Date(convention.signatories.beneficiary.birthdate),
-            })
-          : "Date invalide"
-      }) a été validée.
-
-      <strong>Récapitulatif ${
-        convention.internshipKind === "immersion"
-          ? "de l'immersion"
-          : "du mini stage"
-      } :</strong>`,
+              content: `Bonne nouvelle ! La demande effectuée par ${beneficiaryFirstNameAndLastName} (né(e) le ${
+                isStringDate(convention.signatories.beneficiary.birthdate)
+                  ? toDisplayedDate({
+                      date: new Date(
+                        convention.signatories.beneficiary.birthdate,
+                      ),
+                    })
+                  : "Date invalide"
+              }) a été validée.`,
+            },
+            {
+              kind: "paragraph",
+              content: `<strong>Récapitulatif ${
+                isImmersion ? "de l'immersion" : "du mini stage"
+              } :</strong>`,
               marginBottom: "sm",
             },
             {
@@ -4103,57 +4148,38 @@ L'équipe d'Immersion Facilitée`,
             },
             {
               kind: "paragraph",
-              content: `${convention.internshipKind === "immersion" ? "L'immersion" : "Le mini stage"} peut donc démarrer aux dates convenues.`,
+              content: `<strong>${isImmersion ? "L'immersion" : "Le mini stage"} peut donc démarrer aux dates convenues.</strong> Depuis la convention, vous pourrez la télécharger en PDF ou déclarer une fin anticipée si ${
+                isImmersion ? "l'immersion" : "le mini stage"
+              } doit être ${
+                isImmersion ? "interrompue" : "interrompu"
+              } avant la date prévue.`,
               marginBottom: "lg",
             },
             {
               kind: "button",
-              label:
-                convention.internshipKind === "immersion"
-                  ? "Voir la convention d'immersion"
-                  : "Voir la convention du mini-stage",
+              label: isImmersion
+                ? "Voir la convention d'immersion"
+                : "Voir la convention du mini-stage",
               url: manageConventionLink,
               marginBottom: "lg",
             },
-            {
-              kind: "paragraph",
-              content:
-                "<strong>Depuis cette page, vous pouvez notamment :</strong>",
-              marginBottom: "sm",
-            },
-            {
-              kind: "list",
-              items: [
-                "consulter et télécharger la convention au format PDF ;",
-                `<strong>déclarer une fin anticipée</strong> si ${
-                  convention.internshipKind === "immersion"
-                    ? "l'immersion"
-                    : "le mini stage"
-                } doit être ${
-                  convention.internshipKind === "immersion"
-                    ? "interrompue"
-                    : "interrompu"
-                } (abandon, arrêt anticipé, ...).`,
-              ],
-            },
-            {
-              kind: "paragraph",
-              content: `
-      En cas de difficulté, prévenez au plus vite ${
-        convention.internshipKind === "immersion"
-          ? "le conseiller"
-          : "le conseiller de la Chambre consulaire ayant émis la convention"
-      } afin qu'il puisse vous accompagner au mieux.
-
-      ${
-        emergencyContactInfos
-          ? `<strong>Contact d'urgence :</strong>
-      Si la situation l'impose, le contact d'urgence de ${beneficiaryFirstNameAndLastName} est : ${emergencyContactInfos}.`
-          : ""
-      }
-
-      `,
-            },
+            ...otpAccessBlocks({
+              email: recipientEmail,
+              phoneNumber: recipientPhoneNumber,
+            }),
+            ...(emergencyContactInfos
+              ? [
+                  {
+                    kind: "paragraph",
+                    content: "<strong>Contact d'urgence :</strong>",
+                    marginBottom: "sm",
+                  } satisfies EmailBlock,
+                  {
+                    kind: "paragraph",
+                    content: `Si la situation l'impose, le contact d'urgence de ${beneficiaryFirstNameAndLastName} est : ${emergencyContactInfos}.`,
+                  } satisfies EmailBlock,
+                ]
+              : []),
           ],
           signature: defaultSignature(convention.internshipKind),
 
@@ -4291,6 +4317,29 @@ L'équipe d'Immersion Facilitée`,
       },
     },
   });
+
+const otpAccessBlocks = ({
+  email,
+  phoneNumber,
+}: {
+  email: Email;
+  phoneNumber: PhoneNumber | undefined;
+}): EmailBlock[] => [
+  {
+    kind: "paragraph",
+    content: `🔒 Pour sécuriser votre accès, un code de vérification vous sera envoyé à ${email}${
+      phoneNumber && isValidMobilePhone(phoneNumber)
+        ? ` ou au numéro ${phoneNumber}`
+        : ""
+    }.`,
+  },
+  {
+    kind: "paragraph",
+    content:
+      "Vous êtes déjà connecté·e à Immersion Facilitée ? Vous accéderez directement à la convention, sans code.",
+    marginBottom: "lg",
+  },
+];
 
 const greetingsWithConventionId = (
   conventionId: ConventionId,
