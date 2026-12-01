@@ -12,11 +12,10 @@ export interface PartnersErroredConventionState {
   lastBroadcastFeedback: ConventionLastBroadcastFeedbackResponse;
 }
 
-export const initialPartnersErroredConventionState: PartnersErroredConventionState =
-  {
-    isLoading: false,
-    lastBroadcastFeedback: { broadcastFeedback: null },
-  };
+const initialPartnersErroredConventionState: PartnersErroredConventionState = {
+  isLoading: false,
+  lastBroadcastFeedback: { broadcastFeedback: null },
+};
 
 type MarkPartnersErroredConventionAsHandledRequestPayload = {
   jwt: ConventionSupportedJwt;

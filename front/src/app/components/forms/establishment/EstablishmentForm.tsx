@@ -579,7 +579,7 @@ const establishmentDashboardRouteNames = P.union(
   "establishmentDashboardEstablishmentInformations",
 );
 
-export const validateEstablishmentFormFields = async ({
+const validateEstablishmentFormFields = async ({
   fieldsToValidate,
   trigger,
   onSuccess,

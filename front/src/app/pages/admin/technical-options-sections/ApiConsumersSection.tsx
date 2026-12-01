@@ -46,7 +46,7 @@ const submitButtonId = {
   id: domElementIds.admin.technicalOptionsTab.apiConsumerSubmitButton,
 };
 
-export const apiConsumerModal = createFormModal({
+const apiConsumerModal = createFormModal({
   id: domElementIds.admin.technicalOptionsTab.apiConsumerModal,
   isOpenedByDefault: false,
   formId: domElementIds.admin.technicalOptionsTab.apiConsumerForm,

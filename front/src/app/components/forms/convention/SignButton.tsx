@@ -8,7 +8,7 @@ import {
   createFormModal,
 } from "src/app/utils/createFormModal";
 
-export const createSignModalParams = {
+const createSignModalParams = {
   isOpenedByDefault: false,
   id: "sign",
   formId: domElementIds.conventionToSign.form,

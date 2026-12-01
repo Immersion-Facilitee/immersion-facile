@@ -41,8 +41,8 @@ export const defaultLocation: Location = {
   },
 };
 
-export const defaultUpdatedAt = new Date("2024-08-10");
-export const defaultCreatedAt = new Date("2024-08-08");
+const defaultUpdatedAt = new Date("2024-08-10");
+const defaultCreatedAt = new Date("2024-08-08");
 
 const validEstablishmentEntityV2: EstablishmentEntity = {
   siret: "78000403200019",

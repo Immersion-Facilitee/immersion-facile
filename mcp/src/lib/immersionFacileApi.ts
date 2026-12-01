@@ -60,7 +60,7 @@ export const getFrontBaseUrl = (): AbsoluteUrl => {
   );
 };
 
-export const getApiBaseUrl = (): AbsoluteUrl =>
+const getApiBaseUrl = (): AbsoluteUrl =>
   toAbsoluteUrl(`${getFrontBaseUrl()}/api`);
 
 export const buildOfferUrl = (

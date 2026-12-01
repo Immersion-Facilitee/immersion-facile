@@ -25,7 +25,7 @@ export const readContainerState = (): ContainerState | undefined => {
   }
 };
 
-export const isContainerRunning = (containerId: string): boolean => {
+const isContainerRunning = (containerId: string): boolean => {
   try {
     const result = execFileSync(
       "docker",

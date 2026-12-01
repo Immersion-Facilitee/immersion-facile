@@ -69,7 +69,7 @@ export const miniStageMinorBirthdate = format(
   miniStageMinorBirthdateDate,
   "yyyy-MM-dd",
 );
-export const miniStageMinorBirthdateDisplayed = format(
+const miniStageMinorBirthdateDisplayed = format(
   miniStageMinorBirthdateDate,
   "dd/MM/yyyy",
 );
@@ -113,7 +113,7 @@ const fillMiniStageBeneficiaryRepresentative = async (
     .fill(validPhonesData.beneficiaryRepresentative);
 };
 
-export const fillMiniStageConventionForm = async (
+const fillMiniStageConventionForm = async (
   page: Page,
   { birthdate }: { birthdate: string },
 ): Promise<void> => {

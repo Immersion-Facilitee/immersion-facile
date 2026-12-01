@@ -18,7 +18,7 @@ export const areValidGeoParams = (
   geoParams.distanceKm !== undefined &&
   geoParams.distanceKm > 0;
 
-export const areEmptyGeoParams = (
+const areEmptyGeoParams = (
   geoParams: Partial<LatLonDistance>,
 ): geoParams is Partial<LatLonDistance> =>
   geoParams.latitude === undefined &&

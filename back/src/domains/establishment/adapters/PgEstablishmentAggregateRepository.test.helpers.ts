@@ -125,7 +125,7 @@ export const osefUserRight: EstablishmentUserRight = {
   isMainContactByPhone: false,
 };
 
-export const bassompierreSaintesLocation: Location = {
+const bassompierreSaintesLocation: Location = {
   id: "22222222-ee70-4c90-b3f4-668d492f7395",
   address: {
     city: "Saintes",
@@ -139,7 +139,7 @@ export const bassompierreSaintesLocation: Location = {
   },
 };
 
-export const portHubleChaniersLocation: Location = {
+const portHubleChaniersLocation: Location = {
   id: "22222222-ee70-4c90-b3f4-668d492f7396",
   address: {
     city: "Chaniers",
@@ -153,7 +153,7 @@ export const portHubleChaniersLocation: Location = {
   },
 };
 
-export const tourDeLaChaineLaRochelleLocation: Location = {
+const tourDeLaChaineLaRochelleLocation: Location = {
   id: "33333333-ee70-4c90-b3f4-668d492f7354",
   address: {
     streetNumberAndAddress: "Tour de la chaîne",
@@ -167,7 +167,7 @@ export const tourDeLaChaineLaRochelleLocation: Location = {
   },
 };
 
-export const veauxLocation: Location = {
+const veauxLocation: Location = {
   id: "33333333-ee70-4c90-b3f4-668d492f7395",
   address: rueJacquardDto,
   position: {
@@ -180,7 +180,7 @@ export const locationOfSearchPosition = new LocationBuilder()
   .withId(uuid())
   .withPosition({ lat: 49, lon: 6 })
   .build();
-export const locationOfSearchPosition2 = new LocationBuilder()
+const locationOfSearchPosition2 = new LocationBuilder()
   .withId(uuid())
   .withPosition({ lat: 46, lon: 4 })
   .build();

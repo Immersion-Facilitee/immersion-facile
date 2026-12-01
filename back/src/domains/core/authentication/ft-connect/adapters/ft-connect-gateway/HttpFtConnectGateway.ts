@@ -111,7 +111,7 @@ const exchangeCodeForAccessTokenLogger = makeFtConnectLogger(
 );
 
 const rate_ms = 1250;
-export const ftConnectHighWater = 12;
+const ftConnectHighWater = 12;
 
 // TODO GERER LE RETRY POUR L'ENSEMBLE DES APPELS FT
 export class HttpFtConnectGateway implements FtConnectGateway {

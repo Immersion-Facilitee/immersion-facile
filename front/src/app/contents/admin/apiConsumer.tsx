@@ -130,7 +130,7 @@ export const formatApiConsumerName = (
   </>
 );
 
-export const formatApiConsumerScope = (scope: NoScope | ConventionScope) => {
+const formatApiConsumerScope = (scope: NoScope | ConventionScope) => {
   if (scope === "no-scope") return "";
   return <ApiConsumerConventionScopeDisplayed scope={scope} />;
 };

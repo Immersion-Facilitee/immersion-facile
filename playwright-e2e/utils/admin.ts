@@ -57,7 +57,7 @@ const openEmailInAdmin = async (
   return emailSection;
 };
 
-export const getMagicLinkLocatorFromEmail = async ({
+const getMagicLinkLocatorFromEmail = async ({
   page,
   emailType,
   elementIndex = 0,

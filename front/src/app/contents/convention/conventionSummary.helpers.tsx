@@ -86,7 +86,7 @@ const getAgencyValidationStatusBadge = (
   return undefined;
 };
 
-export const makeAgencySubSection = (
+const makeAgencySubSection = (
   convention: ConventionReadDto,
   showStatusBadges: boolean,
 ): AgencySubSection => {
@@ -838,7 +838,7 @@ const makeAdditionalInformationSubSections = (
   },
 ];
 
-export const makeConventionSections = (
+const makeConventionSections = (
   convention: ConventionReadDto,
   showStatusBadges: boolean,
   signatoriesSubsectionButtonProps?: (
