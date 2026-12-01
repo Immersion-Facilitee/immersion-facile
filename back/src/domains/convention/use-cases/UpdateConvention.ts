@@ -17,6 +17,8 @@ import {
 import { throwErrorIfConventionStatusNotAllowed } from "../../../utils/convention";
 import { throwIfNotAuthorizedForRole } from "../../connected-users/helpers/authorization.helper";
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
+import { rejectsSiretIfNotAnOpenCompany } from "../../core/sirene/helpers/rejectsSiretIfNotAnOpenCompany";
+import type { SiretGateway } from "../../core/sirene/ports/SiretGateway";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
 import {
@@ -35,6 +37,7 @@ export const makeUpdateConvention = useCaseBuilder("UpdateConvention")
   .withDeps<{
     timeGateway: TimeGateway;
     createNewEvent: CreateNewEvent;
+    siretGateway: SiretGateway;
   }>()
   .build(
     async ({
@@ -89,6 +92,13 @@ export const makeUpdateConvention = useCaseBuilder("UpdateConvention")
       if (convention.updatedAt !== conventionFromRepo.updatedAt) {
         throw errors.convention.conventionGotUpdatedWhileUpdating();
       }
+
+      if (convention.siret !== conventionFromRepo.siret)
+        await rejectsSiretIfNotAnOpenCompany(
+          { uow, siretGateway: deps.siretGateway, now },
+          convention.siret,
+        );
+
       const userRolesOnConvention =
         await extractUserRolesOnConventionFromJwtPayload(
           jwtPayload,

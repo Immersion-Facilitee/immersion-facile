@@ -4,8 +4,9 @@ import {
   getSiretRequestSchema,
   type SiretEstablishmentDto,
 } from "shared";
+import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../useCaseBuilder";
-import { getSiretEstablishmentFromApi } from "../helpers/getSirenEstablishmentFromApi";
+import { getSiretEstablishment } from "../helpers/getSiretEstablishment";
 import type { SiretGateway } from "../ports/SiretGateway";
 
 export type GetSiretEstablishmentDto = ReturnType<
@@ -17,7 +18,7 @@ export const makeGetSiretEstablishmentDto = useCaseBuilder(
 )
   .withInput<GetSiretRequestDto>(getSiretRequestSchema)
   .withOutput<SiretEstablishmentDto | null>()
-  .withDeps<{ siretGateway: SiretGateway }>()
+  .withDeps<{ siretGateway: SiretGateway; timeGateway: TimeGateway }>()
   .build(async ({ inputParams, deps, uow }) => {
     const { siret } = inputParams;
     if (
@@ -29,12 +30,13 @@ export const makeGetSiretEstablishmentDto = useCaseBuilder(
         siret,
       });
     }
-    const establishmentFromApi = await getSiretEstablishmentFromApi(
-      inputParams,
-      deps.siretGateway,
-    );
+    const siretEstablishment = await getSiretEstablishment(inputParams, {
+      uow,
+      siretGateway: deps.siretGateway,
+      now: deps.timeGateway.now(),
+    });
 
-    if (!establishmentFromApi) return null;
+    if (!siretEstablishment) return null;
 
     const establishmentAggregate =
       await uow.establishmentAggregateRepository.getEstablishmentAggregateBySiret(
@@ -46,7 +48,7 @@ export const makeGetSiretEstablishmentDto = useCaseBuilder(
       establishmentAggregate?.establishment.customizedName;
 
     return {
-      ...establishmentFromApi,
+      ...siretEstablishment,
       ...(businessNameCustomized && { businessNameCustomized }),
       isAlreadySaved,
     };

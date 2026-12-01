@@ -6,13 +6,18 @@ import {
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import { rejectsSiretIfNotAnOpenCompany } from "../../core/sirene/helpers/rejectsSiretIfNotAnOpenCompany";
 import type { SiretGateway } from "../../core/sirene/ports/SiretGateway";
+import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
 
 export type AddConvention = ReturnType<typeof makeAddConvention>;
 
 export const makeAddConvention = useCaseBuilder("AddConvention")
   .withInput(addConventionInputSchema)
-  .withDeps<{ siretGateway: SiretGateway; createNewEvent: CreateNewEvent }>()
+  .withDeps<{
+    siretGateway: SiretGateway;
+    timeGateway: TimeGateway;
+    createNewEvent: CreateNewEvent;
+  }>()
   .build(
     async ({
       inputParams: { convention, discussionId, fromConventionDraftId },
@@ -27,7 +32,10 @@ export const makeAddConvention = useCaseBuilder("AddConvention")
         });
       }
 
-      await rejectsSiretIfNotAnOpenCompany(deps.siretGateway, convention.siret);
+      await rejectsSiretIfNotAnOpenCompany(
+        { uow, siretGateway: deps.siretGateway, now: deps.timeGateway.now() },
+        convention.siret,
+      );
 
       await uow.conventionRepository.save({
         ...convention,
