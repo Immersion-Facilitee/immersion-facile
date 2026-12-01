@@ -10,6 +10,7 @@ import type {
   ConventionId,
   DateTimeIsoString,
   DepartmentCode,
+  DiffusionStatus,
   DiscussionKind,
   DiscussionStatus,
   Email,
@@ -54,6 +55,7 @@ export interface Database {
   groups: Groups;
   immersion_assessments: ImmersionAssessments;
   immersion_offers: ImmersionOffers;
+  insee_establishments_data: InseeEstablishmentsData;
   marketing_establishment_contacts: MarketingEstablishmentContacts;
   notifications_email_attachments: NotificationsEmailAttachments;
   notifications_email_recipients: NotificationsEmailRecipients;
@@ -526,6 +528,23 @@ interface OtpSessions {
 type EstablishmentStatus = "DEACTIVATED_FOR_LACK_OF_RESPONSES";
 
 type FitForDisabledWorkers = "yes-ft-certified" | "yes-declared-only" | "no";
+
+interface InseeEstablishmentsData {
+  siret: string;
+  name: string;
+  commercial_name: string | null;
+  street_number_and_address: string;
+  postcode: string;
+  city: string;
+  department_code: string;
+  commune_insee_code: string;
+  diffusion_status: DiffusionStatus;
+  is_open: boolean;
+  naf_code: string | null;
+  naf_nomenclature: string | null;
+  number_employees: NumberEmployeesRange;
+  last_insee_check_date: Timestamp;
+}
 
 interface Establishments extends WithAcquisition {
   additional_information: Generated<string | null>;
