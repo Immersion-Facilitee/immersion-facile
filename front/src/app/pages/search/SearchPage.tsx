@@ -502,7 +502,7 @@ export const SearchPage = () => {
                 </>
               )}
               {isExternal && (
-                <div className={fr.cx("fr-container", "fr-mb-4w")}>
+                <div className={fr.cx("fr-container", "fr-my-4w")}>
                   <SectionHighlight
                     className={fr.cx(
                       "fr-grid-row",
