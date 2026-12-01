@@ -15,7 +15,7 @@ import {
   renderParagraph,
 } from "./components";
 
-export type EmailMargin = "sm" | "md" | "lg";
+type EmailMargin = "sm" | "md" | "lg";
 
 export const emailMarginInPx: Record<EmailMargin, number> = {
   sm: 8,

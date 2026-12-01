@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { WithAgencyIdAndUserId } from "shared";
 import type { PayloadActionWithFeedbackTopic } from "src/core-logic/domain/feedback/feedback.slice";
 
-export interface RemoveUserFromAgencyState {
+interface RemoveUserFromAgencyState {
   isLoading: boolean;
 }
 

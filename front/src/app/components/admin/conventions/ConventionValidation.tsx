@@ -66,7 +66,7 @@ const beforeAfterString = (date: string) => {
   return relativeTimeFormat.format(daysSince, "day");
 };
 
-export interface ConventionValidationProps {
+interface ConventionValidationProps {
   convention: ConventionReadDto;
   jwtParams: JwtKindProps;
   roles: Role[];

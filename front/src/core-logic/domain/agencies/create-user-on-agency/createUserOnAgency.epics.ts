@@ -9,9 +9,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type CreateUserOnAgencyAction = ActionOfSlice<
-  typeof createUserOnAgencySlice
->;
+type CreateUserOnAgencyAction = ActionOfSlice<typeof createUserOnAgencySlice>;
 
 type CreateUserOnAgencyEpic = AppEpic<
   CreateUserOnAgencyAction | { type: "do-nothing" }

@@ -24,7 +24,7 @@ import {
   makeInactiveAgenciesFilters,
 } from "../helpers/inactiveAgencies.helpers";
 
-export type CloseInactiveAgenciesWithoutRecentConventionsResult = {
+type CloseInactiveAgenciesWithoutRecentConventionsResult = {
   numberOfAgenciesClosed: number;
 };
 

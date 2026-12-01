@@ -19,7 +19,7 @@ const searchFilters = [
 
 type SearchFilterKey = (typeof searchFilters)[number];
 
-export type SearchImmersionFiltersKey =
+type SearchImmersionFiltersKey =
   | keyof Pick<GetOffersFlatQueryParams, SearchFilterKey>
   | "geoParams"
   | "romeCodes"

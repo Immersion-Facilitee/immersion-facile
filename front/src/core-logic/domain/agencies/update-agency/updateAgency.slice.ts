@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { AgencyDto } from "shared";
 import type { PayloadActionWithFeedbackTopic } from "src/core-logic/domain/feedback/feedback.slice";
 
-export type UpdateAgencyState = {
+type UpdateAgencyState = {
   isLoading: boolean;
 };
 

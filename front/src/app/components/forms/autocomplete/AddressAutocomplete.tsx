@@ -16,7 +16,7 @@ import {
   geocodingSlice,
 } from "src/core-logic/domain/geocoding/geocoding.slice";
 
-export type AddressAutocompleteProps = RSAutocompleteComponentProps<
+type AddressAutocompleteProps = RSAutocompleteComponentProps<
   "address",
   AddressWithCountryCodeAndPosition,
   AddressAutocompleteLocator

@@ -81,7 +81,7 @@ const steps: Record<FormStep, Pick<StepperProps, "title" | "nextTitle">> = {
   },
 };
 
-export type FieldsToValidate = (
+type FieldsToValidate = (
   | keyof FormEstablishmentDto
   | DotNestedKeys<FormEstablishmentDto>
 )[];

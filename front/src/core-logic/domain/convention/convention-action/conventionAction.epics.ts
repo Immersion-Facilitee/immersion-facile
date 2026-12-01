@@ -17,7 +17,7 @@ import {
   type StatusChangePayload,
 } from "./conventionAction.slice";
 
-export type ConventionAction = ActionOfSlice<typeof conventionActionSlice>;
+type ConventionAction = ActionOfSlice<typeof conventionActionSlice>;
 
 type ConventionActionEpic = AppEpic<ConventionAction>;
 

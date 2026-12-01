@@ -6,7 +6,7 @@ import { useCaseBuilder } from "../../useCaseBuilder";
 
 export type DeleteNotifications = ReturnType<typeof makeDeleteNotifications>;
 
-export type DeleteNotificationsInputPayload = {
+type DeleteNotificationsInputPayload = {
   limit: number;
 };
 const deleteNotificationsInputPayload: ZodSchemaWithInputMatchingOutput<DeleteNotificationsInputPayload> =

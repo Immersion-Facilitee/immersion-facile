@@ -14,7 +14,7 @@ export type FormEstablishmentDtoWithErrors = {
   formEstablishment: FormEstablishmentDto | null;
   zodErrors: z.ZodIssue[];
 };
-export type EstablishmentBatchState = {
+type EstablishmentBatchState = {
   isLoading: boolean;
   candidateEstablishments: FormEstablishmentDtoWithErrors[];
   addBatchResponse: EstablishmentBatchReport | null;

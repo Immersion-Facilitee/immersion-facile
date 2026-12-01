@@ -19,7 +19,7 @@ type FormEstablishmentFieldKeys =
 
 type FormEstablishmentField = Partial<FormEstablishmentFieldKeys>;
 
-export type FormEstablishmentFieldsLabels = FormFieldsObjectForContent<
+type FormEstablishmentFieldsLabels = FormFieldsObjectForContent<
   Record<FormEstablishmentField, FormFieldAttributesForContent>
 >;
 

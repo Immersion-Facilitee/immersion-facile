@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { type EmailButtonProps, renderButtonLink } from "./button";
 
-export type EmailButtonsGroupLayout = "vertical" | "horizontal";
+type EmailButtonsGroupLayout = "vertical" | "horizontal";
 
 export type EmailButtonsGroupProps = {
   buttons: [EmailButtonProps, ...EmailButtonProps[]];

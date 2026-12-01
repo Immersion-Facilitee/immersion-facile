@@ -6,7 +6,7 @@ import type {
 } from "shared";
 
 export type DashboardUrls = Record<AdminDashboardName, AbsoluteUrl | null>;
-export type DashboardsState = {
+type DashboardsState = {
   urls: DashboardUrls;
   errorMessage: string | null;
 };

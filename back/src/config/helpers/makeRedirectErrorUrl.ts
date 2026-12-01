@@ -1,7 +1,7 @@
 import { type AbsoluteUrl, frontRoutes, makeRouteAbsoluteUrl } from "shared";
 import type { AppConfig } from "../bootstrap/appConfig";
 
-export type RedirectErrorUrlParams = {
+type RedirectErrorUrlParams = {
   title?: string;
   kind?: string;
   message?: string;

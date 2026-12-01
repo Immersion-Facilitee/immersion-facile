@@ -59,7 +59,7 @@ const useConventionTypedRoute = makeUseTypedRoute<ConventionRouteName>();
 export const useConventionRoute = () =>
   useConventionTypedRoute(conventionRouteNames);
 
-export type RouteByMode = {
+type RouteByMode = {
   create: Route<typeof frontRoutes.formEstablishment>;
   edit: Route<
     | typeof frontRoutes.establishmentDashboardEstablishmentOffers

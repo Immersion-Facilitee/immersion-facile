@@ -3,7 +3,7 @@ import { flatten, keys } from "ramda";
 import { type FrontRouteKeys, type FrontRouteUnion, isFunction } from "shared";
 import type { Route } from "type-route";
 
-export type BreadcrumbsItem = {
+type BreadcrumbsItem = {
   label: string;
   route: Route<FrontRouteUnion> | (() => Route<FrontRouteUnion>);
   children?: {

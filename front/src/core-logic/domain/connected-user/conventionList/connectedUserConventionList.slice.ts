@@ -19,32 +19,31 @@ import type {
   PayloadActionWithFeedbackTopicError,
 } from "src/core-logic/domain/feedback/feedback.slice";
 
-export type FetchConventionListRequestedPayload = {
+type FetchConventionListRequestedPayload = {
   jwt: ConnectedUserJwt;
   filters: FlatGetConventionsForAgencyUserParams;
 };
 
-export type FetchBeneficiaryConventionListRequestedPayload = {
+type FetchBeneficiaryConventionListRequestedPayload = {
   jwt: ConnectedUserJwt;
   filters: FlatGetBeneficiaryConventionListParams;
 };
 
-export type FetchEstablishmentConventionListRequestedPayload = {
+type FetchEstablishmentConventionListRequestedPayload = {
   jwt: ConnectedUserJwt;
   filters: FlatGetConventionsForEstablishmentUserParams;
 };
 
-export type FetchAdminConventionListRequestedPayload = {
+type FetchAdminConventionListRequestedPayload = {
   jwt: ConnectedUserJwt;
   filters: FlatGetConventionsForAdminParams;
 };
 
-export type AdminConventionListState =
-  DataWithPagination<AdminConventionListDto> & {
-    filters: FlatGetConventionsForAdminParams;
-  };
+type AdminConventionListState = DataWithPagination<AdminConventionListDto> & {
+  filters: FlatGetConventionsForAdminParams;
+};
 
-export type BeneficiaryConventionListState = BeneficiaryConventionListDto & {
+type BeneficiaryConventionListState = BeneficiaryConventionListDto & {
   filters: FlatGetBeneficiaryConventionListParams;
 };
 

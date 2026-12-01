@@ -40,7 +40,7 @@ export type CloseDiscussionByCandidateRequestedPayload = {
   discussionId: DiscussionId;
 };
 
-export type UpdateDiscussionStatusRequestedPayload = {
+type UpdateDiscussionStatusRequestedPayload = {
   jwt: ConnectedUserJwt;
   discussionId: DiscussionId;
 } & WithDiscussionStatus;

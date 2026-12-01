@@ -21,7 +21,7 @@ import { HourPicker } from "./HourPicker";
 import { TotalWeeklyHoursIndicator } from "./TotalWeeklylHoursIndicator";
 import { WeekdayPicker } from "./WeekdayPicker";
 
-export type RegularSchedulePickerProps = {
+type RegularSchedulePickerProps = {
   interval: DateIntervalDto;
   disabled?: boolean;
 };

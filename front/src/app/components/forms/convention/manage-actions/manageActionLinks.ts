@@ -3,7 +3,7 @@ import { frontRoutes } from "shared";
 import type { VerificationActionWithLink } from "src/app/components/forms/convention/manage-actions/getVerificationActionButtonProps";
 import type { Link } from "type-route";
 
-export type LinkParams = {
+type LinkParams = {
   convention: ConventionReadDto;
   jwt: string;
 };

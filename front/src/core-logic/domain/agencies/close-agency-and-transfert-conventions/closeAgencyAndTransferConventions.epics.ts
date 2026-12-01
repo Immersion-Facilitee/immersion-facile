@@ -7,7 +7,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type CloseAgencyAndTransfertConventionsAction = ActionOfSlice<
+type CloseAgencyAndTransfertConventionsAction = ActionOfSlice<
   typeof closeAgencyAndTransferConventionsSlice
 >;
 

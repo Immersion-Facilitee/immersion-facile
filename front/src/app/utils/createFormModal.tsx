@@ -52,7 +52,7 @@ type FormModal = {
   close: () => void;
 };
 
-export type CreateFormModalParams = Parameters<typeof createModal>[0] & {
+type CreateFormModalParams = Parameters<typeof createModal>[0] & {
   formId: string;
   submitButton?: Pick<ButtonProps, "id" | "children">;
   cancelButton?: Pick<ButtonProps, "id" | "children">;

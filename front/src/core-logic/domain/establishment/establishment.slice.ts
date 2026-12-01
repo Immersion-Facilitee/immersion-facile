@@ -21,7 +21,7 @@ export type EstablishmentUpdatePayload = {
   jwt: ConnectedUserJwt;
 };
 
-export type EstablishmentDeletePayload = {
+type EstablishmentDeletePayload = {
   siret: SiretDto;
   jwt: ConnectedUserJwt;
 };
@@ -31,18 +31,18 @@ export type SiretAndJwtPayload = {
   jwt: ConnectedUserJwt;
 };
 
-export type EstablishmentPublicOptionsPayload = {
+type EstablishmentPublicOptionsPayload = {
   filters: GetEstablishmentPublicOptionsByFiltersInput;
   jwt: ConnectedUserJwt;
 };
 
-export type UserRegistrationOnEstablishmentPayload = {
+type UserRegistrationOnEstablishmentPayload = {
   siret: SiretDto;
   userRight: FormEstablishmentUserRight;
   jwt: ConnectedUserJwt;
 };
 
-export type BanEstablishmentRequestPayload = BanEstablishmentPayload & {
+type BanEstablishmentRequestPayload = BanEstablishmentPayload & {
   jwt: ConnectedUserJwt;
 };
 

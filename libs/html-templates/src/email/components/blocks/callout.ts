@@ -7,12 +7,12 @@ import {
 import { type EmailListProps, renderList } from "./list";
 import { type EmailParagraphProps, renderParagraph } from "./paragraph";
 
-export type EmailCalloutContentBlock =
+type EmailCalloutContentBlock =
   | ({ kind: "paragraph" } & EmailParagraphProps)
   | ({ kind: "list" } & EmailListProps)
   | ({ kind: "buttonsGroup" } & EmailButtonsGroupProps);
 
-export type EmailCalloutVariant = "primary" | "secondary";
+type EmailCalloutVariant = "primary" | "secondary";
 
 export type EmailCalloutProps = {
   blocks: [EmailCalloutContentBlock, ...EmailCalloutContentBlock[]];

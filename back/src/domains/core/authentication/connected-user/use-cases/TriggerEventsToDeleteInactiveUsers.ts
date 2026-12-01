@@ -19,7 +19,7 @@ import {
   inactiveUserNotificationEventPriority,
 } from "./inactiveUserConstants";
 
-export type TriggerEventsToDeleteInactiveUsersResult = {
+type TriggerEventsToDeleteInactiveUsersResult = {
   numberOfDeletionsTriggered: number;
 };
 

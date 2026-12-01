@@ -10,7 +10,7 @@ import type { PayloadActionWithFeedbackTopic } from "src/core-logic/domain/feedb
 import type { AddressAutocompleteLocator } from "src/core-logic/domain/geocoding/geocoding.slice";
 import type { ActionOfSlice } from "src/core-logic/storeConfig/redux.helpers";
 
-export type InvalidSiretError = "SIRET must be 14 digits";
+type InvalidSiretError = "SIRET must be 14 digits";
 
 export type SiretSliceError =
   | GetSiretInfoError

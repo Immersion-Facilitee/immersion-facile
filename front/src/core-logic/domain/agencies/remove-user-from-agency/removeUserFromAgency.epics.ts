@@ -8,7 +8,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type RemoveUserFromAgencyAction = ActionOfSlice<
+type RemoveUserFromAgencyAction = ActionOfSlice<
   typeof removeUserFromAgencySlice
 >;
 

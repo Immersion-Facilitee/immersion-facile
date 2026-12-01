@@ -6,7 +6,7 @@ import type {
 } from "shared";
 import type { PayloadActionWithFeedbackTopic } from "src/core-logic/domain/feedback/feedback.slice";
 
-export interface CreateUserOnAgencyState {
+interface CreateUserOnAgencyState {
   isLoading: boolean;
 }
 

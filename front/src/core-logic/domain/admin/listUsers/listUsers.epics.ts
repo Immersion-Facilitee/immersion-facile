@@ -7,7 +7,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type ListUsersAction = ActionOfSlice<typeof listUsersSlice>;
+type ListUsersAction = ActionOfSlice<typeof listUsersSlice>;
 type ListUserActionEpic = AppEpic<ListUsersAction>;
 
 const fetchUsersEpic: ListUserActionEpic = (

@@ -10,7 +10,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type UsersInReviewAction = ActionOfSlice<typeof usersToReviewSlice>;
+type UsersInReviewAction = ActionOfSlice<typeof usersToReviewSlice>;
 type UsersInReviewEpic = AppEpic<UsersInReviewAction>;
 type ConnectedUsersAdminAction = ActionOfSlice<typeof connectedUsersAdminSlice>;
 

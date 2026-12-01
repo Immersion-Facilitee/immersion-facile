@@ -7,7 +7,7 @@ export type EstablishmentLeadUIStatus =
   | "success"
   | "errored";
 
-export type EstablishmentLeadState = {
+type EstablishmentLeadState = {
   status: EstablishmentLeadUIStatus;
   error: string | null;
 };

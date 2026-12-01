@@ -6,7 +6,7 @@ import { useCaseBuilder } from "../../useCaseBuilder";
 
 export type DeleteEvents = ReturnType<typeof makeDeleteEvents>;
 
-export type DeleteEventsInputPayload = {
+type DeleteEventsInputPayload = {
   limit: number;
 };
 const deleteEventsInputPayload: ZodSchemaWithInputMatchingOutput<DeleteEventsInputPayload> =

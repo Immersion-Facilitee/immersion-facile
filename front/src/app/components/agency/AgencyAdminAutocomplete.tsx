@@ -47,7 +47,7 @@ const useAgencyAdminAutocomplete = () => {
   };
 };
 
-export type AgencyAdminAutocompleteProps = RSAutocompleteComponentProps<
+type AgencyAdminAutocompleteProps = RSAutocompleteComponentProps<
   "agency",
   AgencyOption,
   "agencyAdminAutocomplete"

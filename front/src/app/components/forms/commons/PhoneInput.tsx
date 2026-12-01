@@ -13,7 +13,7 @@ import {
   toInternationalPhoneNumber,
 } from "shared";
 
-export type PhoneInputProps = InputProps.RegularInput & {
+type PhoneInputProps = InputProps.RegularInput & {
   defaultCountryCodeValue?: SupportedCountryCode;
   shouldDisplaySelect?: boolean;
   selectProps?: OmitFromExistingKeys<
