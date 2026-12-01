@@ -116,6 +116,42 @@ export class PgInseeEstablishmentRepository
       .execute();
   }
 
+  public async markAsChecked({
+    sirets,
+    checkDate,
+  }: {
+    sirets: SiretDto[];
+    checkDate: Date;
+  }): Promise<void> {
+    if (sirets.length === 0) return;
+
+    await this.transaction
+      .updateTable("insee_establishments_data")
+      .set({ last_insee_check_date: checkDate })
+      .where("siret", "in", sirets)
+      .where("last_insee_check_date", "<", checkDate)
+      .execute();
+  }
+
+  public async getSiretsNotCheckedSince({
+    checkDate,
+    limit,
+  }: {
+    checkDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    const rows = await this.transaction
+      .selectFrom("insee_establishments_data")
+      .select("siret")
+      .where("last_insee_check_date", "<", checkDate)
+      .orderBy("last_insee_check_date", "asc")
+      .orderBy("siret", "asc")
+      .limit(limit)
+      .execute();
+
+    return rows.map(({ siret }) => siret);
+  }
+
   public async getSiretsOfEstablishmentsAndConventionsWithoutInseeData({
     afterSiret,
     limit,

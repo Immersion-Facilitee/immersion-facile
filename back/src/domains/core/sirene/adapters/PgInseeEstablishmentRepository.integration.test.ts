@@ -201,6 +201,80 @@ describe("PgInseeEstablishmentRepository", () => {
     });
   });
 
+  describe("markAsChecked", () => {
+    it("updates only the check date of the given sirets checked before", async () => {
+      const previousCheckDate = new Date("2026-01-01T00:00:00.000Z");
+      const laterCheckDate = new Date("2026-12-01T00:00:00.000Z");
+      await repository.save({
+        inseeEstablishments: [
+          makeInseeEstablishment("11111111111111"),
+          makeInseeEstablishment("22222222222222"),
+        ],
+        checkDate: previousCheckDate,
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("33333333333333")],
+        checkDate: laterCheckDate,
+      });
+
+      await repository.markAsChecked({
+        sirets: ["11111111111111", "33333333333333", "44444444444444"],
+        checkDate,
+      });
+
+      expectToEqual(
+        (await getStoredRows()).map(({ siret, last_insee_check_date }) => ({
+          siret,
+          last_insee_check_date,
+        })),
+        [
+          { siret: "11111111111111", last_insee_check_date: checkDate },
+          {
+            siret: "22222222222222",
+            last_insee_check_date: previousCheckDate,
+          },
+          { siret: "33333333333333", last_insee_check_date: laterCheckDate },
+        ],
+      );
+    });
+  });
+
+  describe("getSiretsNotCheckedSince", () => {
+    it("returns sirets checked before the date, oldest check first, within the limit", async () => {
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("11111111111111")],
+        checkDate: new Date("2026-03-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("22222222222222")],
+        checkDate: new Date("2026-01-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("33333333333333")],
+        checkDate: new Date("2026-02-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("44444444444444")],
+        checkDate,
+      });
+
+      expectToEqual(
+        await repository.getSiretsNotCheckedSince({
+          checkDate: new Date("2026-11-01T00:00:00.000Z"),
+          limit: 2,
+        }),
+        ["22222222222222", "33333333333333"],
+      );
+      expectToEqual(
+        await repository.getSiretsNotCheckedSince({
+          checkDate: new Date("2026-11-01T00:00:00.000Z"),
+          limit: 10,
+        }),
+        ["22222222222222", "33333333333333", "11111111111111"],
+      );
+    });
+  });
+
   describe("getSiretsOfEstablishmentsAndConventionsWithoutInseeData", () => {
     const establishmentOnlySiret = "10000000000001";
     const conventionOnlySiret = "10000000000002";

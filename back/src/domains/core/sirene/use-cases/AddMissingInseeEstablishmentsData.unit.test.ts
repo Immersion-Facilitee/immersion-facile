@@ -56,6 +56,8 @@ describe("AddMissingInseeEstablishmentsData", () => {
             uowPerformer,
             siretGateway,
             timeGateway: new CustomTimeGateway(now),
+            numberOfDaysAgoToCheckForInseeUpdates: 30,
+            maxSiretsToRefreshPerRun: 5_000,
           },
         }),
       },

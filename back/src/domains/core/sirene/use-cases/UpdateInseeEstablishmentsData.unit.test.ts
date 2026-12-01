@@ -43,22 +43,31 @@ const makeSirets = (count: number): SiretDto[] =>
 
 describe("UpdateInseeEstablishmentsData", () => {
   const now = new Date("2026-11-30T03:00:00.000Z");
+  const numberOfDaysAgoToCheckForInseeUpdates = 30;
   const recentCheckDate = subDays(now, 10);
+  const oldCheckDate = subDays(now, 40);
 
   let uow: InMemoryUnitOfWork;
   let siretGateway: InMemorySiretGateway;
   let updateInseeEstablishmentsData: UpdateInseeEstablishmentsData;
 
-  beforeEach(() => {
-    uow = createInMemoryUow();
-    siretGateway = new InMemorySiretGateway();
-    updateInseeEstablishmentsData = makeUpdateInseeEstablishmentsData({
+  const makeUseCase = (
+    maxSiretsToRefreshPerRun: number,
+  ): UpdateInseeEstablishmentsData =>
+    makeUpdateInseeEstablishmentsData({
       deps: {
         uowPerformer: new InMemoryUowPerformer(uow),
         siretGateway,
         timeGateway: new CustomTimeGateway(now),
+        numberOfDaysAgoToCheckForInseeUpdates,
+        maxSiretsToRefreshPerRun,
       },
     });
+
+  beforeEach(() => {
+    uow = createInMemoryUow();
+    siretGateway = new InMemorySiretGateway();
+    updateInseeEstablishmentsData = makeUseCase(5_000);
   });
 
   describe("with given sirets", () => {
@@ -135,6 +144,119 @@ describe("UpdateInseeEstablishmentsData", () => {
         siretsInError: 0,
       });
       expectToEqual(siretGateway.requestedInseeSiretBatches, []);
+    });
+  });
+
+  describe("without given sirets", () => {
+    it("refreshes the insee establishments not checked recently and marks the ones not found as checked", async () => {
+      const notRecentlyCheckedEstablishment =
+        makeInseeEstablishment("11111111111111");
+      const notFoundAnymoreEstablishment =
+        makeInseeEstablishment("22222222222222");
+      const recentlyCheckedEstablishment =
+        makeInseeEstablishment("33333333333333");
+      uow.inseeEstablishmentRepository.inseeEstablishments = {
+        "11111111111111": {
+          inseeEstablishment: notRecentlyCheckedEstablishment,
+          lastInseeCheckDate: oldCheckDate,
+        },
+        "22222222222222": {
+          inseeEstablishment: notFoundAnymoreEstablishment,
+          lastInseeCheckDate: oldCheckDate,
+        },
+        "33333333333333": {
+          inseeEstablishment: recentlyCheckedEstablishment,
+          lastInseeCheckDate: recentCheckDate,
+        },
+      };
+      const refreshedEstablishment = makeInseeEstablishment("11111111111111", {
+        numberEmployeesRange: "20-49",
+      });
+      siretGateway.inseeEstablishments = [
+        refreshedEstablishment,
+        makeInseeEstablishment("33333333333333", { businessName: "IGNORÉ" }),
+      ];
+
+      const report = await updateInseeEstablishmentsData.execute({});
+
+      expectToEqual(report, {
+        requestedSirets: 2,
+        savedInseeEstablishments: 1,
+        siretsNotFoundAtInsee: 1,
+        siretsInError: 0,
+      });
+      expectToEqual(siretGateway.requestedInseeSiretBatches, [
+        ["11111111111111", "22222222222222"],
+      ]);
+      expectToEqual(uow.inseeEstablishmentRepository.inseeEstablishments, {
+        "11111111111111": {
+          inseeEstablishment: refreshedEstablishment,
+          lastInseeCheckDate: now,
+        },
+        "22222222222222": {
+          inseeEstablishment: notFoundAnymoreEstablishment,
+          lastInseeCheckDate: now,
+        },
+        "33333333333333": {
+          inseeEstablishment: recentlyCheckedEstablishment,
+          lastInseeCheckDate: recentCheckDate,
+        },
+      });
+    });
+
+    it("refreshes by batches of 1000 up to the maximum of sirets per run", async () => {
+      const sirets = makeSirets(2_600);
+      uow.inseeEstablishmentRepository.inseeEstablishments = Object.fromEntries(
+        sirets.map((siret) => [
+          siret,
+          {
+            inseeEstablishment: makeInseeEstablishment(siret),
+            lastInseeCheckDate: oldCheckDate,
+          },
+        ]),
+      );
+      siretGateway.inseeEstablishments = sirets.map((siret) =>
+        makeInseeEstablishment(siret),
+      );
+
+      const report = await makeUseCase(2_200).execute({});
+
+      expectToEqual(
+        siretGateway.requestedInseeSiretBatches.map((batch) => batch.length),
+        [1_000, 1_000, 200],
+      );
+      expectToEqual(report, {
+        requestedSirets: 2_200,
+        savedInseeEstablishments: 2_200,
+        siretsNotFoundAtInsee: 0,
+        siretsInError: 0,
+      });
+    });
+
+    it("stops once every stale siret has been checked, even when none is found anymore", async () => {
+      const sirets = makeSirets(1_500);
+      uow.inseeEstablishmentRepository.inseeEstablishments = Object.fromEntries(
+        sirets.map((siret) => [
+          siret,
+          {
+            inseeEstablishment: makeInseeEstablishment(siret),
+            lastInseeCheckDate: oldCheckDate,
+          },
+        ]),
+      );
+
+      const report = await updateInseeEstablishmentsData.execute({});
+
+      expectToEqual(
+        siretGateway.requestedInseeSiretBatches.map((batch) => batch.length),
+        [1_000, 500],
+      );
+      expectToEqual(report, {
+        requestedSirets: 1_500,
+        savedInseeEstablishments: 0,
+        siretsNotFoundAtInsee: 1_500,
+        siretsInError: 0,
+      });
     });
   });
 });

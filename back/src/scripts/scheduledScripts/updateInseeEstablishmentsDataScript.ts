@@ -60,15 +60,28 @@ const makeInseeEstablishmentsDataUseCases = () => {
     createMakeProductionPgPool(config),
   );
 
-  const { maxSiretsToAddPerRun } = config.updateInseeEstablishmentsDataConfig;
+  const {
+    maxSiretsToAddPerRun,
+    maxSiretsToRefreshPerRun,
+    numberOfDaysAgoToCheckForInseeUpdates,
+  } = config.updateInseeEstablishmentsDataConfig;
+
+  const updateInseeEstablishmentsData = makeUpdateInseeEstablishmentsData({
+    deps: {
+      uowPerformer,
+      siretGateway,
+      timeGateway,
+      numberOfDaysAgoToCheckForInseeUpdates,
+      maxSiretsToRefreshPerRun,
+    },
+  });
 
   return {
+    updateInseeEstablishmentsData,
     addMissingInseeEstablishmentsData: makeAddMissingInseeEstablishmentsData({
       deps: {
         uowPerformer,
-        updateInseeEstablishmentsData: makeUpdateInseeEstablishmentsData({
-          deps: { uowPerformer, siretGateway, timeGateway },
-        }),
+        updateInseeEstablishmentsData,
         maxSiretsToAddPerRun,
       },
     }),
@@ -82,6 +95,23 @@ const formatReport = ({
   siretsInError,
 }: UpdateInseeEstablishmentsDataReport): string =>
   `${requestedSirets} sirets requested, ${savedInseeEstablishments} saved, ${siretsNotFoundAtInsee} not found at INSEE, ${siretsInError} in error`;
+
+export const triggerUpdateInseeEstablishmentsDataScript = ({
+  exitOnFinish,
+}: {
+  exitOnFinish: boolean;
+}) =>
+  handleCRONScript({
+    name: "update-insee-establishments-data",
+    config,
+    script: () =>
+      makeInseeEstablishmentsDataUseCases().updateInseeEstablishmentsData.execute(
+        {},
+      ),
+    handleResults: formatReport,
+    logger,
+    exitOnFinish,
+  });
 
 export const triggerAddMissingInseeEstablishmentsDataScript = ({
   exitOnFinish,
