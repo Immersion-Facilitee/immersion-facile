@@ -111,11 +111,29 @@ const step2 = async (page: Page) => {
     .locator(`[for='${domElementIds.formEstablishment.create.contactMode}-0']`)
     .click();
 
+  const acceptPhoneSharingRadioLocator = page.locator(
+    `#${domElementIds.formEstablishment.create.businessContact.isMainContactByPhone}-0`,
+  );
+  const refusePhoneSharingRadioLocator = page.locator(
+    `#${domElementIds.formEstablishment.create.businessContact.isMainContactByPhone}-1`,
+  );
+  await expect(acceptPhoneSharingRadioLocator).not.toBeChecked();
+  await expect(refusePhoneSharingRadioLocator).not.toBeChecked();
+
+  const phoneSharingFieldsetLocator = page.locator(
+    `#${domElementIds.formEstablishment.create.businessContact.isMainContactByPhone}`,
+  );
+  await goToNextStep(page, 2, "create");
+  await expect(phoneSharingFieldsetLocator).toHaveClass(/fr-fieldset--error/);
+
   await page
     .locator(
       `[for='${domElementIds.formEstablishment.create.businessContact.isMainContactByPhone}-0']`,
     )
     .click();
+  await expect(phoneSharingFieldsetLocator).not.toHaveClass(
+    /fr-fieldset--error/,
+  );
 
   await goToNextStep(page, 2, "create");
 };
