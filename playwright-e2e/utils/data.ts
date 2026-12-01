@@ -1,4 +1,4 @@
-export const possibleJobs = [
+const possibleJobs = [
   "Aide à domicile",
   "Aide-soignant",
   "Ambulancier",
@@ -11,7 +11,7 @@ export const possibleJobs = [
   "Serrurier",
 ];
 
-export const possibleAddressQueries = [
+const possibleAddressQueries = [
   "1 rue de la paix",
   "rue des mimosas",
   "avenue des champs elysées",

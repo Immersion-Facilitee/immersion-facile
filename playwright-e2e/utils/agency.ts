@@ -158,6 +158,6 @@ export const addUserToAgency = async (page: Page, agencyName: string) => {
   await expect(page.locator(".fr-alert--success").first()).toBeVisible();
 };
 
-export const goToAddAgencyFormThroughAgencyLandingPage = async (page: Page) => {
+const goToAddAgencyFormThroughAgencyLandingPage = async (page: Page) => {
   await page.goto(frontRoutes.addAgency().href);
 };

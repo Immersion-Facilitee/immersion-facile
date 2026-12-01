@@ -5,7 +5,7 @@ import dotEnv from "dotenv";
 export const frontPort = 3000;
 export const backPort = 1234;
 
-export const getProcessEnvAsStringRecord = (): Record<string, string> => {
+const getProcessEnvAsStringRecord = (): Record<string, string> => {
   const processEnv: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env))
     if (value !== undefined) processEnv[key] = value;

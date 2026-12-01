@@ -2,7 +2,7 @@ import cors, { type CorsOptions } from "cors";
 import type { RequestHandler } from "express";
 import type { AppConfig } from "./appConfig";
 
-export const makeCorsOptions = (config: AppConfig): CorsOptions => {
+const makeCorsOptions = (config: AppConfig): CorsOptions => {
   const allowedOrigins = config.corsAllowedOrigins;
 
   return {

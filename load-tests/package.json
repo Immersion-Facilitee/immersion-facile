@@ -8,7 +8,6 @@
     "k6:ramping-arrival:dashboard": "pnpm bundle && K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_OPEN=true K6_WEB_DASHBOARD_EXPORT=dist/load-tests-report.html k6 run dist/k6-ramping-arrival.js"
   },
   "devDependencies": {
-    "@gatling.io/cli": "3.15.1",
     "@types/k6": "^1.6.0",
     "typescript": "^7.0.2"
   }

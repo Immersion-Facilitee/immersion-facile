@@ -34,10 +34,7 @@ import type {
 } from "../../establishment/entities/EstablishmentAggregate";
 import { isLastAcceptedAdminWithOnlyPendingRemainingRights } from "../../establishment/helpers/establishment.utils";
 
-export const partialDeleteOptions = [
-  "establishement-only",
-  "agency-only",
-] as const;
+const partialDeleteOptions = ["establishement-only", "agency-only"] as const;
 
 export type DeleteUserInputSchema = WithUserId &
   WithTriggeredBy & {

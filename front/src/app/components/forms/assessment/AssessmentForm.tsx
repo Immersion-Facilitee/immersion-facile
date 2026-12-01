@@ -58,7 +58,7 @@ type AssessmentFormFieldPath =
   | keyof AssessmentFormDto
   | DotNestedKeys<AssessmentFormDto>;
 
-export type OnStepChange = (
+type OnStepChange = (
   step: Step,
   fieldsToValidate: AssessmentFormFieldPath[],
 ) => void;

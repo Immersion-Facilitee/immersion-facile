@@ -110,7 +110,7 @@ export type FrontEstablishmentDashboardRoute =
   | Route<typeof frontRoutes.establishmentDashboardEstablishmentOffer>
   | Route<typeof frontRoutes.establishmentDashboardDiscussions>;
 
-export const establishmentDashboardRoutes = [
+const establishmentDashboardRoutes = [
   "establishmentDashboard",
   "establishmentDashboardConventions",
   "establishmentDashboardEstablishments",

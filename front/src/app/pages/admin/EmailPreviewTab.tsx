@@ -208,7 +208,7 @@ const EmailVariableField = ({
   );
 };
 
-export const defaultEmailValueByEmailKind: {
+const defaultEmailValueByEmailKind: {
   [K in TemplateName]: Parameters<
     EmailTemplatesByName[K]["createEmailVariables"]
   >[0];

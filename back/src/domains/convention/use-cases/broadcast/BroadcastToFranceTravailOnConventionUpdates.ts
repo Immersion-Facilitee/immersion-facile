@@ -29,7 +29,7 @@ import {
 } from "../../ports/FranceTravailGateway";
 import type { BroadcastConventionParams } from "./broadcastConventionParams";
 
-export const broadcastToFranceTravailOnConventionUpdatesInputSchema: z.ZodType<
+const broadcastToFranceTravailOnConventionUpdatesInputSchema: z.ZodType<
   BroadcastConventionParams,
   | {
       eventType: "CONVENTION_UPDATED";

@@ -77,7 +77,7 @@ export const fillAutocomplete = async ({
   await firstOption.click();
 };
 
-export const logHttpResponse = ({
+const logHttpResponse = ({
   page,
   onlyErrors,
 }: {
@@ -116,9 +116,7 @@ export const expectLocatorToBeVisibleAndEnabled = async (
   await expect(locator).toBeEnabled();
 };
 
-export const expectLocatorToBeReadOnly = async (
-  locator: Locator,
-): Promise<void> => {
+const expectLocatorToBeReadOnly = async (locator: Locator): Promise<void> => {
   await expect(locator).toBeVisible();
   await expect(locator).not.toBeEditable();
 };
@@ -179,7 +177,7 @@ export const test = base.extend({
   },
 });
 
-export { expect } from "@playwright/test";
+import "@playwright/test";
 
 export const remoteModeIndexMap: Record<RemoteWorkMode, number> = {
   ON_SITE: 0,

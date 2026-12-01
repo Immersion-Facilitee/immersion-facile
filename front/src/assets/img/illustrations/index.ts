@@ -51,4 +51,3 @@ export const nextStepIllustrations = [
   documentsAdministratifs,
   commonIllustrations.warning,
 ];
-export const formIllustration = fillForm;

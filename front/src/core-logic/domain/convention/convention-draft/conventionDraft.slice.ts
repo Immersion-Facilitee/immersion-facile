@@ -15,7 +15,7 @@ export interface ConventionDraftState {
   isLoading: boolean;
 }
 
-export const initialConventionDraftState: ConventionDraftState = {
+const initialConventionDraftState: ConventionDraftState = {
   conventionDraft: null,
   isLoading: false,
 };

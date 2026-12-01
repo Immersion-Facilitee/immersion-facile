@@ -24,7 +24,7 @@ import { EstablishementTutorFields } from "./EstablishementTutorFields";
 import { EstablishmentBusinessFields } from "./EstablishmentBusinessFields";
 import { EstablishmentRepresentativeFields } from "./EstablishmentRepresentativeFields";
 
-export const tutorSelectOptions = (
+const tutorSelectOptions = (
   internshipKind: InternshipKind,
 ): RadioButtonsProps["options"] => [
   {

@@ -22,7 +22,7 @@ import { fetchAgencyOptionsSelectors } from "src/core-logic/domain/agencies/fetc
 import { fetchAgencyOptionsSlice } from "src/core-logic/domain/agencies/fetch-agency-options/fetchAgencyOptions.slice";
 import { useStyles } from "tss-react/dsfr";
 
-export const useAgencyAdminAutocomplete = () => {
+const useAgencyAdminAutocomplete = () => {
   const dispatch = useDispatch();
 
   return {

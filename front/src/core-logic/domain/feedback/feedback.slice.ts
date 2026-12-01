@@ -16,7 +16,7 @@ export type Feedback = {
 
 export type Feedbacks = Partial<Record<FeedbackTopic, Feedback>>;
 
-export const initialFeedbacks: Feedbacks = {};
+const initialFeedbacks: Feedbacks = {};
 
 type ActionKind = "create" | "update" | "fetch" | "delete";
 

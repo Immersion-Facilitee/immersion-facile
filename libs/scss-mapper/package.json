@@ -15,10 +15,8 @@
     "build": "tsc"
   },
   "dependencies": {
-    "camelcase": "^7.0.1",
     "commander": "^10.0.0",
     "fs": "0.0.1-security",
-    "path": "^0.12.7",
     "sass": "^1.97.3",
     "string-extract-class-names": "6.1.0"
   },

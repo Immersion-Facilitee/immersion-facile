@@ -14,8 +14,8 @@ import { appellationSlice } from "./appellation.slice";
 
 type AppellationAction = ActionOfSlice<typeof appellationSlice>;
 
-export const queryMinLength = 3;
-export const debounceDuration = 500;
+const queryMinLength = 3;
+const debounceDuration = 500;
 
 const appellationQueryEpic: AppEpic<AppellationAction> = (
   action$,

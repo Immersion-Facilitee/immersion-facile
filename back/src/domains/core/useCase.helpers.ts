@@ -13,7 +13,7 @@ import {
 import { validateAndParseZodSchema } from "../../config/helpers/validateAndParseZodSchema";
 import type { OpacifiedLogger } from "../../utils/logger";
 
-export const getSearchParams = (
+const getSearchParams = (
   useCaseName: string,
   params: unknown,
 ): LegacySearchQueryParamsDto | undefined => {
@@ -21,7 +21,7 @@ export const getSearchParams = (
     return params as LegacySearchQueryParamsDto;
 };
 
-export const extractValue = (
+const extractValue = (
   propName: string,
   params: unknown,
 ): string | undefined => {

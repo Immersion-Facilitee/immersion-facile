@@ -10,7 +10,7 @@ import { handleCRONScript } from "../handleCRONScript";
 
 const logger = createLogger(__filename);
 const config = AppConfig.createFromEnv();
-export const numberOfMonthsWithoutConventionAfterWarning = 3;
+const numberOfMonthsWithoutConventionAfterWarning = 3;
 
 const closeInactiveAgenciesWithoutRecentConventionsScript = async () => {
   const { uowPerformer } = createDbRelatedSystems(

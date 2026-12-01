@@ -9,8 +9,8 @@ import type {
 } from "shared";
 import type { AssessmentGateway } from "src/core-logic/ports/AssessmentGateway";
 
-export const failedId = "failed-id";
-export const failedIdError = new Error("Failed Id");
+const failedId = "failed-id";
+const failedIdError = new Error("Failed Id");
 
 export class SimulatedAssessmentGateway implements AssessmentGateway {
   constructor(private latency = 0) {}

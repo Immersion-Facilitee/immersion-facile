@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "entry": [
+    "src/index.{js,jsx,mjs}",
+    "src/main.{js,jsx,mjs}"
+  ],
+  "workspaces": {
+    "patterns": [
+      "front",
+      "back",
+      "shared",
+      "libs/*",
+      "playwright-e2e",
+      "load-tests",
+      "mcp"
+    ]
+  },
+  "duplicates": {
+    "minOccurrences": 3
+  },
+  "rules": {
+    "unused-dependencies": "warn"
+  },
+  "ignoreExports": [
+    {
+      "file": "front/src/app/contents/forms/convention/formConvention.tsx",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/app/hooks/formContents.hooks.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/appellation/appellation.epics.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/geocoding/geocoding.epics.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/geosearch/geosearch.epics.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/group/group.slice.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/naf/naf.slice.ts",
+      "exports": [
+        "*"
+      ]
+    },
+    {
+      "file": "front/src/core-logic/domain/search/search.slice.ts",
+      "exports": [
+        "*"
+      ]
+    }
+  ]
+}

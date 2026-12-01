@@ -19,8 +19,8 @@ import {
 
 type GeocodingAction = ActionOfSlice<typeof geocodingSlice>;
 
-export const queryMinLength = 3;
-export const debounceDuration = 500;
+const queryMinLength = 3;
+const debounceDuration = 500;
 
 const geocodingQueryEpic: AppEpic<GeocodingAction> = (
   action$,
@@ -49,7 +49,7 @@ const geocodingQueryEpic: AppEpic<GeocodingAction> = (
     ),
   );
 
-export const geocodingRequestEpic: AppEpic<GeocodingAction> = (
+const geocodingRequestEpic: AppEpic<GeocodingAction> = (
   action$,
   _,
   { addressGateway },
