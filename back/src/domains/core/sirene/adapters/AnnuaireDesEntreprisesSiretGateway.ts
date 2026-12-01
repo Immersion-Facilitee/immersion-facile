@@ -9,6 +9,7 @@ import type { HttpClient } from "shared-routes";
 import { createLogger } from "../../../../utils/logger";
 import type { WithCache } from "../../caching-gateway/port/WithCache";
 import type {
+  InseeEstablishmentsBySiret,
   SiretEstablishmentResponseDto,
   SiretEstablishmentWithInseeDataDto,
   SiretGateway,
@@ -133,6 +134,12 @@ export class AnnuaireDesEntreprisesSiretGateway implements SiretGateway {
     Record<SiretDto, SiretEstablishmentDto>
   > {
     throw new Error("Method not implemented. Use insee version please.");
+  }
+
+  public getInseeEstablishmentsBySirets(
+    sirets: SiretDto[],
+  ): Promise<InseeEstablishmentsBySiret> {
+    return this.#fallbackGateway.getInseeEstablishmentsBySirets(sirets);
   }
 }
 

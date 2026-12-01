@@ -18,6 +18,12 @@ export type SiretEstablishmentWithInseeDataDto =
     inseeEstablishment?: InseeEstablishmentDto;
   };
 
+export const maxSiretsPerInseeEstablishmentsRequest = 1000;
+
+export type InseeEstablishmentsBySiret = Partial<
+  Record<SiretDto, InseeEstablishmentDto>
+>;
+
 export interface SiretGateway {
   getEstablishmentBySiret(
     siret: SiretDto,
@@ -28,4 +34,7 @@ export interface SiretGateway {
     toDate: Date,
     sirets: SiretDto[],
   ): Promise<EstablishmentsFromSiretApi>;
+  getInseeEstablishmentsBySirets(
+    sirets: SiretDto[],
+  ): Promise<InseeEstablishmentsBySiret>;
 }

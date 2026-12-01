@@ -13,6 +13,13 @@ const inseeErrorSchema = z.object({
   }),
 });
 
+export const inseeNotFoundAnswerSchema = z.object({
+  header: z.object({
+    statut: z.literal(404),
+    message: z.string(),
+  }),
+});
+
 const errorInGetAccessTokenError = z.object({
   error: z.string(),
   error_description: z.string(),
@@ -49,7 +56,7 @@ export const inseeExternalRoutes = defineRoutes({
     responses: {
       200: siretGatewayAnswerSchema,
       400: inseeErrorSchema,
-      404: inseeErrorSchema,
+      404: z.unknown(),
       429: inseeErrorSchema,
       503: z.string(),
     },

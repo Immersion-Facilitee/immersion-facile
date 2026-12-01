@@ -114,6 +114,20 @@ describe("InseeSiretGateway", () => {
     });
   });
 
+  it("returns insee establishments by sirets, ignoring the ones not found", async () => {
+    const response = await siretGateway.getInseeEstablishmentsBySirets([
+      "18004623700012",
+      "11110000111122",
+    ]);
+
+    expectToEqual(Object.keys(response), ["18004623700012"]);
+    expectObjectsToMatch(response["18004623700012"], {
+      siret: "18004623700012",
+      diffusionStatus: "diffusible",
+      communeInseeCode: "75101",
+    });
+  });
+
   it("returns empty array, when no establishment needs update", async () => {
     const response = await siretGateway.getEstablishmentUpdatedBetween(
       new Date("2023-05-22"),
