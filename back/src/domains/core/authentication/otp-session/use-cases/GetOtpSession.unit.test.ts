@@ -1,10 +1,12 @@
 import {
+  type ConventionActorOtpSubject,
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
   type GetOtpSessionQueryParams,
   OtpSessionDtoBuilder,
+  otpChallengePurposes,
 } from "shared";
 import { makeEmailHash } from "../../../../../utils/jwt";
 import { CustomTimeGateway } from "../../../time-gateway/adapters/CustomTimeGateway";
@@ -18,6 +20,11 @@ import { type GetOtpSession, makeGetOtpSession } from "./GetOtpSession";
 describe("GetOtpSession", () => {
   const now = new Date("2024-04-28T11:00:00.000Z");
   const convention = new ConventionDtoBuilder().build();
+  const subject: ConventionActorOtpSubject = {
+    conventionId: convention.id,
+    role: "establishment-tutor",
+    emailHash: makeEmailHash(convention.establishmentTutor.email),
+  };
 
   let uow: InMemoryUnitOfWork;
   let getOtpSession: GetOtpSession;
@@ -33,34 +40,32 @@ describe("GetOtpSession", () => {
     });
   });
 
-  describe("manageConvention", () => {
+  describe.each(otpChallengePurposes)("%s", (purpose) => {
     const otpSession = new OtpSessionDtoBuilder()
-      .withSubject({
-        conventionId: convention.id,
-        role: "establishment-tutor",
-        emailHash: makeEmailHash(convention.establishmentTutor.email),
-      })
+      .withPurposeAndSubject({ purpose, subject })
       .withExpiresAt("2024-04-28T12:00:00.000Z")
       .build();
     const otpSessionPayload = { sessionId: otpSession.id };
-    const getOtpSessionQuery = {
-      purpose: "manageConvention" as const,
+    const getOtpSessionQuery: GetOtpSessionQueryParams = {
+      purpose,
       conventionId: convention.id,
     };
 
-    it("returns the otp session", async () => {
-      uow.otpSessionRepository.otpSessions = [otpSession];
+    describe("Right path", () => {
+      it("returns the otp session", async () => {
+        uow.otpSessionRepository.otpSessions = [otpSession];
 
-      const result = await getOtpSession.execute(
-        getOtpSessionQuery,
-        otpSessionPayload,
-      );
+        const result = await getOtpSession.execute(
+          getOtpSessionQuery,
+          otpSessionPayload,
+        );
 
-      expectToEqual(result, {
-        conventionId: convention.id,
-        role: "establishment-tutor",
-        purpose: "manageConvention",
-        expiresAt: otpSession.expiresAt,
+        expectToEqual(result, {
+          conventionId: convention.id,
+          role: "establishment-tutor",
+          purpose,
+          expiresAt: otpSession.expiresAt,
+        });
       });
     });
 
@@ -113,6 +118,26 @@ describe("GetOtpSession", () => {
         );
       });
 
+      it.each(
+        otpChallengePurposes.filter(
+          (sessionPurpose) => sessionPurpose !== purpose,
+        ),
+      )(
+        "throws unauthorized if the session purpose is %s",
+        async (sessionPurpose) => {
+          uow.otpSessionRepository.otpSessions = [
+            new OtpSessionDtoBuilder(otpSession)
+              .withPurposeAndSubject({ purpose: sessionPurpose, subject })
+              .build(),
+          ];
+
+          await expectPromiseToFailWithError(
+            getOtpSession.execute(getOtpSessionQuery, otpSessionPayload),
+            errors.otpSession.unauthorized(),
+          );
+        },
+      );
+
       it("throws forbidden if the email hash no longer matches the convention actor", async () => {
         uow.otpSessionRepository.otpSessions = [otpSession];
         uow.conventionRepository.setConventions([
@@ -126,143 +151,7 @@ describe("GetOtpSession", () => {
           errors.convention.forbiddenMissingRightsEmailHash({
             conventionId: convention.id,
             role: "establishment-tutor",
-            emailHash: otpSession.subject.emailHash,
-          }),
-        );
-      });
-    });
-  });
-
-  describe("accessAssessment", () => {
-    const accessAssessmentSession = new OtpSessionDtoBuilder()
-      .withPurposeAndSubject({
-        purpose: "accessAssessment",
-        subject: {
-          conventionId: convention.id,
-          role: "establishment-tutor",
-          emailHash: makeEmailHash(convention.establishmentTutor.email),
-        },
-      })
-      .withExpiresAt("2024-04-28T12:00:00.000Z")
-      .build();
-    const accessAssessmentSessionPayload = {
-      sessionId: accessAssessmentSession.id,
-    };
-    const getOtpSessionQuery: GetOtpSessionQueryParams = {
-      purpose: "accessAssessment",
-      conventionId: convention.id,
-    };
-
-    it("returns the otp session", async () => {
-      uow.otpSessionRepository.otpSessions = [accessAssessmentSession];
-
-      const result = await getOtpSession.execute(
-        getOtpSessionQuery,
-        accessAssessmentSessionPayload,
-      );
-
-      expectToEqual(result, {
-        conventionId: convention.id,
-        role: "establishment-tutor",
-        purpose: "accessAssessment",
-        expiresAt: accessAssessmentSession.expiresAt,
-      });
-    });
-
-    describe("Wrong path", () => {
-      it("throws unauthorized if the session does not exist", async () => {
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(
-            getOtpSessionQuery,
-            accessAssessmentSessionPayload,
-          ),
-          errors.otpSession.unauthorized(),
-        );
-      });
-
-      it("throws unauthorized if the session is revoked", async () => {
-        uow.otpSessionRepository.otpSessions = [
-          new OtpSessionDtoBuilder(accessAssessmentSession)
-            .withRevokedAt(now.toISOString())
-            .build(),
-        ];
-
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(
-            getOtpSessionQuery,
-            accessAssessmentSessionPayload,
-          ),
-          errors.otpSession.unauthorized(),
-        );
-      });
-
-      it("throws unauthorized if the session is expired", async () => {
-        uow.otpSessionRepository.otpSessions = [
-          new OtpSessionDtoBuilder(accessAssessmentSession)
-            .withExpiresAt(now.toISOString())
-            .build(),
-        ];
-
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(
-            getOtpSessionQuery,
-            accessAssessmentSessionPayload,
-          ),
-          errors.otpSession.unauthorized(),
-        );
-      });
-
-      it("throws unauthorized if the conventionId does not match the session", async () => {
-        uow.otpSessionRepository.otpSessions = [accessAssessmentSession];
-
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(
-            {
-              ...getOtpSessionQuery,
-              conventionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            },
-            accessAssessmentSessionPayload,
-          ),
-          errors.otpSession.unauthorized(),
-        );
-      });
-
-      it("throws unauthorized if the session purpose does not match", async () => {
-        const manageConventionSession = new OtpSessionDtoBuilder()
-          .withSubject({
-            conventionId: convention.id,
-            role: "establishment-tutor",
-            emailHash: makeEmailHash(convention.establishmentTutor.email),
-          })
-          .withExpiresAt("2024-04-28T12:00:00.000Z")
-          .build();
-        uow.otpSessionRepository.otpSessions = [manageConventionSession];
-
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(getOtpSessionQuery, {
-            sessionId: manageConventionSession.id,
-          }),
-          errors.otpSession.unauthorized(),
-        );
-      });
-
-      it("throws forbidden if the email hash no longer matches the convention actor", async () => {
-        uow.otpSessionRepository.otpSessions = [accessAssessmentSession];
-        uow.conventionRepository.setConventions([
-          new ConventionDtoBuilder(convention)
-            .withEstablishmentTutorEmail("new-tutor@email.fr")
-            .build(),
-        ]);
-
-        await expectPromiseToFailWithError(
-          getOtpSession.execute(
-            getOtpSessionQuery,
-            accessAssessmentSessionPayload,
-          ),
-          errors.convention.forbiddenMissingRightsEmailHash({
-            conventionId: convention.id,
-            role: "establishment-tutor",
-            emailHash: accessAssessmentSession.subject.emailHash,
+            emailHash: subject.emailHash,
           }),
         );
       });

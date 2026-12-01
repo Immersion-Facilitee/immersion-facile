@@ -59,22 +59,10 @@ export const OtpPrivateRoute = ({
     )
       .with(
         { purpose: "manageConvention" },
-        ({ subject }): GetOtpSessionQueryParams => ({
-          purpose: "manageConvention",
-          conventionId: subject.conventionId,
-        }),
-      )
-      .with(
         { purpose: "accessAssessment" },
-        ({ subject }): GetOtpSessionQueryParams => ({
-          purpose: "accessAssessment",
-          conventionId: subject.conventionId,
-        }),
-      )
-      .with(
         { purpose: "fillAssessment" },
-        ({ subject }): GetOtpSessionQueryParams => ({
-          purpose: "fillAssessment",
+        ({ purpose, subject }): GetOtpSessionQueryParams => ({
+          purpose,
           conventionId: subject.conventionId,
         }),
       )
@@ -140,21 +128,18 @@ const throwIfOtpSessionRefused = ({
 }): void => {
   if (otpSessionFeedback?.level !== "error") return;
 
-  throw match(otpJwtPayload)
-    .with({ purpose: "manageConvention" }, ({ subject }) =>
-      frontErrors.convention.otpSessionRefused({
-        conventionId: subject.conventionId,
-        errorMessage: otpSessionFeedback.message,
-      }),
+  const {
+    purpose,
+    subject: { conventionId },
+  } = otpJwtPayload;
+  const errorMessage = otpSessionFeedback.message;
+
+  throw match(purpose)
+    .with("manageConvention", () =>
+      frontErrors.convention.otpSessionRefused({ conventionId, errorMessage }),
     )
-    .with(
-      { purpose: "accessAssessment" },
-      { purpose: "fillAssessment" },
-      ({ subject }) =>
-        frontErrors.assessment.otpSessionRefused({
-          conventionId: subject.conventionId,
-          errorMessage: otpSessionFeedback.message,
-        }),
+    .with("accessAssessment", "fillAssessment", () =>
+      frontErrors.assessment.otpSessionRefused({ conventionId, errorMessage }),
     )
     .exhaustive();
 };
