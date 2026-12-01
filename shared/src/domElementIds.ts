@@ -1160,7 +1160,10 @@ export const domElementIds = {
     pilotConventionWithUnfinalizedAssessmentButton:
       "im-manage-convention-user-connected__pilot-convention-with-unfinalized-assessment-button",
   },
-  establishmentDashboardDiscussions: {},
+  establishmentDashboardDiscussions: {
+    discussionListMetabaseBackupLink:
+      "im-establishment-dashboard-discussions__discussion-list-metabase-backup-link",
+  },
   magicLinkInterstitial: {
     confirmLoginButton: "im-magic-link-interstitial__confirm-login-button",
     renewalButton: "im-magic-link-interstitial__renewal-button",
@@ -1426,7 +1429,12 @@ export const domElementIds = {
     backToEstablishmentDetailsButton:
       "im-admin-establishment-offer__back-to-establishment-details-button",
   },
-  agencyDashboardMain: {},
+  agencyDashboardMain: {
+    conventionListMetabaseExportLink:
+      "im-agency-dashboard-main__convention-list-metabase-export-link",
+    broadcastErrorConventionListMetabaseExportLink:
+      "im-agency-dashboard-main__broadcast-error-convention-list-metabase-export-link",
+  },
   agencyDashboardOnboarding: {},
   statsEstablishmentDetails: {},
   agencyManagement: {},
@@ -1446,6 +1454,8 @@ export const domElementIds = {
       "im-establishment-dashboard-conventions__see-convention-button",
     unarchiveConventionButton:
       "im-establishment-dashboard-conventions__unarchive-convention-button",
+    conventionListMetabaseExportLink:
+      "im-establishment-dashboard-conventions__convention-list-metabase-export-link",
   },
   establishmentDashboardEstablishments: {},
   establishmentDashboardEstablishmentDetails: {},

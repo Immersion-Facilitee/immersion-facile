@@ -371,6 +371,10 @@ export const ConventionsWithBroadcastErrorList = ({
         {erroredConventionsDashboardUrl && (
           <div className={fr.cx("fr-ml-auto", "fr-col--middle")}>
             <MetabaseFullScreenButton
+              id={
+                domElementIds.agencyDashboardMain
+                  .broadcastErrorConventionListMetabaseExportLink
+              }
               url={erroredConventionsDashboardUrl}
               label="Télécharger les données (Excel/CSV)"
               tooltipText="L'export se fait depuis l'ancien tableau Metabase."

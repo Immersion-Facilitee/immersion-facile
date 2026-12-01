@@ -80,6 +80,10 @@ export const EstablishmentConventionList = ({
       {conventionsDashboardUrl && (
         <div className={fr.cx("fr-grid-row", "fr-grid-row--right")}>
           <MetabaseFullScreenButton
+            id={
+              domElementIds.establishmentDashboardConventions
+                .conventionListMetabaseExportLink
+            }
             url={conventionsDashboardUrl}
             label="Télécharger les données (Excel/CSV)"
             tooltipText="L’export se fait depuis l’ancien tableau Metabase."
