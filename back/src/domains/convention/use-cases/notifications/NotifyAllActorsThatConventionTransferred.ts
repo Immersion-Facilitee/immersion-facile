@@ -1,21 +1,23 @@
 import { uniq, uniqBy } from "ramda";
 import {
   type AgencyDto,
+  type ConventionActorRole,
   type ConventionDto,
-  type ConventionRole,
   type Email,
   errors,
   frontRoutes,
   getDisplayedBusinessName,
   getFormattedFirstnameAndLastname,
-  loginPersonaByConventionRole,
   makeRouteAbsoluteUrl,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
+import type { GenerateOtpLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
 import { agencyWithRightToAgencyDto } from "../../../../utils/agency";
+import { makeEmailHash } from "../../../../utils/jwt";
 import type { TransferConventionToAgencyPayload } from "../../../core/events/eventPayload.dto";
 import { transferConventionToAgencyPayloadSchema } from "../../../core/events/eventPayload.schema";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
+import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
 export type NotifyAllActorsThatConventionTransferred = ReturnType<
@@ -33,6 +35,8 @@ export const makeNotifyAllActorsThatConventionTransferred = useCaseBuilder(
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
     config: AppConfig;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
+    timeGateway: TimeGateway;
   }>()
   .build(async ({ inputParams, uow, deps }) => {
     if (!inputParams.shouldNotifyActors) return;
@@ -66,7 +70,7 @@ export const makeNotifyAllActorsThatConventionTransferred = useCaseBuilder(
     }
 
     const signatoriesRecipientsRoleAndEmail: {
-      role: ConventionRole;
+      role: ConventionActorRole;
       email: Email;
     }[] = uniqBy(
       (recipient) => recipient.email,
@@ -109,8 +113,9 @@ export const makeNotifyAllActorsThatConventionTransferred = useCaseBuilder(
       agency,
       previousAgency.name,
       {
-        config: deps.config,
         saveNotificationAndRelatedEvent: deps.saveNotificationAndRelatedEvent,
+        generateOtpLinkUrl: deps.generateOtpLinkUrl,
+        now: deps.timeGateway.now(),
       },
     );
   });
@@ -169,20 +174,23 @@ const sendAgencyEmails = async ({
 };
 
 const sendSignatoriesEmail = async (
-  signatoriesRecipientsRoleAndEmail: { role: ConventionRole; email: Email }[],
+  signatoriesRecipientsRoleAndEmail: {
+    role: ConventionActorRole;
+    email: Email;
+  }[],
   convention: ConventionDto,
   uow: UnitOfWork,
   justification: string,
   agency: AgencyDto,
   previousAgencyName: string,
   deps: {
-    config: AppConfig;
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
+    now: Date;
   },
 ) => {
   for (const emailAndRole of signatoriesRecipientsRoleAndEmail) {
     const { role, email } = emailAndRole;
-    const loginPersona = loginPersonaByConventionRole(role);
 
     await deps.saveNotificationAndRelatedEvent(uow, {
       kind: "email",
@@ -196,13 +204,14 @@ const sendSignatoriesEmail = async (
           agencyAddress: `${agency.address.streetNumberAndAddress} ${agency.address.postcode} ${agency.address.city}`,
           businessName: getDisplayedBusinessName(convention),
           justification,
-          manageConventionLink: makeRouteAbsoluteUrl({
-            route: frontRoutes.manageConventionConnectedUser({
+          manageConventionLink: deps.generateOtpLinkUrl({
+            purpose: "manageConvention",
+            subject: {
               conventionId: convention.id,
-              loginPersona,
-              email,
-            }),
-            baseUrl: deps.config.immersionFacileBaseUrl,
+              role,
+              emailHash: makeEmailHash(email),
+            },
+            now: deps.now,
           }),
           conventionId: convention.id,
           previousAgencyName,
