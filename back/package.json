@@ -67,6 +67,8 @@
     "trigger-refresh-most-frequent-searches-materialized-view": "tsx src/scripts/triggerRefreshMostFrequentSearchesMaterializedView.ts",
     "trigger-suggest-establishment-reengagement-every-6-months": "tsx src/scripts/triggerSuggestEstablishmentReengagementEvery6Months.ts",
     "trigger-update-establishments-from-sirene": "tsx src/scripts/triggerUpdateEstablishmentsFromSireneApiScript.ts",
+    "trigger-add-missing-insee-establishments-data": "tsx src/scripts/triggerAddMissingInseeEstablishmentsData.ts",
+    "trigger-update-insee-establishments-data": "tsx src/scripts/triggerUpdateInseeEstablishmentsData.ts",
     "trigger-update-all-establishments-scores": "tsx src/scripts/triggerUpdateAllEstablishmentsScores.ts",
     "trigger-update-rome-data": "tsx src/scripts/triggerUpdateRomeData.ts",
     "trigger-update-legacy-rome-v3": "tsx src/scripts/triggerUpdateLegacyRomeV3.ts",

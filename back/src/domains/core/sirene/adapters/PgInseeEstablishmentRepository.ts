@@ -1,4 +1,8 @@
-import type { InseeEstablishmentDto, SiretDto } from "shared";
+import {
+  type InseeEstablishmentDto,
+  pipeWithValue,
+  type SiretDto,
+} from "shared";
 import type { KyselyDb } from "../../../../config/pg/kysely/kyselyUtils";
 import type {
   InseeEstablishmentRepository,
@@ -110,5 +114,80 @@ export class PgInseeEstablishmentRepository
           ),
       )
       .execute();
+  }
+
+  public async markAsChecked({
+    sirets,
+    checkDate,
+  }: {
+    sirets: SiretDto[];
+    checkDate: Date;
+  }): Promise<void> {
+    if (sirets.length === 0) return;
+
+    await this.transaction
+      .updateTable("insee_establishments_data")
+      .set({ last_insee_check_date: checkDate })
+      .where("siret", "in", sirets)
+      .where("last_insee_check_date", "<", checkDate)
+      .execute();
+  }
+
+  public async getSiretsNotCheckedSince({
+    checkDate,
+    limit,
+  }: {
+    checkDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    const rows = await this.transaction
+      .selectFrom("insee_establishments_data")
+      .select("siret")
+      .where("last_insee_check_date", "<", checkDate)
+      .orderBy("last_insee_check_date", "asc")
+      .orderBy("siret", "asc")
+      .limit(limit)
+      .execute();
+
+    return rows.map(({ siret }) => siret);
+  }
+
+  public async getSiretsOfEstablishmentsAndConventionsWithoutInseeData({
+    afterSiret,
+    limit,
+  }: {
+    afterSiret: SiretDto | null;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    const rows = await pipeWithValue(
+      this.transaction
+        .selectFrom((qb) =>
+          qb
+            .selectFrom("establishments")
+            .select("siret")
+            .union(qb.selectFrom("conventions").select("siret"))
+            .as("known_sirets"),
+        )
+        .select("known_sirets.siret")
+        .where("known_sirets.siret", "~", "^[0-9]{14}$")
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("insee_establishments_data")
+                .select("insee_establishments_data.siret")
+                .whereRef(
+                  "insee_establishments_data.siret",
+                  "=",
+                  "known_sirets.siret",
+                ),
+            ),
+          ),
+        ),
+      (qb) =>
+        afterSiret ? qb.where("known_sirets.siret", ">", afterSiret) : qb,
+      (qb) => qb.orderBy("known_sirets.siret", "asc").limit(limit),
+    ).execute();
+
+    return rows.map(({ siret }) => siret);
   }
 }

@@ -1,5 +1,8 @@
 import type { Pool } from "pg";
 import {
+  AgencyDtoBuilder,
+  ConnectedUserBuilder,
+  ConventionDtoBuilder,
   expectToEqual,
   type InseeEstablishmentDto,
   type SiretDto,
@@ -9,6 +12,13 @@ import {
   makeKyselyDb,
 } from "../../../../config/pg/kysely/kyselyUtils";
 import { makeTestPgPool } from "../../../../config/pg/pgPool";
+import { toAgencyWithRights } from "../../../../utils/agency";
+import { PgAgencyRepository } from "../../../agency/adapters/PgAgencyRepository";
+import { PgConventionRepository } from "../../../convention/adapters/PgConventionRepository";
+import { PgEstablishmentAggregateRepository } from "../../../establishment/adapters/PgEstablishmentAggregateRepository";
+import { EstablishmentAggregateBuilder } from "../../../establishment/helpers/EstablishmentBuilders";
+import { PgUserRepository } from "../../authentication/connected-user/adapters/PgUserRepository";
+import { UuidV4Generator } from "../../uuid-generator/adapters/UuidGeneratorImplementations";
 import { PgInseeEstablishmentRepository } from "./PgInseeEstablishmentRepository";
 
 const makeInseeEstablishment = (
@@ -35,6 +45,7 @@ describe("PgInseeEstablishmentRepository", () => {
   let pool: Pool;
   let db: KyselyDb;
   let repository: PgInseeEstablishmentRepository;
+  const uuidGenerator = new UuidV4Generator();
 
   const checkDate = new Date("2026-11-30T03:00:00.000Z");
 
@@ -187,6 +198,179 @@ describe("PgInseeEstablishmentRepository", () => {
         }),
         lastInseeCheckDate: checkDate,
       });
+    });
+  });
+
+  describe("markAsChecked", () => {
+    it("updates only the check date of the given sirets checked before", async () => {
+      const previousCheckDate = new Date("2026-01-01T00:00:00.000Z");
+      const laterCheckDate = new Date("2026-12-01T00:00:00.000Z");
+      await repository.save({
+        inseeEstablishments: [
+          makeInseeEstablishment("11111111111111"),
+          makeInseeEstablishment("22222222222222"),
+        ],
+        checkDate: previousCheckDate,
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("33333333333333")],
+        checkDate: laterCheckDate,
+      });
+
+      await repository.markAsChecked({
+        sirets: ["11111111111111", "33333333333333", "44444444444444"],
+        checkDate,
+      });
+
+      expectToEqual(
+        (await getStoredRows()).map(({ siret, last_insee_check_date }) => ({
+          siret,
+          last_insee_check_date,
+        })),
+        [
+          { siret: "11111111111111", last_insee_check_date: checkDate },
+          {
+            siret: "22222222222222",
+            last_insee_check_date: previousCheckDate,
+          },
+          { siret: "33333333333333", last_insee_check_date: laterCheckDate },
+        ],
+      );
+    });
+  });
+
+  describe("getSiretsNotCheckedSince", () => {
+    it("returns sirets checked before the date, oldest check first, within the limit", async () => {
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("11111111111111")],
+        checkDate: new Date("2026-03-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("22222222222222")],
+        checkDate: new Date("2026-01-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("33333333333333")],
+        checkDate: new Date("2026-02-01T00:00:00.000Z"),
+      });
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment("44444444444444")],
+        checkDate,
+      });
+
+      expectToEqual(
+        await repository.getSiretsNotCheckedSince({
+          checkDate: new Date("2026-11-01T00:00:00.000Z"),
+          limit: 2,
+        }),
+        ["22222222222222", "33333333333333"],
+      );
+      expectToEqual(
+        await repository.getSiretsNotCheckedSince({
+          checkDate: new Date("2026-11-01T00:00:00.000Z"),
+          limit: 10,
+        }),
+        ["22222222222222", "33333333333333", "11111111111111"],
+      );
+    });
+  });
+
+  describe("getSiretsOfEstablishmentsAndConventionsWithoutInseeData", () => {
+    const establishmentOnlySiret = "10000000000001";
+    const conventionOnlySiret = "10000000000002";
+    const establishmentAndConventionSiret = "10000000000003";
+    const siretAlreadyInInseeData = "10000000000004";
+    const malformedConventionSiret = "1000000000005";
+
+    beforeEach(async () => {
+      await db.deleteFrom("users__agencies").execute();
+      await db.deleteFrom("users").execute();
+      await db.deleteFrom("establishments__users").execute();
+      await db.deleteFrom("establishments_location_positions").execute();
+      await db.deleteFrom("establishments_location_infos").execute();
+      await db.deleteFrom("immersion_offers").execute();
+      await db.deleteFrom("establishments").execute();
+      await db.deleteFrom("convention_drafts").execute();
+      await db.deleteFrom("convention_templates").execute();
+      await db.deleteFrom("conventions").execute();
+      await db.deleteFrom("agencies").execute();
+      await db.deleteFrom("actors").execute();
+
+      const establishmentRepository = new PgEstablishmentAggregateRepository(
+        db,
+      );
+      for (const siret of [
+        establishmentOnlySiret,
+        establishmentAndConventionSiret,
+        siretAlreadyInInseeData,
+      ])
+        await establishmentRepository.insertEstablishmentAggregate(
+          new EstablishmentAggregateBuilder()
+            .withEstablishmentSiret(siret)
+            .withLocationId(uuidGenerator.new())
+            .withUserRights([])
+            .build(),
+        );
+
+      const validator = new ConnectedUserBuilder()
+        .withId(uuidGenerator.new())
+        .withEmail("validator@agency.fr")
+        .buildUser();
+      await new PgUserRepository(db).save(validator);
+      const agency = new AgencyDtoBuilder().withId(uuidGenerator.new()).build();
+      await new PgAgencyRepository(db).insert(
+        toAgencyWithRights(agency, {
+          [validator.id]: { isNotifiedByEmail: false, roles: ["validator"] },
+        }),
+      );
+
+      const conventionRepository = new PgConventionRepository(db);
+      for (const siret of [
+        conventionOnlySiret,
+        establishmentAndConventionSiret,
+        conventionOnlySiret,
+        malformedConventionSiret,
+      ])
+        await conventionRepository.save(
+          new ConventionDtoBuilder()
+            .withId(uuidGenerator.new())
+            .withAgencyId(agency.id)
+            .withSiret(siret)
+            .build(),
+        );
+
+      await repository.save({
+        inseeEstablishments: [makeInseeEstablishment(siretAlreadyInInseeData)],
+        checkDate,
+      });
+    });
+
+    it("returns distinct well formed sirets of establishments and conventions missing from insee data, ordered by siret", async () => {
+      expectToEqual(
+        await repository.getSiretsOfEstablishmentsAndConventionsWithoutInseeData(
+          { afterSiret: null, limit: 10 },
+        ),
+        [
+          establishmentOnlySiret,
+          conventionOnlySiret,
+          establishmentAndConventionSiret,
+        ],
+      );
+    });
+
+    it("paginates after the given siret within the limit", async () => {
+      expectToEqual(
+        await repository.getSiretsOfEstablishmentsAndConventionsWithoutInseeData(
+          { afterSiret: null, limit: 2 },
+        ),
+        [establishmentOnlySiret, conventionOnlySiret],
+      );
+      expectToEqual(
+        await repository.getSiretsOfEstablishmentsAndConventionsWithoutInseeData(
+          { afterSiret: conventionOnlySiret, limit: 2 },
+        ),
+        [establishmentAndConventionSiret],
+      );
     });
   });
 });

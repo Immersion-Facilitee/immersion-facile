@@ -13,4 +13,13 @@ export interface InseeEstablishmentRepository {
     inseeEstablishments: InseeEstablishmentDto[];
     checkDate: Date;
   }): Promise<void>;
+  markAsChecked(params: { sirets: SiretDto[]; checkDate: Date }): Promise<void>;
+  getSiretsNotCheckedSince(params: {
+    checkDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]>;
+  getSiretsOfEstablishmentsAndConventionsWithoutInseeData(params: {
+    afterSiret: SiretDto | null;
+    limit: number;
+  }): Promise<SiretDto[]>;
 }
