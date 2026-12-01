@@ -15,6 +15,7 @@ import {
   expectToEqual,
   ForbiddenError,
   frontRoutes,
+  otpChallengePurposes,
   type RenewExpiredJwtRequestDto,
   type ShortLinkId,
 } from "shared";
@@ -957,7 +958,7 @@ describe("RenewExpiredJwt use case", () => {
       });
     });
 
-    describe("manageConvention", () => {
+    describe.each(otpChallengePurposes)("%s", (purpose) => {
       describe("Wrong path", () => {
         it("throws when the convention does not exist", async () => {
           const subject: ConventionActorOtpSubject = {
@@ -973,7 +974,7 @@ describe("RenewExpiredJwt use case", () => {
               kind: "otp",
               expiredJwt: generateOtpJwt(
                 createOtpJwtPayload({
-                  purpose: "manageConvention",
+                  purpose,
                   subject,
                   now: subDays(timeGateway.now(), 200),
                 }),
@@ -999,7 +1000,7 @@ describe("RenewExpiredJwt use case", () => {
               kind: "otp",
               expiredJwt: generateOtpJwt(
                 createOtpJwtPayload({
-                  purpose: "manageConvention",
+                  purpose,
                   subject,
                   now: subDays(timeGateway.now(), 200),
                 }),
@@ -1047,7 +1048,7 @@ describe("RenewExpiredJwt use case", () => {
               kind: "otp",
               expiredJwt: generateOtpJwt(
                 createOtpJwtPayload({
-                  purpose: "manageConvention",
+                  purpose,
                   subject,
                   now: subDays(timeGateway.now(), 200),
                 }),
@@ -1063,7 +1064,7 @@ describe("RenewExpiredJwt use case", () => {
                     conventionId: validConvention.id,
                     internshipKind: validConvention.internshipKind,
                     link: fakeGenerateOtpLinkUrlFn({
-                      purpose: "manageConvention",
+                      purpose,
                       subject,
                       now: timeGateway.now(),
                     }),
@@ -1074,86 +1075,6 @@ describe("RenewExpiredJwt use case", () => {
             expectToEqual(uow.shortLinkQuery.getShortLinks(), []);
           },
         );
-      });
-    });
-
-    describe("accessAssessment", () => {
-      it("sends a renewed link to the assessment document page", async () => {
-        const subject: ConventionActorOtpSubject = {
-          conventionId: validConvention.id,
-          role: "beneficiary",
-          emailHash: makeEmailHash(
-            validConvention.signatories.beneficiary.email,
-          ),
-        };
-
-        await useCase.execute({
-          kind: "otp",
-          expiredJwt: generateOtpJwt(
-            createOtpJwtPayload({
-              purpose: "accessAssessment",
-              subject,
-              now: subDays(timeGateway.now(), 200),
-            }),
-          ),
-        });
-
-        expectSavedNotificationsAndEvents({
-          emails: [
-            {
-              kind: "LINK_RENEWAL",
-              recipients: [validConvention.signatories.beneficiary.email],
-              params: {
-                conventionId: validConvention.id,
-                internshipKind: validConvention.internshipKind,
-                link: fakeGenerateOtpLinkUrlFn({
-                  purpose: "accessAssessment",
-                  subject,
-                  now: timeGateway.now(),
-                }),
-              },
-            },
-          ],
-        });
-      });
-    });
-
-    describe("fillAssessment", () => {
-      it("sends a renewed link to the assessment form page", async () => {
-        const subject: ConventionActorOtpSubject = {
-          conventionId: validConvention.id,
-          role: "establishment-tutor",
-          emailHash: makeEmailHash(validConvention.establishmentTutor.email),
-        };
-
-        await useCase.execute({
-          kind: "otp",
-          expiredJwt: generateOtpJwt(
-            createOtpJwtPayload({
-              purpose: "fillAssessment",
-              subject,
-              now: subDays(timeGateway.now(), 200),
-            }),
-          ),
-        });
-
-        expectSavedNotificationsAndEvents({
-          emails: [
-            {
-              kind: "LINK_RENEWAL",
-              recipients: [validConvention.establishmentTutor.email],
-              params: {
-                conventionId: validConvention.id,
-                internshipKind: validConvention.internshipKind,
-                link: fakeGenerateOtpLinkUrlFn({
-                  purpose: "fillAssessment",
-                  subject,
-                  now: timeGateway.now(),
-                }),
-              },
-            },
-          ],
-        });
       });
     });
   });
