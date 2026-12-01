@@ -12,6 +12,13 @@ export class InMemoryInseeEstablishmentRepository
     InseeEstablishmentWithCheckDate
   > = {};
 
+  public siretsWithoutInseeDataPages: SiretDto[][] = [];
+
+  public siretsWithoutInseeDataRequests: {
+    afterSiret: SiretDto | null;
+    limit: number;
+  }[] = [];
+
   public async getBySiret(
     siret: SiretDto,
   ): Promise<InseeEstablishmentWithCheckDate | undefined> {
@@ -33,5 +40,13 @@ export class InMemoryInseeEstablishmentRepository
           lastInseeCheckDate: checkDate,
         };
     }
+  }
+
+  public async getSiretsOfEstablishmentsAndConventionsWithoutInseeData(params: {
+    afterSiret: SiretDto | null;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    this.siretsWithoutInseeDataRequests.push(params);
+    return this.siretsWithoutInseeDataPages.shift() ?? [];
   }
 }

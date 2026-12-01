@@ -663,6 +663,18 @@ export class AppConfig {
       ),
     };
   }
+
+  public get updateInseeEstablishmentsDataConfig() {
+    return {
+      maxSiretsToAddPerRun: Number.parseInt(
+        this.#throwIfNotDefinedOrDefault(
+          "INSEE_ESTABLISHMENTS_DATA_MAX_SIRETS_TO_ADD_PER_RUN",
+          "50000",
+        ),
+        10,
+      ),
+    };
+  }
 }
 
 // Parsers

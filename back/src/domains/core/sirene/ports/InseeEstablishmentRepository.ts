@@ -13,4 +13,8 @@ export interface InseeEstablishmentRepository {
     inseeEstablishments: InseeEstablishmentDto[];
     checkDate: Date;
   }): Promise<void>;
+  getSiretsOfEstablishmentsAndConventionsWithoutInseeData(params: {
+    afterSiret: SiretDto | null;
+    limit: number;
+  }): Promise<SiretDto[]>;
 }
