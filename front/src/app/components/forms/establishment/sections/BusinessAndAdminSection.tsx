@@ -152,7 +152,11 @@ export const BusinessAndAdminSection = ({
                     "businessNameCustomized",
                     "website",
                     "additionalInformation",
-                    "userRights",
+                    "userRights.0.firstName",
+                    "userRights.0.lastName",
+                    "userRights.0.email",
+                    "userRights.0.job",
+                    "userRights.0.phone",
                   ]);
                 },
                 type: "button",
