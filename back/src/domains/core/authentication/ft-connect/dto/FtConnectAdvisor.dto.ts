@@ -1,13 +1,4 @@
-import {
-  type FtConnectImmersionAdvisorsKind,
-  type ftAdvisorKinds,
-  immersionFranceTravailAdvisors,
-} from "shared";
-
-export const isFtAdvisorImmersionKind = (
-  input: string,
-): input is FtConnectImmersionAdvisorsKind =>
-  immersionFranceTravailAdvisors.some((value) => value === input);
+import type { ftAdvisorKinds } from "shared";
 
 export type FtConnectAdvisorsKind = (typeof ftAdvisorKinds)[number];
 

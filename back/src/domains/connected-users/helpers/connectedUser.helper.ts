@@ -8,7 +8,6 @@ import {
   type AgencyWithUsersRights,
   agencyRoleIsNotToReview,
   type ConnectedUser,
-  type Email,
   type EstablishmentDashboards,
   toAgencyRightsByAgencyId,
   type User,
@@ -371,6 +370,3 @@ const saveAndProvideNewUser = async (
   await userRepository.save(newUser);
   return newUser;
 };
-
-export const usersToEmails = (users: UserWithAdminRights[]): Email[] =>
-  users.map(({ email }) => email);

@@ -7,7 +7,6 @@ import {
   type FrontRouteKeys,
   frontRoutes,
   makeRouteAbsoluteUrl,
-  type OAuthSuccessLoginParams,
   type OmitFromExistingKeys,
   queryParamsAsString,
   type User,
@@ -127,10 +126,6 @@ export type GenerateEmailAuthCodeUrlParams = {
   state: string;
   email: Email;
   now: Date;
-};
-
-export type EmailAuthCodeUrlQueryParams = OAuthSuccessLoginParams & {
-  email: Email;
 };
 
 export const makeGenerateEmailAuthCodeUrl =

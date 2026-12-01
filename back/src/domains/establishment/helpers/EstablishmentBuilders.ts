@@ -581,10 +581,3 @@ export const boulangerOffer = new OfferEntityBuilder()
   .withAppellationCode("11573")
   .withRomeLabel("Boulangerie - viennoiserie")
   .build();
-
-export const boulangerAssistantOffer = new OfferEntityBuilder()
-  .withRomeCode("D1102")
-  .withAppellationLabel("Boulanger / Boulangère assistant de l'enfer!!!")
-  .withAppellationCode("00666")
-  .withRomeLabel("Boulangerie - viennoiserie")
-  .build();

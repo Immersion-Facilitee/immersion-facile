@@ -10,10 +10,6 @@ import {
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
 import type { GetPaginatedDiscussionsForUserParams } from "../../ports/DiscussionRepository";
 
-export type GetDiscussionsForUser = ReturnType<
-  typeof makeGetDiscussionsForUser
->;
-
 export const makeGetDiscussionsForUser = useCaseBuilder("GetDiscussionsForUser")
   .withInput<FlatGetPaginatedDiscussionsParams>(
     flatGetPaginatedDiscussionsParamsSchema,

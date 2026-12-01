@@ -12,8 +12,6 @@ import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../useCaseBuilder";
 import type { DashboardGateway } from "../port/DashboardGateway";
 
-export type GetDashboardUrl = ReturnType<typeof makeGetDashboardUrl>;
-
 export const makeGetDashboardUrl = useCaseBuilder("GetDashboardUrl")
   .notTransactional()
   .withInput<GetDashboardParams>(getDashboardParams)

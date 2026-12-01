@@ -1,8 +1,4 @@
-import type {
-  AbsoluteUrl,
-  DateString,
-  ZodSchemaWithInputMatchingOutput,
-} from "shared";
+import type { DateString, ZodSchemaWithInputMatchingOutput } from "shared";
 import { z } from "zod";
 import type { OAuthNonce } from "../../../connected-user/entities/OngoingOAuth";
 import type { BearerToken } from "../../dto/BearerToken";
@@ -90,10 +86,3 @@ export const ftConnectAccessTokenHeadersSchema: ZodSchemaWithInputMatchingOutput
       "Content-Type": z.literal("application/x-www-form-urlencoded"),
     })
     .loose();
-
-export type FtConnectOauthConfig = {
-  franceTravailClientId: string;
-  franceTravailClientSecret: string;
-  immersionFacileBaseUrl: AbsoluteUrl;
-  ftAuthCandidatUrl: AbsoluteUrl;
-};

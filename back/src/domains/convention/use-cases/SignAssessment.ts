@@ -13,8 +13,6 @@ import {
   throwIfConventionArchivedAndUserIsNotAdmin,
 } from "../entities/Convention";
 
-export type SignAssessment = ReturnType<typeof makeSignAssessment>;
-
 export const makeSignAssessment = useCaseBuilder("SignAssessment")
   .withInput(signAssessmentRequestDtoSchema)
   .withOutput<void>()
