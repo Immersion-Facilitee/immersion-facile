@@ -1,3 +1,4 @@
+import type { AddressDto, CommuneInseeCode } from "../address/address.dto";
 import type {
   BusinessAddress,
   BusinessName,
@@ -36,6 +37,20 @@ export type SiretEstablishmentDto = {
   // true if the office is currently open for business.
   isOpen: boolean;
   isAlreadySaved: boolean;
+  nafDto?: NafDto;
+  numberEmployeesRange: NumberEmployeesRange;
+};
+
+export type DiffusionStatus = "diffusible" | "partiallyDiffusible";
+
+export type InseeEstablishmentDto = {
+  siret: SiretDto;
+  businessName: BusinessName;
+  commercialName?: BusinessName;
+  address: AddressDto;
+  communeInseeCode: CommuneInseeCode;
+  diffusionStatus: DiffusionStatus;
+  isOpen: boolean;
   nafDto?: NafDto;
   numberEmployeesRange: NumberEmployeesRange;
 };
