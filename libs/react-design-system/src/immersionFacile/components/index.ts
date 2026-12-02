@@ -15,6 +15,7 @@ export * from "./crisp-chat";
 export * from "./discussion-content-container";
 export * from "./discussion-exchanges-container";
 export * from "./document";
+export * from "./empty-state";
 export * from "./error-notifications";
 export * from "./exchange-message";
 export * from "./field";
