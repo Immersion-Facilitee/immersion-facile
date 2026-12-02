@@ -364,10 +364,21 @@ export const DiscussionDetails = (
     useState<boolean>(false);
   const { isLayoutDesktop } = useLayout();
 
-  const [_firstExchange, ...restSortedExchanges] = [
-    ...discussion.exchanges,
-  ].sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
-  const shouldShowFullSummary = restSortedExchanges.length === 0;
+  const sortedExchanges = [...discussion.exchanges].sort(
+    (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+  );
+  const exchangesAfterApplication =
+    discussion.contactMode === "EMAIL"
+      ? sortedExchanges.slice(1)
+      : sortedExchanges;
+  const shouldShowFullSummary = exchangesAfterApplication.length === 0;
+  const hasEstablishmentSentMessage = discussion.exchanges.some(
+    (exchange) => exchange.sender === "establishment",
+  );
+  const shouldShowBeneficiaryGuideInAside =
+    viewer === "potentialBeneficiary" &&
+    hasEstablishmentSentMessage &&
+    isLayoutDesktop;
 
   const saveConventionDraftThenRedirectRequested = ({
     conventionDraft,
@@ -413,6 +424,28 @@ export const DiscussionDetails = (
     viewer,
   });
   const isDiscussionRejected = discussion.status === "REJECTED";
+
+  const discussionExchanges = (
+    <DiscussionExchangesContainer
+      exchangesComponent={
+        exchangesAfterApplication.length > 0 && (
+          <DiscussionExchangesList
+            sortedExchanges={exchangesAfterApplication}
+            potentialBeneficiary={discussion.potentialBeneficiary}
+            viewer={viewer}
+          />
+        )
+      }
+      exchangeFormComponent={
+        !isDiscussionRejected && (
+          <DiscussionExchangeMessageForm
+            discussionId={discussion.id}
+            viewer={viewer}
+          />
+        )
+      }
+    />
+  );
 
   return (
     <>
@@ -619,39 +652,13 @@ export const DiscussionDetails = (
         )}
 
       <DiscussionContentContainer
-        content={match(discussion.contactMode)
-          .with("EMAIL", () => (
-            <>
-              {shouldShowFullSummary && (
-                <DiscussionSummary
-                  displayMode="full"
-                  discussion={discussion}
-                  viewer={viewer}
-                />
-              )}
-              <DiscussionExchangesContainer
-                exchangesComponent={
-                  restSortedExchanges.length > 0 && (
-                    <DiscussionExchangesList
-                      sortedExchanges={restSortedExchanges}
-                      potentialBeneficiary={discussion.potentialBeneficiary}
-                      viewer={viewer}
-                    />
-                  )
-                }
-                exchangeFormComponent={
-                  !isDiscussionRejected && (
-                    <DiscussionExchangeMessageForm
-                      discussionId={discussion.id}
-                      viewer={viewer}
-                    />
-                  )
-                }
-              />
-            </>
-          ))
-          .with(P.union("PHONE", "IN_PERSON"), (contactMode) =>
-            viewer === "potentialBeneficiary" ? (
+        content={match({ viewer, contactMode: discussion.contactMode })
+          .with(
+            {
+              viewer: "potentialBeneficiary",
+              contactMode: P.union("PHONE", "IN_PERSON"),
+            },
+            ({ contactMode }) => (
               <>
                 <Feedback
                   topics={["dashboard-discussion-contact-info"]}
@@ -663,18 +670,27 @@ export const DiscussionDetails = (
                   }
                   contactMode={contactMode}
                 />
-                <BeneficiaryGuideInformation contactMode={contactMode} />
+                {hasEstablishmentSentMessage && (
+                  <div className={fr.cx("fr-mt-2w")}>{discussionExchanges}</div>
+                )}
+                {!shouldShowBeneficiaryGuideInAside && (
+                  <BeneficiaryGuideInformation contactMode={contactMode} />
+                )}
               </>
-            ) : (
-              !isDiscussionRejected && (
-                <DiscussionExchangeMessageForm
-                  viewer="establishment"
-                  discussionId={discussion.id}
-                />
-              )
             ),
           )
-          .exhaustive()}
+          .otherwise(() => (
+            <>
+              {shouldShowFullSummary && (
+                <DiscussionSummary
+                  displayMode="full"
+                  discussion={discussion}
+                  viewer={viewer}
+                />
+              )}
+              {discussionExchanges}
+            </>
+          ))}
         aside={
           <>
             {match({ viewer, shouldShowFullSummary })
@@ -709,6 +725,13 @@ export const DiscussionDetails = (
                 <ButtonsGroup buttons={discussionActionsButtons} />
               </BorderedSection>
             )}
+
+            {shouldShowBeneficiaryGuideInAside &&
+              discussion.contactMode !== "EMAIL" && (
+                <BeneficiaryGuideInformation
+                  contactMode={discussion.contactMode}
+                />
+              )}
           </>
         }
         className={fr.cx("fr-mt-md-2w", "fr-mt-1w")}
