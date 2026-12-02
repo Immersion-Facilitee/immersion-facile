@@ -69,7 +69,6 @@ export const ConventionConfirmationPage = ({
   route,
 }: ConventionConfirmationPageProps) => {
   const { conventionId, hasRightsOnConventionAfterUpdate } = route.params;
-  //const showNotificationInfo = hasRightsOnConventionAfterUpdate !== false;
   const { copyButtonIsDisabled, copyButtonLabel, onCopyButtonClick } =
     useCopyButton("Copier l'identifiant");
   const isValidConventionId = useMemo(
