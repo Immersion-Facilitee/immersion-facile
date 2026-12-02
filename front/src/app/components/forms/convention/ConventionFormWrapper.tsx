@@ -689,7 +689,9 @@ const getRouteToRedirectAfterSubmit = ({
         userRolesOnUpdatedConvention: P.when(
           (roles) =>
             roles.every((role) => !isSignatory(role)) &&
-            !roles.includes("establishment-tutor"),
+            !roles.includes("establishment-tutor") &&
+            !roles.includes("back-office") &&
+            intersection(roles, agencyModifierRoles).length === 0,
         ),
         fetchedConvention: { id: P.string },
       },
