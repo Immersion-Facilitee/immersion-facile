@@ -72,7 +72,9 @@ export interface Database {
   public_naf_rev2_niveaux: PublicNafRev2Niveaux;
   public_naf_rev2_sections: PublicNafRev2Sections;
   public_naf_rev2_sous_classes: PublicNafRev2SousClasses;
+  public_macro_competences_data: PublicMacroCompetencesData;
   public_romes_data: PublicRomesData;
+  public_romes_macro_competences: PublicRomesMacroCompetences;
   searches_made__appellation_code: SearchesMadeAppellationCode;
   searches_made__naf_code: SearchesMadeNafCode;
   searches_made: SearchesMade;
@@ -574,6 +576,17 @@ interface PublicRomesData {
   code_rome: string;
   libelle_rome: string;
   libelle_rome_tsvector: string | null;
+}
+
+interface PublicMacroCompetencesData {
+  code: string;
+  libelle: string;
+  type: string;
+}
+
+interface PublicRomesMacroCompetences {
+  code_rome: string;
+  code_macro_competence: string;
 }
 
 interface EstablishmentsLocationPositions {

@@ -17,6 +17,7 @@ import {
   remoteWorkModes,
 } from "shared";
 import { AppellationAutocomplete } from "src/app/components/forms/autocomplete/AppellationAutocomplete";
+import { OfferSkillsFields } from "src/app/components/forms/establishment/sections/offer/OfferSkillsFields";
 import type { Mode } from "src/app/routes/routes.hooks";
 import { appellationSlice } from "src/core-logic/domain/appellation/appellation.slice";
 
@@ -231,6 +232,33 @@ export const OfferFields = <T extends CurrentOffer>({
                 ? "La description des activités semble invalide"
                 : undefined
             }
+          />
+        </Accordion>
+        <Accordion
+          id={ids.skillsAccordion}
+          label={
+            <AccordionLabel
+              title="3. Compétences et qualités attendues"
+              badge={
+                <OfferSectionStatusBadge
+                  isRequired={false}
+                  isCompleted={
+                    !!offer.savoirFaire?.length || !!offer.savoirEtre?.length
+                  }
+                />
+              }
+            />
+          }
+        >
+          <OfferSkillsFields
+            noSkillsCheckboxId={ids.noSkillsCheckbox}
+            savoirFaireSelectId={ids.savoirFaireSelect}
+            savoirEtreSelectId={ids.savoirEtreSelect}
+            skills={{
+              savoirFaire: offer.savoirFaire,
+              savoirEtre: offer.savoirEtre,
+            }}
+            onSkillsChange={(skills) => onOfferChange({ ...offer, ...skills })}
           />
         </Accordion>
       </div>

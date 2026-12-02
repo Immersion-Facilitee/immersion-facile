@@ -32,9 +32,17 @@ export type WithImmersionActivities = {
   immersionActivities?: ImmersionActivities;
 };
 
+export const maxOfferSkills = 3;
+
+export type OfferSkills = {
+  savoirFaire?: string[];
+  savoirEtre?: string[];
+};
+
 export type EstablishmentFormOffer = AppellationAndRomeDto &
   WithRemoteWorkMode &
-  WithImmersionActivities;
+  WithImmersionActivities &
+  OfferSkills;
 
 const contactModes = ["EMAIL", "PHONE", "IN_PERSON"] as const;
 export type ContactMode = (typeof contactModes)[number];

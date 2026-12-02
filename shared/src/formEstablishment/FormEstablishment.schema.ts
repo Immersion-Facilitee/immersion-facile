@@ -43,6 +43,7 @@ import type {
   FormEstablishmentDto,
   FormEstablishmentSource,
   FormEstablishmentUserRight,
+  OfferSkills,
   SiretAdditionFailure,
   WithFormEstablishmentDto,
   WithImmersionActivities,
@@ -50,6 +51,7 @@ import type {
 import {
   establishmentUserRightStatuses,
   fitForDisabledWorkersOptions,
+  maxOfferSkills,
 } from "./FormEstablishment.dto";
 
 export const defaultMaxContactsPerMonth = 6;
@@ -143,10 +145,20 @@ export const immersionActivitiesShape = {
 export const withImmersionActivitiesSchema: ZodSchemaWithInputMatchingOutput<WithImmersionActivities> =
   z.object(immersionActivitiesShape);
 
+const offerSkillsSchema: ZodSchemaWithInputMatchingOutput<OfferSkills> =
+  z.object({
+    savoirFaire: z
+      .array(zStringMinLength1Max255)
+      .max(maxOfferSkills)
+      .optional(),
+    savoirEtre: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
+  });
+
 export const establishmentFormOfferSchema: ZodSchemaWithInputMatchingOutput<EstablishmentFormOffer> =
   appellationAndRomeDtoSchema
     .and(withRemoteWorkModeSchema)
-    .and(withImmersionActivitiesSchema);
+    .and(withImmersionActivitiesSchema)
+    .and(offerSkillsSchema);
 
 export const formEstablishmentPendingUserRightSchema =
   formEstablishmentUserRightSchema.and(
