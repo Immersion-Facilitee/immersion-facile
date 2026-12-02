@@ -269,11 +269,14 @@ const EstablishmentDiscussionTable = ({
   return (
     <RichTable
       headers={establishmentDiscussionTableHeaders}
-      emptyStateMessage={
-        filtersAreEmpty
+      emptyStateMessage={{
+        title: filtersAreEmpty
           ? "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise."
-          : "Aucune candidature trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
-      }
+          : "Aucune candidature trouvée avec ces filtres.",
+        description: filtersAreEmpty
+          ? undefined
+          : "Vous pouvez modifier les filtres pour élargir votre recherche.",
+      }}
       className={fr.cx("fr-mt-4w")}
       isLoading={isLoading}
       label={"Listing des candidatures"}
@@ -463,11 +466,14 @@ const BeneficiaryDiscussionTable = ({
   return (
     <RichTable
       headers={beneficiaryDiscussionTableHeaders}
-      emptyStateMessage={
-        filtersAreEmpty
+      emptyStateMessage={{
+        title: filtersAreEmpty
           ? "Nous n'avons pas trouvé de candidatures envoyées avec votre adresse email."
-          : "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
-      }
+          : "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres",
+        description: filtersAreEmpty
+          ? undefined
+          : "Vous pouvez modifier les filtres pour élargir votre recherche.",
+      }}
       isLoading={isLoading}
       hasViewSwitch={true}
       gridData={discussions.map((discussion) => ({
