@@ -652,21 +652,13 @@ export const DiscussionDetails = (
         )}
 
       <DiscussionContentContainer
-        content={match(discussion.contactMode)
-          .with("EMAIL", () => (
-            <>
-              {shouldShowFullSummary && (
-                <DiscussionSummary
-                  displayMode="full"
-                  discussion={discussion}
-                  viewer={viewer}
-                />
-              )}
-              {discussionExchanges}
-            </>
-          ))
-          .with(P.union("PHONE", "IN_PERSON"), (contactMode) =>
-            viewer === "potentialBeneficiary" ? (
+        content={match({ viewer, contactMode: discussion.contactMode })
+          .with(
+            {
+              viewer: "potentialBeneficiary",
+              contactMode: P.union("PHONE", "IN_PERSON"),
+            },
+            ({ contactMode }) => (
               <>
                 <Feedback
                   topics={["dashboard-discussion-contact-info"]}
@@ -685,11 +677,20 @@ export const DiscussionDetails = (
                   <BeneficiaryGuideInformation contactMode={contactMode} />
                 )}
               </>
-            ) : (
-              discussionExchanges
             ),
           )
-          .exhaustive()}
+          .otherwise(() => (
+            <>
+              {shouldShowFullSummary && (
+                <DiscussionSummary
+                  displayMode="full"
+                  discussion={discussion}
+                  viewer={viewer}
+                />
+              )}
+              {discussionExchanges}
+            </>
+          ))}
         aside={
           <>
             {match({ viewer, shouldShowFullSummary })
