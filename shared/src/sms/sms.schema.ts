@@ -29,6 +29,7 @@ const smsTemplateKindSchema: ZodSchemaWithInputMatchingOutput<SmsTemplateKind> =
     "ReminderForSignatories",
     "ReminderForAssessment",
     "ReminderForAssessmentSignature",
+    "RequestOtpCode",
     "HelloWorld",
   ]);
 
