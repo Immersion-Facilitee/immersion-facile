@@ -164,9 +164,10 @@ const getEstablishmentNoConventionFoundMessage = (
   search: string | undefined,
 ): RichTableProps["emptyStateMessage"] =>
   match(search)
-    .with(P.string.minLength(1), (search) => ({
-      title: `Aucune convention trouvée pour la recherche « ${search} »`,
-      description: "Vous pouvez modifier votre recherche pour l'élargir.",
+    .with(P.string.minLength(1), () => ({
+      title: "Aucune convention ne correspond à vos critères",
+      description:
+        "Vérifiez l'orthographe ou modifiez vos critères de recherche.",
     }))
     .otherwise(() => ({ title: "Nous n'avons pas trouvé de convention" }));
 
