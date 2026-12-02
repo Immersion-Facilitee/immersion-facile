@@ -372,6 +372,13 @@ export const DiscussionDetails = (
       ? sortedExchanges.slice(1)
       : sortedExchanges;
   const shouldShowFullSummary = exchangesAfterApplication.length === 0;
+  const hasEstablishmentSentMessage = discussion.exchanges.some(
+    (exchange) => exchange.sender === "establishment",
+  );
+  const shouldShowBeneficiaryGuideInAside =
+    viewer === "potentialBeneficiary" &&
+    hasEstablishmentSentMessage &&
+    isLayoutDesktop;
 
   const saveConventionDraftThenRedirectRequested = ({
     conventionDraft,
@@ -671,7 +678,12 @@ export const DiscussionDetails = (
                   }
                   contactMode={contactMode}
                 />
-                <BeneficiaryGuideInformation contactMode={contactMode} />
+                {hasEstablishmentSentMessage && (
+                  <div className={fr.cx("fr-mt-2w")}>{discussionExchanges}</div>
+                )}
+                {!shouldShowBeneficiaryGuideInAside && (
+                  <BeneficiaryGuideInformation contactMode={contactMode} />
+                )}
               </>
             ) : (
               discussionExchanges
@@ -712,6 +724,13 @@ export const DiscussionDetails = (
                 <ButtonsGroup buttons={discussionActionsButtons} />
               </BorderedSection>
             )}
+
+            {shouldShowBeneficiaryGuideInAside &&
+              discussion.contactMode !== "EMAIL" && (
+                <BeneficiaryGuideInformation
+                  contactMode={discussion.contactMode}
+                />
+              )}
           </>
         }
         className={fr.cx("fr-mt-md-2w", "fr-mt-1w")}
