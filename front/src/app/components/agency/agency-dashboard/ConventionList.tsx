@@ -225,8 +225,12 @@ export const ConventionList = () => {
               label={"Listing des conventions"}
               emptyStateMessage={
                 filtersAreEmpty
-                  ? "Nous n'avons pas trouvé de convention."
-                  : "Aucune convention trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
+                  ? { title: "Nous n'avons pas trouvé de convention" }
+                  : {
+                      title: "Aucune convention trouvée avec ces filtres",
+                      description:
+                        "Vous pouvez modifier les filtres pour élargir votre recherche.",
+                    }
               }
               hasViewSwitch={false}
               tableData={conventions.map((convention) => [
@@ -417,6 +421,9 @@ export const ConventionList = () => {
                 onSubmit: () => onSubmit(),
               }}
               searchBar={{
+                clearSearchButtonId:
+                  domElementIds.agencyDashboardMain
+                    .conventionListClearSearchButton,
                 label: "Rechercher",
                 hintText:
                   "Astuce : saisir un nom de conseiller dans la recherche permet d’afficher uniquement ses conventions.",

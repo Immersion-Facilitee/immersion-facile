@@ -100,6 +100,9 @@ export const BeneficiaryConventionList = (): React.ReactNode => {
           )}
           emptyStateMessage={noConventionFoundWithFiltersMessage}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.beneficiaryDashboardConventions
+                .conventionListClearSearchButton,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID, entreprise, email, etc.)",
@@ -177,8 +180,12 @@ export const BeneficiaryConventionList = (): React.ReactNode => {
   );
 };
 
-const noConventionFoundWithFiltersMessage =
-  "Aucune convention trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche";
+const noConventionFoundWithFiltersMessage: RichTableProps["emptyStateMessage"] =
+  {
+    title: "Aucune convention trouvée avec ces filtres",
+    description:
+      "Vous pouvez modifier les filtres pour élargir votre recherche.",
+  };
 
 const beneficiaryConventionTableHeaders: RichTableProps["headers"] = [
   { content: "Entreprise" },

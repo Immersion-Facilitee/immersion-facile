@@ -115,6 +115,8 @@ export const AdminEventListSection = (): React.ReactNode => {
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.adminEvents.eventListClearSearchButton,
             label: "Rechercher",
             placeholder: "ID de convention, ID d'agence ou SIRET",
             hintText:
@@ -123,8 +125,12 @@ export const AdminEventListSection = (): React.ReactNode => {
           }}
           emptyStateMessage={
             hasSearch
-              ? `Aucun événement trouvé pour « ${filters.search} ».`
-              : "Saisissez un identifiant ou un SIRET complet pour afficher les événements correspondants."
+              ? { title: `Aucun événement trouvé pour « ${filters.search} »` }
+              : {
+                  title: "Aucun événement à afficher",
+                  description:
+                    "Saisissez un identifiant ou un SIRET complet pour afficher les événements correspondants.",
+                }
           }
           headers={[
             { content: "Date" },

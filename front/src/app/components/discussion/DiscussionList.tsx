@@ -271,8 +271,15 @@ const EstablishmentDiscussionTable = ({
       headers={establishmentDiscussionTableHeaders}
       emptyStateMessage={
         filtersAreEmpty
-          ? "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise."
-          : "Aucune candidature trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
+          ? {
+              title:
+                "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise",
+            }
+          : {
+              title: "Aucune candidature ne correspond à vos critères",
+              description:
+                "Vérifiez l'orthographe ou modifiez vos critères de recherche.",
+            }
       }
       className={fr.cx("fr-mt-4w")}
       isLoading={isLoading}
@@ -402,6 +409,9 @@ const EstablishmentDiscussionTable = ({
         },
       }}
       searchBar={{
+        clearSearchButtonId:
+          domElementIds.establishmentDashboardDiscussions
+            .discussionListClearSearchButton,
         label: "Rechercher",
         placeholder: "Rechercher",
         onSubmit: (query: string) => {
@@ -465,8 +475,16 @@ const BeneficiaryDiscussionTable = ({
       headers={beneficiaryDiscussionTableHeaders}
       emptyStateMessage={
         filtersAreEmpty
-          ? "Nous n'avons pas trouvé de candidatures envoyées avec votre adresse email."
-          : "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
+          ? {
+              title:
+                "Nous n'avons pas trouvé de candidatures envoyées avec votre adresse email",
+            }
+          : {
+              title:
+                "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres",
+              description:
+                "Vous pouvez modifier les filtres pour élargir votre recherche.",
+            }
       }
       isLoading={isLoading}
       hasViewSwitch={true}

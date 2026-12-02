@@ -99,6 +99,8 @@ export const AgencyRightsTable = ({
   const jsxContent = (
     <>
       <ResponsiveTable
+        isEmptyStateDisplayed={agencyRights.length === 0}
+        emptyState={{ title: "Aucun organisme trouvé" }}
         headers={[
           "Organisme",
           "Type",

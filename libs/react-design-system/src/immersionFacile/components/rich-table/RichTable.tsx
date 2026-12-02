@@ -18,6 +18,7 @@ import {
 import { useStyles } from "tss-react/dsfr";
 import { useDebounce, useLayout, useScrollTo } from "../../hooks";
 import { BorderedSection } from "../bordered-section";
+import { EmptyState, type EmptyStateProps } from "../empty-state";
 import { Loader } from "../loader";
 import { ResponsiveTable } from "../responsive-table";
 import { RichDropdown, type RichDropdownProps } from "../rich-dropdown";
@@ -49,6 +50,8 @@ export type RichTableHeader = {
   };
 };
 
+type EmptyStateMessage = Omit<EmptyStateProps, "button">;
+
 export type RichTableProps = {
   headers: RichTableHeader[];
   tableData: TableProps["data"];
@@ -60,12 +63,13 @@ export type RichTableProps = {
     label: string;
     placeholder: string;
     hintText?: string;
+    clearSearchButtonId: string;
     onSubmit: (value: string) => void;
   };
   pagination?: PaginationProps;
   isLoading: boolean;
   label: string;
-  emptyStateMessage: ReactNode;
+  emptyStateMessage: EmptyStateMessage;
   className?: string;
 } & (
   | {
@@ -121,6 +125,19 @@ export const RichTable = ({
     ? tableData.length
     : (gridData?.length ?? 0);
   const isEmptyStateDisplayed = !isLoading && displayedItemsCount === 0;
+  const emptyState: EmptyStateProps = {
+    ...emptyStateMessage,
+    button: debouncedSearchValue
+      ? {
+          id: searchBar?.clearSearchButtonId,
+          iconId: "fr-icon-refresh-line",
+          children: "Effacer la recherche",
+          onClick: () => {
+            setSearchValue("");
+          },
+        }
+      : undefined,
+  };
 
   const rootId = useId();
 
@@ -173,6 +190,7 @@ export const RichTable = ({
                   placeholder: searchBar.placeholder,
                   role: "search",
                   name: "search",
+                  value: searchValue,
                   onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
                     setSearchValue(event.target.value);
                   },
@@ -236,15 +254,14 @@ export const RichTable = ({
           </div>
         )}
       </header>
-      {isEmptyStateDisplayed && (
-        <p className={fr.cx("fr-mt-2w")}>{emptyStateMessage}</p>
-      )}
-      {!isEmptyStateDisplayed && isTableViewDisplayed && (
+      {isTableViewDisplayed && (
         <ResponsiveTable
           ref={tableRef}
           headers={headersWithControls}
           data={tableData}
           bordered={false}
+          isEmptyStateDisplayed={isEmptyStateDisplayed}
+          emptyState={emptyState}
         />
       )}
       {!isEmptyStateDisplayed && hasViewSwitch && !isTableViewDisplayed && (
@@ -293,7 +310,12 @@ export const RichTable = ({
           ))}
         </div>
       )}
-      {pagination && <Pagination {...pagination} />}
+      {isEmptyStateDisplayed && hasViewSwitch && !isTableViewDisplayed && (
+        <div className={fr.cx("fr-mt-2w", "fr-mb-2w")}>
+          <EmptyState {...emptyState} />
+        </div>
+      )}
+      {!isEmptyStateDisplayed && pagination && <Pagination {...pagination} />}
     </section>
   );
 };

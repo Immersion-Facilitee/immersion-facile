@@ -102,6 +102,9 @@ export const EstablishmentConventionList = ({
           )}
           tableData={toEstablishmentConventionTableData(conventions)}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.establishmentDashboardConventions
+                .conventionListClearSearchButton,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID de convention, nom, prénom, email, SIRET, ... )",
@@ -159,14 +162,14 @@ const establishmentConventionTableHeaders: RichTableProps["headers"] = [
 
 const getEstablishmentNoConventionFoundMessage = (
   search: string | undefined,
-): string =>
+): RichTableProps["emptyStateMessage"] =>
   match(search)
-    .with(
-      P.string.minLength(1),
-      (search) =>
-        `Aucune convention trouvée pour la recherche « ${search} », vous pouvez modifier votre recherche pour l'élargir.`,
-    )
-    .otherwise(() => "Nous n'avons pas trouvé de convention.");
+    .with(P.string.minLength(1), () => ({
+      title: "Aucune convention ne correspond à vos critères",
+      description:
+        "Vérifiez l'orthographe ou modifiez vos critères de recherche.",
+    }))
+    .otherwise(() => ({ title: "Nous n'avons pas trouvé de convention" }));
 
 const toEstablishmentConventionGridData = (
   conventions: EstablishmentUserConventionListDto[],

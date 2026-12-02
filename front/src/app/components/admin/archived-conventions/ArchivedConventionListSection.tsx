@@ -90,20 +90,19 @@ export const ArchivedConventionListSection = () => {
       {isLoading && <Loader />}
       <Feedback topics={[handleFeedbackTopic]} closable />
       <WithFeedbackReplacer topic={feedbackTopic} level="error" />
-      {archivedConventionListToReview !== null &&
-        (archivedConventionListToReview.length > 0 ? (
-          <ResponsiveTable
-            data={archivedConventionListToReview.map((request) =>
-              makeArchivedConventionListLine(request, () => {
-                setSelectedRequest(request);
-                openHandleArchivedConventionRequestModal();
-              }),
-            )}
-            headers={["Demandeur", "Date", "Raison", "Actions"]}
-          />
-        ) : (
-          <p>Il n'y a aucune demande en cours.</p>
-        ))}
+      {archivedConventionListToReview !== null && (
+        <ResponsiveTable
+          isEmptyStateDisplayed={archivedConventionListToReview.length === 0}
+          emptyState={{ title: "Il n'y a aucune demande en cours" }}
+          data={archivedConventionListToReview.map((request) =>
+            makeArchivedConventionListLine(request, () => {
+              setSelectedRequest(request);
+              openHandleArchivedConventionRequestModal();
+            }),
+          )}
+          headers={["Demandeur", "Date", "Raison", "Actions"]}
+        />
+      )}
       {createPortal(
         <HandleArchivedConventionRequestModal
           title="Traiter la demande de désarchivage"

@@ -7,6 +7,7 @@ import {
   type HeadingSectionProps,
   type RichDropdownProps,
   RichTable,
+  type RichTableProps,
 } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
@@ -65,9 +66,10 @@ type AdminConventionListContent = {
   description: string;
   tableLabel: string;
   searchHint: string;
-  emptyResultMessage: string;
+  emptyResultMessage: RichTableProps["emptyStateMessage"];
   maxResultsMessage: string;
   manageConventionButtonId: string;
+  clearSearchButtonId: string;
 };
 
 const searchHintTail = `L'email et le SIRET doivent être complets, les noms peuvent être partiels (${adminConventionListTextFilterMinLength} caractères minimum).`;
@@ -79,11 +81,16 @@ const allConventionsContent: AdminConventionListContent = {
     "Conventions correspondant aux filtres, de la plus récente à la plus ancienne date de la demande.",
   tableLabel: "Liste des conventions",
   searchHint: `Astuce : saisir un nom de conseiller dans la recherche permet d’afficher uniquement ses conventions. Pour une agence, utilisez le filtre Agence. ${searchHintTail}`,
-  emptyResultMessage:
-    "Aucune convention trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche.",
+  emptyResultMessage: {
+    title: "Aucune convention trouvée avec ces filtres",
+    description:
+      "Vous pouvez modifier les filtres pour élargir votre recherche.",
+  },
   maxResultsMessage: `${adminConventionListMaxResults} conventions ou plus : seules les ${adminConventionListMaxResults} plus récentes sont consultables, affinez les filtres pour trouver les plus anciennes.`,
   manageConventionButtonId:
     domElementIds.adminConventions.conventionListManageConventionButton,
+  clearSearchButtonId:
+    domElementIds.adminConventions.conventionListClearSearchButton,
 };
 
 const makeAgencyConventionsContent = (
@@ -95,10 +102,12 @@ const makeAgencyConventionsContent = (
     "Conventions de l'agence, de la plus récente à la plus ancienne date de début.",
   tableLabel: `Liste des conventions de ${agency.name}`,
   searchHint: `Astuce : saisir un nom de conseiller dans la recherche permet d’afficher uniquement ses conventions. ${searchHintTail}`,
-  emptyResultMessage: "Aucune convention trouvée pour cette agence.",
+  emptyResultMessage: { title: "Aucune convention trouvée pour cette agence" },
   maxResultsMessage: `${adminConventionListMaxResults} conventions ou plus : seules les ${adminConventionListMaxResults} plus récentes par date de début sont consultables, affinez la recherche pour trouver les autres.`,
   manageConventionButtonId:
     domElementIds.adminConventions.agencyConventionListManageConventionButton,
+  clearSearchButtonId:
+    domElementIds.adminConventions.agencyConventionListClearSearchButton,
 });
 
 const toAdminConventionListScope = (
@@ -309,6 +318,7 @@ export const AdminConventionListSection = ({
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId: content.clearSearchButtonId,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID, nom, prénom, conseiller, entreprise, email, SIRET)",

@@ -134,6 +134,8 @@ export const AdminAgencyListSection = (): React.ReactNode => {
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.adminAgencies.agencyListClearSearchButton,
             label: "Rechercher",
             placeholder: "Rechercher une agence (nom, SIRET ou ID)",
             hintText: `Le SIRET et l'ID doivent être complets, le nom peut être partiel (${adminAgencyListSearchMinLength} caractères minimum).`,
@@ -143,7 +145,11 @@ export const AdminAgencyListSection = (): React.ReactNode => {
             items: dropdownFilters,
             onSubmit: () => applyFilters(tempFilters, filters.search),
           }}
-          emptyStateMessage="Aucune agence trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
+          emptyStateMessage={{
+            title: "Aucune agence trouvée avec ces filtres",
+            description:
+              "Vous pouvez modifier les filtres pour élargir votre recherche.",
+          }}
           headers={[
             { content: "Agence" },
             { content: "Type d'agence" },

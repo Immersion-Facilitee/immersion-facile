@@ -1163,6 +1163,8 @@ export const domElementIds = {
   establishmentDashboardDiscussions: {
     discussionListMetabaseBackupLink:
       "im-establishment-dashboard-discussions__discussion-list-metabase-backup-link",
+    discussionListClearSearchButton:
+      "im-establishment-dashboard-discussions__discussion-list-clear-search-button",
   },
   magicLinkInterstitial: {
     confirmLoginButton: "im-magic-link-interstitial__confirm-login-button",
@@ -1178,6 +1180,8 @@ export const domElementIds = {
   adminEstablishments: {
     establishmentListEditEstablishmentButton:
       "im-admin-establishments__establishment-list-edit-establishment-button",
+    establishmentListClearSearchButton:
+      "im-admin-establishments__establishment-list-clear-search-button",
   },
   establishmentDashboard: {
     tabContainer: "im-establishment-dashboard__tab-container",
@@ -1246,6 +1250,8 @@ export const domElementIds = {
       manageEstablishmentButton:
         "im-manage-establishment__manage-establishment-button",
       showAllAdminsButton: "im-manage-establishment__show-all-admins-button",
+      establishmentListClearSearchButton:
+        "im-manage-establishment__establishment-list-clear-search-button",
       adminsListModal: "im-manage-establishment__admins-list-modal",
       adminsListModalCloseButton:
         "im-manage-establishment__admins-list-modal-close-button",
@@ -1307,6 +1313,8 @@ export const domElementIds = {
       "im-beneficary-convention-list__no-convention-helpdesk-hint",
     goToConventionButton:
       "im-beneficiary-convention-list__see-convention-button",
+    conventionListClearSearchButton:
+      "im-beneficiary-convention-list__clear-search-button",
     unarchiveConventionButton:
       "im-beneficiary-convention-list__unarchive-convention-button",
     login: {
@@ -1390,6 +1398,8 @@ export const domElementIds = {
   },
   adminAgencies: {
     agencyListFilterDropdown: "im-admin-agencies__agency-list-filter-dropdown",
+    agencyListClearSearchButton:
+      "im-admin-agencies__agency-list-clear-search-button",
     agencyListEditAgencyButton:
       "im-admin-agencies__agency-list-edit-agency-button",
   },
@@ -1404,6 +1414,10 @@ export const domElementIds = {
       "im-admin-conventions__convention-list-metabase-backup-link",
     agencyConventionListManageConventionButton:
       "im-admin-conventions__agency-convention-list-manage-convention-button",
+    conventionListClearSearchButton:
+      "im-admin-conventions__convention-list-clear-search-button",
+    agencyConventionListClearSearchButton:
+      "im-admin-conventions__agency-convention-list-clear-search-button",
     handleArchivedConventionRequestButton:
       "im-admin-conventions__handle-archived-convention-request-button",
     handleArchivedConventionRequestModal:
@@ -1419,6 +1433,8 @@ export const domElementIds = {
     eventListTriggeredByUserLink:
       "im-admin-events__event-list-triggered-by-user-link",
     eventDetailsModal: "im-admin-events__event-details-modal",
+    eventListClearSearchButton:
+      "im-admin-events__event-list-clear-search-button",
   },
   adminUsers: {},
   adminNotifications: {},
@@ -1441,6 +1457,8 @@ export const domElementIds = {
       "im-agency-dashboard-main__convention-list-metabase-export-link",
     broadcastErrorConventionListMetabaseExportLink:
       "im-agency-dashboard-main__broadcast-error-convention-list-metabase-export-link",
+    conventionListClearSearchButton:
+      "im-agency-dashboard-main__convention-list-clear-search-button",
   },
   agencyDashboardOnboarding: {},
   statsEstablishmentDetails: {},
@@ -1459,6 +1477,8 @@ export const domElementIds = {
   establishmentDashboardConventions: {
     goToConventionButton:
       "im-establishment-dashboard-conventions__see-convention-button",
+    conventionListClearSearchButton:
+      "im-establishment-dashboard-conventions__convention-list-clear-search-button",
     unarchiveConventionButton:
       "im-establishment-dashboard-conventions__unarchive-convention-button",
     conventionListMetabaseExportLink:
