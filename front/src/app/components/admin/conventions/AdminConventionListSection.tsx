@@ -69,6 +69,7 @@ type AdminConventionListContent = {
   emptyResultMessage: RichTableProps["emptyStateMessage"];
   maxResultsMessage: string;
   manageConventionButtonId: string;
+  clearSearchButtonId: string;
 };
 
 const searchHintTail = `L'email et le SIRET doivent être complets, les noms peuvent être partiels (${adminConventionListTextFilterMinLength} caractères minimum).`;
@@ -88,6 +89,8 @@ const allConventionsContent: AdminConventionListContent = {
   maxResultsMessage: `${adminConventionListMaxResults} conventions ou plus : seules les ${adminConventionListMaxResults} plus récentes sont consultables, affinez les filtres pour trouver les plus anciennes.`,
   manageConventionButtonId:
     domElementIds.adminConventions.conventionListManageConventionButton,
+  clearSearchButtonId:
+    domElementIds.adminConventions.conventionListClearSearchButton,
 };
 
 const makeAgencyConventionsContent = (
@@ -103,6 +106,8 @@ const makeAgencyConventionsContent = (
   maxResultsMessage: `${adminConventionListMaxResults} conventions ou plus : seules les ${adminConventionListMaxResults} plus récentes par date de début sont consultables, affinez la recherche pour trouver les autres.`,
   manageConventionButtonId:
     domElementIds.adminConventions.agencyConventionListManageConventionButton,
+  clearSearchButtonId:
+    domElementIds.adminConventions.agencyConventionListClearSearchButton,
 });
 
 const toAdminConventionListScope = (
@@ -313,6 +318,7 @@ export const AdminConventionListSection = ({
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId: content.clearSearchButtonId,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID, nom, prénom, conseiller, entreprise, email, SIRET)",

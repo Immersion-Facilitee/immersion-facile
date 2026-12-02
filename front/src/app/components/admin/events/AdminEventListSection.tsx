@@ -115,6 +115,8 @@ export const AdminEventListSection = (): React.ReactNode => {
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.adminEvents.eventListClearSearchButton,
             label: "Rechercher",
             placeholder: "ID de convention, ID d'agence ou SIRET",
             hintText:

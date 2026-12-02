@@ -134,6 +134,8 @@ export const AdminAgencyListSection = (): React.ReactNode => {
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.adminAgencies.agencyListClearSearchButton,
             label: "Rechercher",
             placeholder: "Rechercher une agence (nom, SIRET ou ID)",
             hintText: `Le SIRET et l'ID doivent être complets, le nom peut être partiel (${adminAgencyListSearchMinLength} caractères minimum).`,

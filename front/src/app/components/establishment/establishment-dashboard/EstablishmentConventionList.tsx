@@ -102,6 +102,9 @@ export const EstablishmentConventionList = ({
           )}
           tableData={toEstablishmentConventionTableData(conventions)}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.establishmentDashboardConventions
+                .conventionListClearSearchButton,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID de convention, nom, prénom, email, SIRET, ... )",
