@@ -159,14 +159,13 @@ const establishmentConventionTableHeaders: RichTableProps["headers"] = [
 
 const getEstablishmentNoConventionFoundMessage = (
   search: string | undefined,
-): string =>
+): RichTableProps["emptyStateMessage"] =>
   match(search)
-    .with(
-      P.string.minLength(1),
-      (search) =>
-        `Aucune convention trouvée pour la recherche « ${search} », vous pouvez modifier votre recherche pour l'élargir.`,
-    )
-    .otherwise(() => "Nous n'avons pas trouvé de convention.");
+    .with(P.string.minLength(1), (search) => ({
+      title: `Aucune convention trouvée pour la recherche « ${search} »`,
+      description: "Vous pouvez modifier votre recherche pour l'élargir.",
+    }))
+    .otherwise(() => ({ title: "Nous n'avons pas trouvé de convention" }));
 
 const toEstablishmentConventionGridData = (
   conventions: EstablishmentUserConventionListDto[],

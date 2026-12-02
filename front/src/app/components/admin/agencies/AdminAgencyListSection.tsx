@@ -143,7 +143,11 @@ export const AdminAgencyListSection = (): React.ReactNode => {
             items: dropdownFilters,
             onSubmit: () => applyFilters(tempFilters, filters.search),
           }}
-          emptyStateMessage="Aucune agence trouvée avec ces filtres, vous pouvez modifier les filtres pour élargir votre recherche."
+          emptyStateMessage={{
+            title: "Aucune agence trouvée avec ces filtres",
+            description:
+              "Vous pouvez modifier les filtres pour élargir votre recherche.",
+          }}
           headers={[
             { content: "Agence" },
             { content: "Type d'agence" },

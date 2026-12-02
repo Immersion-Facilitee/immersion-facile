@@ -146,30 +146,28 @@ export const AgencyAdminUsersToReview = () => {
             )}
           />
         )}
-        {usersToReview.length > 0 ? (
-          <ResponsiveTable
-            headers={["Utilisateur", "Organisme demandé", "Actions"]}
-            data={usersToReview.map((userToReview) =>
-              TableLine({
-                userToReview,
-                onActionClick: (param: ReviewActionProps) => {
-                  setReviewActionProps(param);
-                  if (param.action === "register") {
-                    dispatch(
-                      fetchAgencySlice.actions.fetchAgencyUsersRequested({
-                        agencyId: userToReview.agency.id,
-                        feedbackTopic: "agency-user-for-dashboard",
-                      }),
-                    );
-                  }
-                  openUserRegistrationToAgencyModal();
-                },
-              }),
-            )}
-          />
-        ) : (
-          <p>Il n'y a aucune demande en cours.</p>
-        )}
+        <ResponsiveTable
+          isEmptyStateDisplayed={usersToReview.length === 0}
+          emptyState={{ title: "Il n'y a aucune demande en cours" }}
+          headers={["Utilisateur", "Organisme demandé", "Actions"]}
+          data={usersToReview.map((userToReview) =>
+            TableLine({
+              userToReview,
+              onActionClick: (param: ReviewActionProps) => {
+                setReviewActionProps(param);
+                if (param.action === "register") {
+                  dispatch(
+                    fetchAgencySlice.actions.fetchAgencyUsersRequested({
+                      agencyId: userToReview.agency.id,
+                      feedbackTopic: "agency-user-for-dashboard",
+                    }),
+                  );
+                }
+                openUserRegistrationToAgencyModal();
+              },
+            }),
+          )}
+        />
       </HeadingSection>
       {createPortal(
         <UserRegistrationToAgencyModal title="Rattacher un utilisateur à un organisme">
