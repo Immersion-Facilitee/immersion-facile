@@ -364,10 +364,14 @@ export const DiscussionDetails = (
     useState<boolean>(false);
   const { isLayoutDesktop } = useLayout();
 
-  const [_firstExchange, ...restSortedExchanges] = [
-    ...discussion.exchanges,
-  ].sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
-  const shouldShowFullSummary = restSortedExchanges.length === 0;
+  const sortedExchanges = [...discussion.exchanges].sort(
+    (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+  );
+  const exchangesAfterApplication =
+    discussion.contactMode === "EMAIL"
+      ? sortedExchanges.slice(1)
+      : sortedExchanges;
+  const shouldShowFullSummary = exchangesAfterApplication.length === 0;
 
   const saveConventionDraftThenRedirectRequested = ({
     conventionDraft,
@@ -631,9 +635,9 @@ export const DiscussionDetails = (
               )}
               <DiscussionExchangesContainer
                 exchangesComponent={
-                  restSortedExchanges.length > 0 && (
+                  exchangesAfterApplication.length > 0 && (
                     <DiscussionExchangesList
-                      sortedExchanges={restSortedExchanges}
+                      sortedExchanges={exchangesAfterApplication}
                       potentialBeneficiary={discussion.potentialBeneficiary}
                       viewer={viewer}
                     />
