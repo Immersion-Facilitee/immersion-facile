@@ -166,7 +166,6 @@ const ConventionSignPageContent = ({
             >
               {convention && (
                 <div className={fr.cx("fr-mb-4w")}>
-                  {/* <Feedback topics={["convention-action-edit"]} closable /> */}
                   {convention.status === "REJECTED" && (
                     <Alert
                       severity="error"

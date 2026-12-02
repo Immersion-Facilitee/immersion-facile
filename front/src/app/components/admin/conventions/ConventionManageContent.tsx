@@ -160,7 +160,9 @@ export const ConventionManageContent = ({
 
   return (
     <>
-      <Feedback topics={["convention-action-edit"]} className="fr-mb-4w" />
+      {conventionFormFeedback?.on === "update" && (
+        <Feedback topics={["convention-form"]} className="fr-mb-4w" />
+      )}
       <ConventionValidation
         convention={convention}
         jwtParams={jwtParams}

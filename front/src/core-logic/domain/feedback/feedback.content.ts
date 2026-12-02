@@ -74,7 +74,6 @@ const topics = [
   "convention-action-accept-by-validator",
   "convention-action-cancel",
   "convention-action-deprecate",
-  "convention-action-edit",
   "convention-action-edit-counsellor-name",
   "edit-convention-with-final-status",
   "convention-action-reject",
@@ -121,7 +120,6 @@ const topics = [
 
 export const conventionManageFeedbackTopicsToClearOnUnmount: FeedbackTopic[] = [
   "convention-form",
-  "convention-action-edit",
   "send-signature-link",
   "send-assessment-link",
   "convention-action-sign",
@@ -828,20 +826,6 @@ export const feedbacks: Record<
       action: conventionActionSlice.actions.rejectConventionFailed,
       title: "Problème lors du refus de la convention",
       message: "Une erreur est survenue lors du refus de la convention",
-    },
-  },
-  "convention-action-edit": {
-    "update.success": {
-      action: conventionSlice.actions.updateConventionSucceeded,
-      title: "La convention a bien été mise à jour",
-      message:
-        "Les signataires ont reçu un email leur demandant de signer la version modifiée.",
-    },
-    "update.error": {
-      action: conventionSlice.actions.updateConventionFailed,
-      title: "Problème lors de la mise à jour de la convention",
-      message:
-        "Une erreur est survenue lors de la mise à jour de la convention",
     },
   },
   "convention-action-accept-by-validator": {
