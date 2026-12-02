@@ -12,12 +12,21 @@ import {
   escapeHtml,
   exchangeMessageFromDashboardSchema,
 } from "shared";
-import { useFeedbackEventCallback } from "src/app/hooks/feedback.hooks";
+import {
+  useFeedbackEventCallback,
+  useFeedbackTopics,
+} from "src/app/hooks/feedback.hooks";
 import { makeFieldError } from "src/app/hooks/formContents.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
 import { authSelectors } from "src/core-logic/domain/auth/auth.selectors";
 import { discussionSlice } from "src/core-logic/domain/discussion/discussion.slice";
+import type { FeedbackTopic } from "src/core-logic/domain/feedback/feedback.content";
 import { Feedback } from "../../feedback/Feedback";
+
+const sendMessageFeedbackTopics: FeedbackTopic[] = [
+  "establishment-dashboard-discussion-send-message",
+  "beneficiary-dashboard-discussion-send-message",
+];
 
 export const DiscussionExchangeMessageForm = ({
   discussionId,
@@ -39,6 +48,9 @@ export const DiscussionExchangeMessageForm = ({
   const dispatch = useDispatch();
   const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
   const message = watch("message");
+  const hasSendMessageError = useFeedbackTopics(sendMessageFeedbackTopics).some(
+    (feedback) => feedback.level === "error",
+  );
 
   const onSubmit = (data: ExchangeFromDashboard) => {
     if (connectedUserJwt) {
@@ -66,14 +78,13 @@ export const DiscussionExchangeMessageForm = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <Feedback
-        topics={[
-          "establishment-dashboard-discussion-send-message",
-          "beneficiary-dashboard-discussion-send-message",
-        ]}
-        className={fr.cx("fr-mb-2w")}
-        closable
-      />
+      {hasSendMessageError && (
+        <Feedback
+          topics={sendMessageFeedbackTopics}
+          className={fr.cx("fr-mb-2w")}
+          closable
+        />
+      )}
       <input type="hidden" {...register("discussionId")} value={discussionId} />
       <Input
         textArea
