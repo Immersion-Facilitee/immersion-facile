@@ -63,6 +63,7 @@ export type RichTableProps = {
     label: string;
     placeholder: string;
     hintText?: string;
+    clearSearchButtonId: string;
     onSubmit: (value: string) => void;
   };
   pagination?: PaginationProps;
@@ -128,6 +129,7 @@ export const RichTable = ({
     ...emptyStateMessage,
     button: debouncedSearchValue
       ? {
+          id: searchBar?.clearSearchButtonId,
           iconId: "fr-icon-refresh-line",
           children: "Effacer la recherche",
           onClick: () => {
@@ -188,6 +190,7 @@ export const RichTable = ({
                   placeholder: searchBar.placeholder,
                   role: "search",
                   name: "search",
+                  value: searchValue,
                   onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
                     setSearchValue(event.target.value);
                   },

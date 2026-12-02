@@ -91,6 +91,9 @@ export const EstablishmentsList = ({
         isLoading={false}
         hasViewSwitch={false}
         searchBar={{
+          clearSearchButtonId:
+            domElementIds.establishmentDashboard.manageEstablishments
+              .establishmentListClearSearchButton,
           label: "Rechercher une entreprise",
           placeholder: "Nom d’enseigne, raison sociale ou SIRET",
           onSubmit: setSearchQuery,

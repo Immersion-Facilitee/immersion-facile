@@ -102,6 +102,9 @@ export const AdminEstablishmentListSection = (): React.ReactNode => {
           hasViewSwitch={false}
           isLoading={isLoading}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.adminEstablishments
+                .establishmentListClearSearchButton,
             label: "Rechercher",
             placeholder:
               "Rechercher un établissement (SIRET, nom, nom ou email du contact)",
@@ -110,8 +113,7 @@ export const AdminEstablishmentListSection = (): React.ReactNode => {
           }}
           emptyStateMessage={{
             title: "Aucun établissement trouvé avec cette recherche",
-            description:
-              "Vous pouvez modifier les filtres pour élargir votre recherche.",
+            description: "Vous pouvez modifier votre recherche pour l'élargir.",
           }}
           headers={[
             { content: "Établissement" },

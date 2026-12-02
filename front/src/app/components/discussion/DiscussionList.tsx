@@ -269,14 +269,18 @@ const EstablishmentDiscussionTable = ({
   return (
     <RichTable
       headers={establishmentDiscussionTableHeaders}
-      emptyStateMessage={{
-        title: filtersAreEmpty
-          ? "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise."
-          : "Aucune candidature trouvée avec ces filtres.",
-        description: filtersAreEmpty
-          ? undefined
-          : "Vous pouvez modifier les filtres pour élargir votre recherche.",
-      }}
+      emptyStateMessage={
+        filtersAreEmpty
+          ? {
+              title:
+                "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise",
+            }
+          : {
+              title: "Aucune candidature trouvée avec ces filtres",
+              description:
+                "Vous pouvez modifier les filtres pour élargir votre recherche.",
+            }
+      }
       className={fr.cx("fr-mt-4w")}
       isLoading={isLoading}
       label={"Listing des candidatures"}
@@ -405,6 +409,9 @@ const EstablishmentDiscussionTable = ({
         },
       }}
       searchBar={{
+        clearSearchButtonId:
+          domElementIds.establishmentDashboardDiscussions
+            .discussionListClearSearchButton,
         label: "Rechercher",
         placeholder: "Rechercher",
         onSubmit: (query: string) => {
@@ -466,14 +473,19 @@ const BeneficiaryDiscussionTable = ({
   return (
     <RichTable
       headers={beneficiaryDiscussionTableHeaders}
-      emptyStateMessage={{
-        title: filtersAreEmpty
-          ? "Nous n'avons pas trouvé de candidatures envoyées avec votre adresse email."
-          : "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres",
-        description: filtersAreEmpty
-          ? undefined
-          : "Vous pouvez modifier les filtres pour élargir votre recherche.",
-      }}
+      emptyStateMessage={
+        filtersAreEmpty
+          ? {
+              title:
+                "Nous n'avons pas trouvé de candidatures envoyées avec votre adresse email",
+            }
+          : {
+              title:
+                "Aucune candidature envoyée avec votre adresse email trouvée avec ces filtres",
+              description:
+                "Vous pouvez modifier les filtres pour élargir votre recherche.",
+            }
+      }
       isLoading={isLoading}
       hasViewSwitch={true}
       gridData={discussions.map((discussion) => ({

@@ -421,6 +421,9 @@ export const ConventionList = () => {
                 onSubmit: () => onSubmit(),
               }}
               searchBar={{
+                clearSearchButtonId:
+                  domElementIds.agencyDashboardMain
+                    .conventionListClearSearchButton,
                 label: "Rechercher",
                 hintText:
                   "Astuce : saisir un nom de conseiller dans la recherche permet d’afficher uniquement ses conventions.",

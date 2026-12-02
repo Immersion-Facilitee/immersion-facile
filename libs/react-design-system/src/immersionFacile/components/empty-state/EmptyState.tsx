@@ -9,7 +9,11 @@ export type EmptyStateProps = {
   button?: ButtonProps;
 };
 
-export const EmptyState = ({ title, description, button }: EmptyStateProps) => (
+export const EmptyState = ({
+  title,
+  description,
+  button,
+}: EmptyStateProps): ReactNode => (
   <BorderedSection>
     <p className={fr.cx("fr-text--lg", "fr-text--bold", "fr-mb-1w")}>{title}</p>
     {description && <p className={fr.cx("fr-mb-0")}>{description}</p>}

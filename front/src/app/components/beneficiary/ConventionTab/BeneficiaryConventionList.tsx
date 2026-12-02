@@ -100,6 +100,9 @@ export const BeneficiaryConventionList = (): React.ReactNode => {
           )}
           emptyStateMessage={noConventionFoundWithFiltersMessage}
           searchBar={{
+            clearSearchButtonId:
+              domElementIds.beneficiaryDashboardConventions
+                .conventionListClearSearchButton,
             label: "Rechercher",
             placeholder:
               "Rechercher une convention (ID, entreprise, email, etc.)",
