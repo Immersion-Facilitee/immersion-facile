@@ -229,10 +229,10 @@ const DisplayContactModeValue = ({
         <p>
           Contact principal par email : {formValues.userRights[0].email}
           <br />
-          En cas non-réponse de l'entreprise au bout de 15 jours,{" "}
+          Si l'entreprise ne répond pas à une demande sous 15 jours,{" "}
           <strong>
             {formValues.userRights[0].isMainContactByPhone
-              ? `le candidat peut contacter l'entreprise au numéro de téléphone : ${
+              ? `nous donnerons au candidat le numéro : ${
                   formValues.userRights[0].phone
                     ? toDisplayedPhoneNumber(formValues.userRights[0].phone)
                     : ""
@@ -241,7 +241,7 @@ const DisplayContactModeValue = ({
                     ? ` (${formatedUserName})`
                     : ""
                 }`
-              : "le candidat ne peut pas contacter l'entreprise"}
+              : "nous ne donnerons pas son numéro au candidat"}
           </strong>
         </p>
       )}
