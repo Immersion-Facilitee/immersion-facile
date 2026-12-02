@@ -122,9 +122,6 @@ export const ConventionFormWrapper = ({
   const dispatch = useDispatch();
   const conventionFormFeedback = useFeedbackTopic("convention-form");
   const conventionDraftFormFeedback = useFeedbackTopic("convention-draft");
-  const conventionActionEditFeedback = useFeedbackTopic(
-    "convention-action-edit",
-  );
   const userRolesForFetchedConvention = useAppSelector(
     connectedUserSelectors.userRolesForFetchedConvention,
   );
@@ -144,21 +141,15 @@ export const ConventionFormWrapper = ({
     conventionDraftFormFeedback.on === "fetch";
 
   const formSuccessfullySubmitted =
-    (conventionFormFeedback?.level === "success" &&
-      (conventionFormFeedback.on === "create" ||
-        conventionFormFeedback.on === "update")) ||
-    (conventionActionEditFeedback?.level === "success" &&
-      conventionActionEditFeedback.on === "update");
+    conventionFormFeedback?.level === "success" &&
+    (conventionFormFeedback.on === "create" ||
+      conventionFormFeedback.on === "update");
 
   const hasConventionUpdateConflict =
-    (conventionFormFeedback?.level === "error" &&
-      conventionFormFeedback.on === "update" &&
-      conventionFormFeedback.message ===
-        errors.convention.conventionGotUpdatedWhileUpdating().message) ||
-    (conventionActionEditFeedback?.level === "error" &&
-      conventionActionEditFeedback.on === "update" &&
-      conventionActionEditFeedback.message ===
-        errors.convention.conventionGotUpdatedWhileUpdating().message);
+    conventionFormFeedback?.level === "error" &&
+    conventionFormFeedback.on === "update" &&
+    conventionFormFeedback.message ===
+      errors.convention.conventionGotUpdatedWhileUpdating().message;
 
   const [userRolesOnConvention, setUserRolesOnConvention] = useState<Role[]>(
     userRolesForFetchedConvention,
@@ -428,16 +419,11 @@ const ConventionSummarySection = ({
     conventionSelectors.similarConventionIds,
   );
   const conventionFormFeedback = useFeedbackTopic("convention-form");
-  const conventionActionEditFeedback = useFeedbackTopic(
-    "convention-action-edit",
-  );
 
   const conventionSuccessfullySubmitted =
-    (conventionFormFeedback?.level === "success" &&
-      (conventionFormFeedback.on === "create" ||
-        conventionFormFeedback.on === "update")) ||
-    (conventionActionEditFeedback?.level === "success" &&
-      conventionActionEditFeedback.on === "update");
+    conventionFormFeedback?.level === "success" &&
+    (conventionFormFeedback.on === "create" ||
+      conventionFormFeedback.on === "update");
 
   const { signatory: currentSignatory } = useAppSelector(
     conventionSelectors.signatoryData,
@@ -472,10 +458,7 @@ const ConventionSummarySection = ({
           status: "READY_TO_SIGN",
         },
         discussionId,
-        feedbackTopic:
-          mode === "edit-convention"
-            ? "convention-action-edit"
-            : "convention-form",
+        feedbackTopic: "convention-form",
       }),
     );
   };
@@ -521,7 +504,7 @@ const ConventionSummarySection = ({
         <>
           {!conventionSuccessfullySubmitted && (
             <Feedback
-              topics={["convention-action-edit"]}
+              topics={["convention-form"]}
               className={fr.cx("fr-mb-2w")}
               closable
             />
