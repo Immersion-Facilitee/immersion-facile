@@ -276,9 +276,9 @@ const EstablishmentDiscussionTable = ({
                 "Nous n'avons pas trouvé de candidatures où vous êtes référencé en tant que contact d'entreprise",
             }
           : {
-              title: "Aucune candidature trouvée avec ces filtres",
+              title: "Aucune candidature ne correspond à vos critères",
               description:
-                "Vous pouvez modifier les filtres pour élargir votre recherche.",
+                "Vérifiez l'orthographe ou modifiez vos critères de recherche.",
             }
       }
       className={fr.cx("fr-mt-4w")}
