@@ -26,7 +26,16 @@ export type ImmersionContactInEstablishmentId = Flavor<
   "ImmersionContactInEstablishmentId"
 >;
 
-export type EstablishmentFormOffer = AppellationAndRomeDto & WithRemoteWorkMode;
+export const maxOfferSkills = 3;
+
+export type OfferSkills = {
+  savoirFaire?: string[];
+  savoirEtre?: string[];
+};
+
+export type EstablishmentFormOffer = AppellationAndRomeDto &
+  WithRemoteWorkMode &
+  OfferSkills;
 
 const contactModes = ["EMAIL", "PHONE", "IN_PERSON"] as const;
 export type ContactMode = (typeof contactModes)[number];

@@ -42,12 +42,14 @@ import type {
   FormEstablishmentDto,
   FormEstablishmentSource,
   FormEstablishmentUserRight,
+  OfferSkills,
   SiretAdditionFailure,
   WithFormEstablishmentDto,
 } from "./FormEstablishment.dto";
 import {
   establishmentUserRightStatuses,
   fitForDisabledWorkersOptions,
+  maxOfferSkills,
 } from "./FormEstablishment.dto";
 
 export const defaultMaxContactsPerMonth = 6;
@@ -134,8 +136,19 @@ export const formEstablishmentUserRightSchema: ZodSchemaWithInputMatchingOutput<
     establishmentContactSchema,
   ]);
 
+const offerSkillsSchema: ZodSchemaWithInputMatchingOutput<OfferSkills> =
+  z.object({
+    savoirFaire: z
+      .array(zStringMinLength1Max255)
+      .max(maxOfferSkills)
+      .optional(),
+    savoirEtre: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
+  });
+
 export const establishmentFormOfferSchema: ZodSchemaWithInputMatchingOutput<EstablishmentFormOffer> =
-  appellationAndRomeDtoSchema.and(withRemoteWorkModeSchema);
+  appellationAndRomeDtoSchema
+    .and(withRemoteWorkModeSchema)
+    .and(offerSkillsSchema);
 
 export const formEstablishmentPendingUserRightSchema =
   formEstablishmentUserRightSchema.and(

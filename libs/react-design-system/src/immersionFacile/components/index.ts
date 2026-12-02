@@ -50,6 +50,7 @@ export * from "./separated-section";
 export * from "./skip-links";
 export * from "./sortable-table-header";
 export * from "./tag";
+export * from "./tags-select";
 export * from "./task";
 export * from "./task-summary";
 export * from "./toastr";

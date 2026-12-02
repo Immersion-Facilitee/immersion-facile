@@ -689,6 +689,11 @@ export const domElementIds = {
       remoteWorkMode: "im-form-create-establishment__remote-work-mode",
       appellationsListLink:
         "im-form-create-establishment__appellations-list-link",
+      jobAccordion: "im-form-create-establishment__job-accordion",
+      skillsAccordion: "im-form-create-establishment__skills-accordion",
+      noSkillsCheckbox: "im-form-create-establishment__no-skills-checkbox",
+      savoirFaireSelect: "im-form-create-establishment__savoir-faire-select",
+      savoirEtreSelect: "im-form-create-establishment__savoir-etre-select",
       website: "im-form-create-establishment__website",
       additionalInformation:
         "im-form-create-establishment__additional-information",
@@ -759,6 +764,11 @@ export const domElementIds = {
       remoteWorkMode: "im-form-edit-establishment__remote-work-mode",
       appellationsListLink:
         "im-form-edit-establishment__appellations-list-link",
+      jobAccordion: "im-form-edit-establishment__job-accordion",
+      skillsAccordion: "im-form-edit-establishment__skills-accordion",
+      noSkillsCheckbox: "im-form-edit-establishment__no-skills-checkbox",
+      savoirFaireSelect: "im-form-edit-establishment__savoir-faire-select",
+      savoirEtreSelect: "im-form-edit-establishment__savoir-etre-select",
       website: "im-form-edit-establishment__website",
       additionalInformation:
         "im-form-edit-establishment__additional-information",
@@ -838,6 +848,14 @@ export const domElementIds = {
       remoteWorkMode: "im-form-manage-establishment-admin__remote-work-mode",
       appellationsListLink:
         "im-form-manage-establishment-admin__appellations-list-link",
+      jobAccordion: "im-form-manage-establishment-admin__job-accordion",
+      skillsAccordion: "im-form-manage-establishment-admin__skills-accordion",
+      noSkillsCheckbox:
+        "im-form-manage-establishment-admin__no-skills-checkbox",
+      savoirFaireSelect:
+        "im-form-manage-establishment-admin__savoir-faire-select",
+      savoirEtreSelect:
+        "im-form-manage-establishment-admin__savoir-etre-select",
       website: "im-form-manage-establishment-admin__website",
       additionalInformation:
         "im-form-manage-establishment-admin__additional-information",

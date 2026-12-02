@@ -1,6 +1,10 @@
 import { ZodError } from "zod";
 import { expectToEqual } from "../test.helpers";
-import { formEstablishmentSchema } from "./FormEstablishment.schema";
+import type { EstablishmentFormOffer } from "./FormEstablishment.dto";
+import {
+  establishmentFormOfferSchema,
+  formEstablishmentSchema,
+} from "./FormEstablishment.schema";
 import { FormEstablishmentDtoBuilder } from "./FormEstablishmentDtoBuilder";
 
 describe("formEstablishmentSchema", () => {
@@ -228,5 +232,49 @@ describe("formEstablishmentSchema", () => {
         validFormEstablishment,
       );
     });
+  });
+});
+
+describe("establishmentFormOfferSchema", () => {
+  const offer: EstablishmentFormOffer = {
+    appellationCode: "11573",
+    appellationLabel: "Boulanger / Boulangère",
+    romeCode: "D1102",
+    romeLabel: "Boulangerie - viennoiserie",
+    remoteWorkMode: "ON_SITE",
+  };
+
+  it("accepts an offer without skills", () => {
+    expectToEqual(establishmentFormOfferSchema.parse(offer), offer);
+  });
+
+  it("accepts up to 3 savoir-faire and 3 savoir-être", () => {
+    const offerWithSkills: EstablishmentFormOffer = {
+      ...offer,
+      savoirFaire: ["Pétrir la pâte", "Façonner les pains", "Cuire les pains"],
+      savoirEtre: ["Rigueur", "Autonomie", "Travail en équipe"],
+    };
+    expectToEqual(
+      establishmentFormOfferSchema.parse(offerWithSkills),
+      offerWithSkills,
+    );
+  });
+
+  it("rejects more than 3 savoir-faire", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        savoirFaire: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects more than 3 savoir-être", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        savoirEtre: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
   });
 });
