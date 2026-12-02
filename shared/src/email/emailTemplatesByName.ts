@@ -1578,6 +1578,8 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         establishmentTutorName,
         justification,
         internshipKind,
+        recipientEmail,
+        recipientPhoneNumber,
       }) => ({
         subject: `Le bilan d’immersion de ${beneficiaryName} a été supprimé.`,
         greetings: `Bonjour ${establishmentTutorName},`,
@@ -1602,6 +1604,10 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             url: assessmentCreationLink,
             marginBottom: "lg",
           },
+          ...otpAccessBlocks({
+            email: recipientEmail,
+            phoneNumber: recipientPhoneNumber,
+          }),
           {
             kind: "paragraph",
             content: `Si besoin, l’équipe Immersion Facilitée reste disponible pour vous accompagner dans cette nouvelle saisie.

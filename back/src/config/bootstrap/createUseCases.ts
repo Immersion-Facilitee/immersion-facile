@@ -969,10 +969,8 @@ export const createUseCases = ({
       uowPerformer,
       deps: {
         saveNotificationAndRelatedEvent,
-        generateConventionMagicLinkUrl,
+        generateOtpLinkUrl,
         timeGateway,
-        shortLinkIdGeneratorGateway: gateways.shortLinkGenerator,
-        config,
       },
     }),
     notifyAllActorsThatConventionHasBeenTransferred:
@@ -1131,7 +1129,6 @@ export const createUseCases = ({
         timeGateway,
         config,
         saveNotificationAndRelatedEvent,
-        generateConventionMagicLinkUrl,
         generateOtpLinkUrl,
         shortLinkIdGeneratorGateway: gateways.shortLinkGenerator,
         createNewEvent,
@@ -1143,7 +1140,6 @@ export const createUseCases = ({
         timeGateway,
         config,
         saveNotificationAndRelatedEvent,
-        generateConventionMagicLinkUrl,
         generateOtpLinkUrl,
         shortLinkIdGeneratorGateway: gateways.shortLinkGenerator,
         createNewEvent,

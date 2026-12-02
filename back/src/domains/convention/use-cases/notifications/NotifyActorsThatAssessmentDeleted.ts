@@ -7,11 +7,9 @@ import {
   type WithTriggeredBy,
 } from "shared";
 import { z } from "zod";
-import type { AppConfig } from "../../../../config/bootstrap/appConfig";
-import type { GenerateConventionMagicLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../../config/bootstrap/magicLinkUrl";
+import { makeEmailHash } from "../../../../utils/jwt";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
-import type { ShortLinkIdGeneratorGateway } from "../../../core/short-link/ports/ShortLinkIdGeneratorGateway";
-import { prepareConventionMagicShortLinkMaker } from "../../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
 
@@ -33,10 +31,8 @@ export const makeNotifyActorsThatAssessmentDeleted = useCaseBuilder(
   .withOutput<void>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
+    generateOtpLinkUrl: GenerateOtpLinkUrl;
     timeGateway: TimeGateway;
-    shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
-    config: AppConfig;
   }>()
   .build(async ({ inputParams, uow, deps }) => {
     const convention = await uow.conventionRepository.getById(
@@ -47,23 +43,14 @@ export const makeNotifyActorsThatAssessmentDeleted = useCaseBuilder(
         conventionId: inputParams.conventionId,
       });
 
-    const now = deps.timeGateway.now();
-    const makeShortMagicLink = prepareConventionMagicShortLinkMaker({
-      config: deps.config,
-      conventionMagicLinkPayload: {
-        id: convention.id,
-        email: convention.establishmentTutor.email,
+    const assessmentCreationLink = deps.generateOtpLinkUrl({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
         role: "establishment-tutor",
-        now,
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
       },
-      generateConventionMagicLinkUrl: deps.generateConventionMagicLinkUrl,
-      shortLinkIdGeneratorGateway: deps.shortLinkIdGeneratorGateway,
-      uow,
-    });
-
-    const assessmentCreationLink = await makeShortMagicLink({
-      targetRoute: "assessment",
-      lifetime: "2Days",
+      now: deps.timeGateway.now(),
     });
 
     const beneficiaryName = getFormattedFirstnameAndLastname({
@@ -87,6 +74,8 @@ export const makeNotifyActorsThatAssessmentDeleted = useCaseBuilder(
             establishmentTutorName,
             justification: inputParams.deleteAssessmentJustification,
             internshipKind: convention.internshipKind,
+            recipientEmail: convention.establishmentTutor.email,
+            recipientPhoneNumber: convention.establishmentTutor.phone,
           },
         },
         followedIds: {

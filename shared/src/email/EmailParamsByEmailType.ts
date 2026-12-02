@@ -227,6 +227,8 @@ export type EmailParamsByEmailType = {
     establishmentTutorName: string;
     justification: string;
     internshipKind: InternshipKind;
+    recipientEmail: Email;
+    recipientPhoneNumber: PhoneNumber;
   };
   ASSESSMENT_DELETED_BENEFICIARY_NOTIFICATION: {
     beneficiaryName: string;
