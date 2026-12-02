@@ -250,6 +250,8 @@ export const ApiConsumersSection = () => {
     >
       <ResponsiveTable
         data={tableDataFromApiConsumers}
+        isEmptyStateDisplayed={tableDataFromApiConsumers.length === 0}
+        emptyState={{ title: "Aucun consommateur API trouvé" }}
         headers={[
           "Id (Nom)",
           "Description",

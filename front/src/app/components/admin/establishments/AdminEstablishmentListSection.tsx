@@ -108,7 +108,11 @@ export const AdminEstablishmentListSection = (): React.ReactNode => {
             hintText: `Le SIRET et l'email doivent être complets, les noms peuvent être partiels (${adminEstablishmentListSearchMinLength} caractères minimum).`,
             onSubmit: searchEstablishments,
           }}
-          emptyStateMessage="Aucun établissement trouvé avec cette recherche."
+          emptyStateMessage={{
+            title: "Aucun établissement trouvé avec cette recherche",
+            description:
+              "Vous pouvez modifier les filtres pour élargir votre recherche.",
+          }}
           headers={[
             { content: "Établissement" },
             { content: "SIRET" },

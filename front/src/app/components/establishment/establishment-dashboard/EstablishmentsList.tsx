@@ -95,7 +95,10 @@ export const EstablishmentsList = ({
           placeholder: "Nom d’enseigne, raison sociale ou SIRET",
           onSubmit: setSearchQuery,
         }}
-        emptyStateMessage={`Aucune entreprise trouvée pour la recherche « ${searchQuery} », vous pouvez modifier votre recherche pour l'élargir.`}
+        emptyStateMessage={{
+          title: `Aucune entreprise trouvée pour la recherche « ${searchQuery} »`,
+          description: "Vous pouvez modifier votre recherche pour l'élargir.",
+        }}
         headers={[
           {
             content: "Entreprise",

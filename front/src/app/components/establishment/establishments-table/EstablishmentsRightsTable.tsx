@@ -64,6 +64,8 @@ export const EstablishmentsRightsTable = ({
     <>
       {title}
       <ResponsiveTable
+        isEmptyStateDisplayed={withEstablishmentData.length === 0}
+        emptyState={{ title: "Aucune entreprise trouvée" }}
         headers={getEstablishmentRightLineHeaders({
           status: withEstablishmentData[0].status,
           sortDirectionFor,

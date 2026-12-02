@@ -62,12 +62,14 @@ const UsersTable = () => {
   const users = useAppSelector(listUsersSelectors.users);
 
   if (isFetching) return <p>Chargement en cours...</p>;
-  if (users.length === 0)
-    return <p>Aucun utilisateur correspondant à votre recherche</p>;
 
   return (
     <ResponsiveTable
       id={domElementIds.admin.usersTab.usersTable}
+      isEmptyStateDisplayed={users.length === 0}
+      emptyState={{
+        title: "Aucun utilisateur correspondant à votre recherche",
+      }}
       headers={[
         "Utilisateur",
         "Nombre d'agences liées",

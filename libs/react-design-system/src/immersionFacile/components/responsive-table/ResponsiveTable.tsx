@@ -10,17 +10,17 @@ export type ResponsiveTableProps = Omit<TableProps, "fixed"> & {
 };
 
 export const ResponsiveTable = forwardRef<HTMLDivElement, ResponsiveTableProps>(
-  (props, ref) => {
+  ({ isEmptyStateDisplayed, emptyState, ...tableProps }, ref) => {
     const { isLayoutDesktop } = useLayout();
     return (
       <>
         <Table
-          {...props}
+          {...tableProps}
           ref={ref}
           fixed={isLayoutDesktop}
-          className={props.isEmptyStateDisplayed ? fr.cx("fr-mb-0") : undefined}
+          className={isEmptyStateDisplayed ? fr.cx("fr-mb-0") : undefined}
         />
-        {props.isEmptyStateDisplayed && <EmptyState {...props.emptyState} />}
+        {isEmptyStateDisplayed && <EmptyState {...emptyState} />}
       </>
     );
   },
