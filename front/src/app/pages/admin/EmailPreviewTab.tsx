@@ -383,6 +383,8 @@ const defaultEmailValueByEmailKind: {
     establishmentTutorName: "ESTABLISHMENT_TUTOR_NAME",
     justification: "JUSTIFICATION",
     internshipKind: "immersion",
+    recipientEmail: "SIGNATORY_EMAIL",
+    recipientPhoneNumber: "+33601020304",
   },
   CANCELLED_CONVENTION_NOTIFICATION: {
     agencyName: "AGENCY",

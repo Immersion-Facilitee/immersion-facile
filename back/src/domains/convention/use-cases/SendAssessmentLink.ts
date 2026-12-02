@@ -1,5 +1,6 @@
 import { addDays } from "date-fns";
 import {
+  type AbsoluteUrl,
   agencyModifierRoles,
   allSignatoryRoles,
   assessmentEmailSender,
@@ -17,21 +18,15 @@ import {
   type UserId,
 } from "shared";
 import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import type {
-  GenerateConventionMagicLinkUrl,
-  GenerateOtpLinkUrl,
-} from "../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
 import { throwErrorIfConventionStatusNotAllowed } from "../../../utils/convention";
-import {
-  type CreateConventionMagicLinkPayloadProperties,
-  makeEmailHash,
-} from "../../../utils/jwt";
+import { makeEmailHash } from "../../../utils/jwt";
 import { throwIfNotAuthorizedForRole } from "../../connected-users/helpers/authorization.helper";
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import type { SaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import type { NotificationRepository } from "../../core/notifications/ports/NotificationRepository";
 import type { ShortLinkIdGeneratorGateway } from "../../core/short-link/ports/ShortLinkIdGeneratorGateway";
-import { prepareConventionMagicShortLinkMaker } from "../../core/short-link/ShortLink";
+import { makeShortLink } from "../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
@@ -48,7 +43,6 @@ export const makeSendAssessmentLink = useCaseBuilder("SendAssessmentLink")
   .withCurrentUser<ConventionRelatedJwtPayload>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
     generateOtpLinkUrl: GenerateOtpLinkUrl;
     timeGateway: TimeGateway;
     shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
@@ -110,6 +104,16 @@ export const makeSendAssessmentLink = useCaseBuilder("SendAssessmentLink")
       conventionId: convention.id,
     });
 
+    const assessmentCreationLink = deps.generateOtpLinkUrl({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "establishment-tutor",
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
+      },
+      now: deps.timeGateway.now(),
+    });
+
     if (notificationKind === "sms") {
       const recipientPhone = convention.establishmentTutor.phone;
       throwErrorIfPhoneNumberNotValid({
@@ -119,12 +123,7 @@ export const makeSendAssessmentLink = useCaseBuilder("SendAssessmentLink")
       });
 
       await sendSms({
-        conventionMagicLinkPayload: {
-          id: convention.id,
-          role: "establishment-tutor",
-          email: convention.establishmentTutor.email,
-          now: deps.timeGateway.now(),
-        },
+        assessmentCreationLink,
         userId: "userId" in jwtPayload ? jwtPayload.userId : undefined,
         recipientPhone,
         uow,
@@ -134,6 +133,7 @@ export const makeSendAssessmentLink = useCaseBuilder("SendAssessmentLink")
     }
     if (notificationKind === "email") {
       await sendEmail({
+        assessmentCreationLink,
         uow,
         convention,
         ...deps,
@@ -182,9 +182,8 @@ const throwErrorIfAssessmentAlreadyFullfilled = async (
 };
 
 const sendSms = async ({
-  conventionMagicLinkPayload,
+  assessmentCreationLink,
   saveNotificationAndRelatedEvent,
-  generateConventionMagicLinkUrl,
   shortLinkIdGeneratorGateway,
   config,
   convention,
@@ -192,9 +191,8 @@ const sendSms = async ({
   recipientPhone,
   userId,
 }: {
-  conventionMagicLinkPayload: CreateConventionMagicLinkPayloadProperties;
+  assessmentCreationLink: AbsoluteUrl;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
   shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
   config: AppConfig;
   convention: ConventionDto;
@@ -202,18 +200,11 @@ const sendSms = async ({
   recipientPhone: string;
   userId: UserId | undefined;
 }) => {
-  const makeShortMagicLink = prepareConventionMagicShortLinkMaker({
-    config,
-    conventionMagicLinkPayload: conventionMagicLinkPayload,
-    generateConventionMagicLinkUrl: generateConventionMagicLinkUrl,
-    shortLinkIdGeneratorGateway: shortLinkIdGeneratorGateway,
+  const shortLink = await makeShortLink({
     uow,
-  });
-
-  const shortLink = await makeShortMagicLink({
-    targetRoute: "assessment",
-    lifetime: "2Days",
-    extraQueryParams: { at_campaign: "sms-assessment-link" },
+    shortLinkIdGeneratorGateway,
+    config,
+    longLink: assessmentCreationLink,
   });
 
   await saveNotificationAndRelatedEvent(uow, {
@@ -233,28 +224,16 @@ const sendSms = async ({
 };
 
 const sendEmail = async ({
+  assessmentCreationLink,
   saveNotificationAndRelatedEvent,
-  generateOtpLinkUrl,
-  timeGateway,
   convention,
   uow,
 }: {
+  assessmentCreationLink: AbsoluteUrl;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateOtpLinkUrl: GenerateOtpLinkUrl;
-  timeGateway: TimeGateway;
   convention: ConventionDto;
   uow: UnitOfWork;
 }) => {
-  const assessmentCreationLink = generateOtpLinkUrl({
-    purpose: "fillAssessment",
-    subject: {
-      conventionId: convention.id,
-      role: "establishment-tutor",
-      emailHash: makeEmailHash(convention.establishmentTutor.email),
-    },
-    now: timeGateway.now(),
-  });
-
   await saveNotificationAndRelatedEvent(uow, {
     kind: "email",
     followedIds: {

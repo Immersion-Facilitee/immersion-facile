@@ -24,10 +24,7 @@ import {
   createConventionMagicLinkPayload,
   makeEmailHash,
 } from "../../../utils/jwt";
-import {
-  fakeGenerateMagicLinkUrlFn,
-  fakeGenerateOtpLinkUrlFn,
-} from "../../../utils/jwtTestHelper";
+import { fakeGenerateOtpLinkUrlFn } from "../../../utils/jwtTestHelper";
 import { makeCreateNewEvent } from "../../core/events/ports/EventBus";
 import { makeSaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
@@ -142,6 +139,17 @@ describe("SendAssessmentLink", () => {
       now: new Date(),
     });
 
+  const expectedAssessmentCreationLink = () =>
+    fakeGenerateOtpLinkUrlFn({
+      purpose: "fillAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "establishment-tutor",
+        emailHash: makeEmailHash(convention.establishmentTutor.email),
+      },
+      now: timeGateway.now(),
+    });
+
   beforeEach(() => {
     timeGateway = new CustomTimeGateway(now);
     uow = createInMemoryUow();
@@ -156,7 +164,6 @@ describe("SendAssessmentLink", () => {
           uuidGenerator,
           timeGateway,
         ),
-        generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
         generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
         timeGateway,
         shortLinkIdGeneratorGateway,
@@ -540,15 +547,7 @@ describe("SendAssessmentLink", () => {
           expectToEqual(uow.shortLinkQuery.getShortLinks(), [
             {
               id: shortLinkId,
-              url: fakeGenerateMagicLinkUrlFn({
-                id: convention.id,
-                role: convention.establishmentTutor.role,
-                email: convention.establishmentTutor.email,
-                now: timeGateway.now(),
-                targetRoute: "assessment",
-                lifetime: "2Days",
-                extraQueryParams: { at_campaign: "sms-assessment-link" },
-              }),
+              url: expectedAssessmentCreationLink(),
               lastUsedAt: null,
             },
           ]);
@@ -628,15 +627,7 @@ describe("SendAssessmentLink", () => {
         expectToEqual(uow.shortLinkQuery.getShortLinks(), [
           {
             id: shortLinkId,
-            url: fakeGenerateMagicLinkUrlFn({
-              id: convention.id,
-              role: convention.establishmentTutor.role,
-              email: convention.establishmentTutor.email,
-              now: timeGateway.now(),
-              targetRoute: "assessment",
-              lifetime: "2Days",
-              extraQueryParams: { at_campaign: "sms-assessment-link" },
-            }),
+            url: expectedAssessmentCreationLink(),
             lastUsedAt: null,
           },
         ]);
@@ -823,17 +814,7 @@ describe("SendAssessmentLink", () => {
                 beneficiaryLastName: "OCON",
                 conventionId: convention.id,
                 establishmentTutorName: "Robert THÉNARDIER",
-                assessmentCreationLink: fakeGenerateOtpLinkUrlFn({
-                  purpose: "fillAssessment",
-                  subject: {
-                    conventionId: convention.id,
-                    role: "establishment-tutor",
-                    emailHash: makeEmailHash(
-                      convention.establishmentTutor.email,
-                    ),
-                  },
-                  now: timeGateway.now(),
-                }),
+                assessmentCreationLink: expectedAssessmentCreationLink(),
                 internshipKind: convention.internshipKind,
                 recipientEmail: convention.establishmentTutor.email,
                 recipientPhoneNumber: convention.establishmentTutor.phone,

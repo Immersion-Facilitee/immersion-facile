@@ -4,16 +4,14 @@ import {
   expectPromiseToFailWithError,
   getFormattedFirstnameAndLastname,
 } from "shared";
-import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
-import { fakeGenerateMagicLinkUrlFn } from "../../../../utils/jwtTestHelper";
+import { makeEmailHash } from "../../../../utils/jwt";
+import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
 import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
 } from "../../../../utils/makeExpectSavedNotificationAndEvent.helpers";
 import { makeCreateNewEvent } from "../../../core/events/ports/EventBus";
 import { makeSaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
-import { DeterministShortLinkIdGeneratorGateway } from "../../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
-import { makeShortLinkUrl } from "../../../core/short-link/ShortLink";
 import { CustomTimeGateway } from "../../../core/time-gateway/adapters/CustomTimeGateway";
 import {
   createInMemoryUow,
@@ -31,23 +29,17 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
   let useCase: NotifyActorsThatAssessmentDeleted;
   let expectSavedNotificationsAndEvents: ExpectSavedNotificationsAndEvents;
   let timeGateway: CustomTimeGateway;
-  let shortLinkIdGeneratorGateway: DeterministShortLinkIdGeneratorGateway;
-  let config: ReturnType<typeof AppConfigBuilder.prototype.build>;
 
   const conventionId = "fa3e2221-cac9-43a8-b0a6-a2b0eaeeb4a5";
   const deleteAssessmentJustification = "Assessment was filled incorrectly.";
-  const shortLinkId = "shortlink-id-1";
 
   beforeEach(() => {
     uow = createInMemoryUow();
     timeGateway = new CustomTimeGateway(new Date("2024-01-01T12:00:00.000Z"));
-    shortLinkIdGeneratorGateway = new DeterministShortLinkIdGeneratorGateway();
     expectSavedNotificationsAndEvents = makeExpectSavedNotificationsAndEvents(
       uow.notificationRepository,
       uow.outboxRepository,
     );
-    shortLinkIdGeneratorGateway.addMoreShortLinkIds([shortLinkId]);
-    config = new AppConfigBuilder().build();
 
     const uuidGenerator = new UuidV4Generator();
     const createNewEvent = makeCreateNewEvent({ timeGateway, uuidGenerator });
@@ -61,10 +53,8 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
       uowPerformer: new InMemoryUowPerformer(uow),
       deps: {
         saveNotificationAndRelatedEvent,
-        generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
+        generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
         timeGateway,
-        shortLinkIdGeneratorGateway,
-        config,
       },
     });
   });
@@ -92,7 +82,15 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
         {
           kind: "ASSESSMENT_DELETED_ESTABLISHMENT_NOTIFICATION",
           params: {
-            assessmentCreationLink: makeShortLinkUrl(config, shortLinkId),
+            assessmentCreationLink: fakeGenerateOtpLinkUrlFn({
+              purpose: "fillAssessment",
+              subject: {
+                conventionId: convention.id,
+                role: "establishment-tutor",
+                emailHash: makeEmailHash(convention.establishmentTutor.email),
+              },
+              now: timeGateway.now(),
+            }),
             beneficiaryName: getFormattedFirstnameAndLastname({
               firstname: convention.signatories.beneficiary.firstName,
               lastname: convention.signatories.beneficiary.lastName,
@@ -103,6 +101,8 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
             }),
             justification: deleteAssessmentJustification,
             internshipKind: convention.internshipKind,
+            recipientEmail: convention.establishmentTutor.email,
+            recipientPhoneNumber: convention.establishmentTutor.phone,
           },
           recipients: [convention.establishmentTutor.email],
         },

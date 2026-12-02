@@ -25,10 +25,7 @@ import {
   createConventionMagicLinkPayload,
   makeEmailHash,
 } from "../../../utils/jwt";
-import {
-  fakeGenerateMagicLinkUrlFn,
-  fakeGenerateOtpLinkUrlFn,
-} from "../../../utils/jwtTestHelper";
+import { fakeGenerateOtpLinkUrlFn } from "../../../utils/jwtTestHelper";
 import { makeCreateNewEvent } from "../../core/events/ports/EventBus";
 import { makeSaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import { DeterministShortLinkIdGeneratorGateway } from "../../core/short-link/adapters/short-link-generator-gateway/DeterministShortLinkIdGeneratorGateway";
@@ -106,7 +103,6 @@ describe("SendAssessmentSignatureReminder", () => {
           uuidGenerator,
           timeGateway,
         ),
-        generateConventionMagicLinkUrl: fakeGenerateMagicLinkUrlFn,
         generateOtpLinkUrl: fakeGenerateOtpLinkUrlFn,
         timeGateway,
         shortLinkIdGeneratorGateway,
@@ -282,16 +278,14 @@ describe("SendAssessmentSignatureReminder", () => {
     expectToEqual(uow.shortLinkQuery.getShortLinks(), [
       {
         id: shortLinkId,
-        url: fakeGenerateMagicLinkUrlFn({
-          id: convention.id,
-          role: "beneficiary",
-          email: convention.signatories.beneficiary.email,
-          now: timeGateway.now(),
-          targetRoute: "assessmentDocument",
-          lifetime: "2Days",
-          extraQueryParams: {
-            at_campaign: "sms-assessment-signature-reminder",
+        url: fakeGenerateOtpLinkUrlFn({
+          purpose: "accessAssessment",
+          subject: {
+            conventionId: convention.id,
+            role: "beneficiary",
+            emailHash: makeEmailHash(convention.signatories.beneficiary.email),
           },
+          now,
         }),
         lastUsedAt: null,
       },

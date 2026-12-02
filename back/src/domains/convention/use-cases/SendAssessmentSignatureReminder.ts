@@ -1,4 +1,5 @@
 import {
+  type AbsoluteUrl,
   type AssessmentDto,
   assessmentSignatureReminderAuthorizedRoles,
   CONVENTION_MANUAL_REMINDER_COOLDOWN_IN_HOURS,
@@ -17,21 +18,15 @@ import {
   type UserId,
 } from "shared";
 import type { AppConfig } from "../../../config/bootstrap/appConfig";
-import type {
-  GenerateConventionMagicLinkUrl,
-  GenerateOtpLinkUrl,
-} from "../../../config/bootstrap/magicLinkUrl";
+import type { GenerateOtpLinkUrl } from "../../../config/bootstrap/magicLinkUrl";
 import { throwErrorIfConventionStatusNotAllowed } from "../../../utils/convention";
-import {
-  type CreateConventionMagicLinkPayloadProperties,
-  makeEmailHash,
-} from "../../../utils/jwt";
+import { makeEmailHash } from "../../../utils/jwt";
 import { throwIfNotAuthorizedForRole } from "../../connected-users/helpers/authorization.helper";
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import type { SaveNotificationAndRelatedEvent } from "../../core/notifications/helpers/Notification";
 import type { NotificationRepository } from "../../core/notifications/ports/NotificationRepository";
 import type { ShortLinkIdGeneratorGateway } from "../../core/short-link/ports/ShortLinkIdGeneratorGateway";
-import { prepareConventionMagicShortLinkMaker } from "../../core/short-link/ShortLink";
+import { makeShortLink } from "../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
@@ -55,7 +50,6 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
   .withCurrentUser<ConventionRelatedJwtPayload>()
   .withDeps<{
     saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-    generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
     generateOtpLinkUrl: GenerateOtpLinkUrl;
     timeGateway: TimeGateway;
     shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
@@ -129,6 +123,16 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
       conventionId: convention.id,
     });
 
+    const assessmentSignatureLink = deps.generateOtpLinkUrl({
+      purpose: "accessAssessment",
+      subject: {
+        conventionId: convention.id,
+        role: "beneficiary",
+        emailHash: makeEmailHash(convention.signatories.beneficiary.email),
+      },
+      now: deps.timeGateway.now(),
+    });
+
     if (notificationKind === "sms") {
       throwErrorIfSignatoryPhoneNumberNotValid({
         convention,
@@ -136,12 +140,7 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
         signatoryRole: "beneficiary",
       });
       await sendAssessmentSignatureReminderSms({
-        conventionMagicLinkPayload: {
-          id: convention.id,
-          role: "beneficiary",
-          email: convention.signatories.beneficiary.email,
-          now: deps.timeGateway.now(),
-        },
+        assessmentSignatureLink,
         userId: "userId" in jwtPayload ? jwtPayload.userId : undefined,
         recipientPhone: convention.signatories.beneficiary.phone,
         uow,
@@ -152,6 +151,7 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
 
     if (notificationKind === "email")
       await sendAssessmentSignatureReminderEmail({
+        assessmentSignatureLink,
         convention,
         assessmentDto,
         uow,
@@ -180,18 +180,16 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
   });
 
 const sendAssessmentSignatureReminderEmail = async ({
+  assessmentSignatureLink,
   convention,
   assessmentDto,
   saveNotificationAndRelatedEvent,
-  generateOtpLinkUrl,
-  timeGateway,
   uow,
 }: {
+  assessmentSignatureLink: AbsoluteUrl;
   convention: ConventionDto;
   assessmentDto: AssessmentDto;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateOtpLinkUrl: GenerateOtpLinkUrl;
-  timeGateway: TimeGateway;
   uow: UnitOfWork;
 }) => {
   const beneficiary = convention.signatories.beneficiary;
@@ -211,15 +209,7 @@ const sendAssessmentSignatureReminderEmail = async ({
         }),
         businessName: getDisplayedBusinessName(convention),
         internshipKind: convention.internshipKind,
-        assessmentSignatureLink: generateOtpLinkUrl({
-          purpose: "accessAssessment",
-          subject: {
-            conventionId: convention.id,
-            role: "beneficiary",
-            emailHash: makeEmailHash(beneficiary.email),
-          },
-          now: timeGateway.now(),
-        }),
+        assessmentSignatureLink,
         recipientEmail: beneficiary.email,
         recipientPhoneNumber: beneficiary.phone,
         ...(assessmentDto.createdBy
@@ -236,9 +226,8 @@ const sendAssessmentSignatureReminderEmail = async ({
 };
 
 const sendAssessmentSignatureReminderSms = async ({
-  conventionMagicLinkPayload,
+  assessmentSignatureLink,
   saveNotificationAndRelatedEvent,
-  generateConventionMagicLinkUrl,
   shortLinkIdGeneratorGateway,
   config,
   convention,
@@ -246,9 +235,8 @@ const sendAssessmentSignatureReminderSms = async ({
   recipientPhone,
   userId,
 }: {
-  conventionMagicLinkPayload: CreateConventionMagicLinkPayloadProperties;
+  assessmentSignatureLink: AbsoluteUrl;
   saveNotificationAndRelatedEvent: SaveNotificationAndRelatedEvent;
-  generateConventionMagicLinkUrl: GenerateConventionMagicLinkUrl;
   shortLinkIdGeneratorGateway: ShortLinkIdGeneratorGateway;
   config: AppConfig;
   convention: ConventionDto;
@@ -256,18 +244,11 @@ const sendAssessmentSignatureReminderSms = async ({
   recipientPhone: string;
   userId: UserId | undefined;
 }) => {
-  const makeShortMagicLink = prepareConventionMagicShortLinkMaker({
-    config,
-    conventionMagicLinkPayload,
-    generateConventionMagicLinkUrl,
-    shortLinkIdGeneratorGateway,
+  const shortLink = await makeShortLink({
     uow,
-  });
-
-  const shortLink = await makeShortMagicLink({
-    targetRoute: "assessmentDocument",
-    lifetime: "2Days",
-    extraQueryParams: { at_campaign: "sms-assessment-signature-reminder" },
+    shortLinkIdGeneratorGateway,
+    config,
+    longLink: assessmentSignatureLink,
   });
 
   await saveNotificationAndRelatedEvent(uow, {
