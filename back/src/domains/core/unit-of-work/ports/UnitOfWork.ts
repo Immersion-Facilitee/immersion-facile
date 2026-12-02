@@ -35,6 +35,7 @@ import type { RomeRepository } from "../../rome/ports/RomeRepository";
 import type { BroadcastFeedbacksRepository } from "../../saved-errors/ports/BroadcastFeedbacksRepository";
 import type { ShortLinkQuery } from "../../short-link/ports/ShortLinkQuery";
 import type { ShortLinkRepository } from "../../short-link/ports/ShortLinkRepository";
+import type { InseeEstablishmentRepository } from "../../sirene/ports/InseeEstablishmentRepository";
 import type { StatisticQueries } from "../../statistics/ports/StatisticQueries";
 
 export type UnitOfWork = {
@@ -61,6 +62,7 @@ export type UnitOfWork = {
   featureFlagRepository: FeatureFlagRepository;
   featureFlagQueries: FeatureFlagQueries;
   groupRepository: GroupRepository;
+  inseeEstablishmentRepository: InseeEstablishmentRepository;
   nafRepository: NafRepository;
   notificationRepository: NotificationRepository;
   npsRepository: NpsRepository;

@@ -1,8 +1,12 @@
 import Bottleneck from "bottleneck";
-import { format, formatISO } from "date-fns";
+import { addMinutes, format, formatISO } from "date-fns";
 import {
+  type CommuneInseeCode,
+  type DepartmentCode,
+  type DiffusionStatus,
   errors,
   filterNotFalsy,
+  type InseeEstablishmentDto,
   type NafDto,
   type OmitFromExistingKeys,
   queryParamsAsString,
@@ -16,10 +20,12 @@ import { createLogger } from "../../../../utils/logger";
 import type { WithCache } from "../../caching-gateway/port/WithCache";
 import type { RetryStrategy } from "../../retry-strategy/ports/RetryStrategy";
 import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
-import type {
-  EstablishmentsFromSiretApi,
-  SiretEstablishmentResponseDto,
-  SiretGateway,
+import {
+  type EstablishmentsFromSiretApi,
+  type InseeEstablishmentsBySiret,
+  maxSiretsPerInseeEstablishmentsRequest,
+  type SiretEstablishmentResponseDto,
+  type SiretGateway,
 } from "../ports/SiretGateway";
 import {
   type InseeExternalRoutes,
@@ -34,6 +40,9 @@ const inseeMaxRequestPerInterval = 1;
 const rate_ms = 3_000;
 
 const ONE_MINUTE_MS = 60 * 1000;
+const accessTokenFailureCooldownInMinutes = 1;
+const makeSiretsQuery = (sirets: SiretDto[]): string =>
+  `(${sirets.map((siret) => `siret:${siret}`).join(" OR ")})`;
 // The documentation can be found here:
 // https://portail-api.insee.fr/catalog/all > Api Sirene Privée > Documentation
 
@@ -63,6 +72,10 @@ export class InseeSiretGateway implements SiretGateway {
 
   #withCache: WithCache;
 
+  #pendingAccessTokenRequest: Promise<{ access_token: string }> | undefined;
+
+  #accessTokenUnavailableUntil: Date | undefined;
+
   constructor(
     config: InseeAccessTokenConfig,
     httpClient: HttpClient<InseeExternalRoutes>,
@@ -82,14 +95,13 @@ export class InseeSiretGateway implements SiretGateway {
     includeClosedEstablishments = false,
   ): Promise<SiretEstablishmentResponseDto | undefined> {
     return this.#retryStrategy.apply(async () => {
-      const response = await this.#limiter.schedule(async () =>
+      const accessToken = (await this.#getAccessToken()).access_token;
+      const response = await this.#limiter.schedule(() =>
         this.#httpClient.getEstablishmentBySiret({
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
             Accept: "application/json",
-            Authorization: `Bearer ${
-              (await this.#getAccessToken()).access_token
-            }`,
+            Authorization: `Bearer ${accessToken}`,
           },
           queryParams: this.#createSiretQueryParams(
             siret,
@@ -128,13 +140,59 @@ export class InseeSiretGateway implements SiretGateway {
     const formattedFromDate = format(fromDate, "yyyy-MM-dd");
     const formattedToDate = format(toDate, "yyyy-MM-dd");
 
-    const requestBody = queryParamsAsString({
-      q: [
+    const establishments = await this.#searchEstablishments(
+      [
         `dateDernierTraitementEtablissement:[${formattedFromDate} TO ${formattedToDate}]`,
-        `(${sirets.map((siret) => `siret:${siret}`).join(" OR ")})`,
+        makeSiretsQuery(sirets),
       ].join(" AND "),
+    );
+
+    return establishments.reduce(
+      (acc, establishment) => ({
+        ...acc,
+        [establishment.siret]:
+          convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
+      }),
+      {} satisfies Record<SiretDto, SiretEstablishmentDto>,
+    );
+  }
+
+  public async getInseeEstablishmentsBySirets(
+    sirets: SiretDto[],
+  ): Promise<InseeEstablishmentsBySiret> {
+    if (sirets.length === 0) return {};
+    if (sirets.length > maxSiretsPerInseeEstablishmentsRequest)
+      throw new Error(
+        `Cannot request more than ${maxSiretsPerInseeEstablishmentsRequest} sirets to INSEE API at once, received ${sirets.length}.`,
+      );
+
+    const establishments = await this.#searchEstablishments(
+      makeSiretsQuery(sirets),
+    );
+
+    const inseeEstablishments = establishments
+      .map(convertInseeRawEstablishmentToInseeEstablishmentDto)
+      .filter(filterNotFalsy);
+
+    if (inseeEstablishments.length < establishments.length)
+      logger.warn({
+        message: `${establishments.length - inseeEstablishments.length} INSEE establishments ignored: missing diffusion status or commune.`,
+      });
+
+    return Object.fromEntries(
+      inseeEstablishments.map((inseeEstablishment) => [
+        inseeEstablishment.siret,
+        inseeEstablishment,
+      ]),
+    );
+  }
+
+  async #searchEstablishments(q: string): Promise<InseeApiRawEstablishment[]> {
+    const requestBody = queryParamsAsString({
+      q,
       champs: [
         "siret",
+        "statutDiffusionEtablissement",
         "denominationUniteLegale",
         "nomUniteLegale",
         "prenomUsuelUniteLegale",
@@ -143,27 +201,33 @@ export class InseeSiretGateway implements SiretGateway {
         "trancheEffectifsUniteLegale",
         "etatAdministratifUniteLegale",
         "numeroVoieEtablissement",
+        "indiceRepetitionEtablissement",
         "typeVoieEtablissement",
         "libelleVoieEtablissement",
         "codePostalEtablissement",
         "libelleCommuneEtablissement",
+        "codeCommuneEtablissement",
         "dateDebut",
         "dateFin",
         "etatAdministratifEtablissement",
+        "denominationUsuelleEtablissement",
       ].join(","),
-      nombre: 1000,
+      nombre: maxSiretsPerInseeEstablishmentsRequest,
     });
 
-    const response = await this.#httpClient.getEstablishmentUpdatedBetween({
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json",
-        Authorization: `Bearer ${(await this.#getAccessToken()).access_token}`,
-      },
-      body: requestBody,
-    });
+    const accessToken = (await this.#getAccessToken()).access_token;
+    const response = await this.#limiter.schedule(() =>
+      this.#httpClient.getEstablishmentUpdatedBetween({
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: requestBody,
+      }),
+    );
 
-    if (response.status === 404) return {};
+    if (response.status === 404) return [];
 
     if ([429, 503].includes(response.status)) {
       throw errors.siretApi.tooManyRequests({
@@ -185,17 +249,36 @@ export class InseeSiretGateway implements SiretGateway {
       );
     }
 
-    return response.body.etablissements.reduce(
-      (acc, establishment) => ({
-        ...acc,
-        [establishment.siret]:
-          convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
-      }),
-      {} satisfies Record<SiretDto, SiretEstablishmentDto>,
-    );
+    return response.body.etablissements;
   }
 
-  async #getAccessToken() {
+  #getAccessToken(): Promise<{ access_token: string }> {
+    if (
+      this.#accessTokenUnavailableUntil &&
+      this.#timeGateway.now() < this.#accessTokenUnavailableUntil
+    )
+      return Promise.reject(
+        new Error(
+          `INSEE access token unavailable until ${this.#accessTokenUnavailableUntil.toISOString()}.`,
+        ),
+      );
+
+    this.#pendingAccessTokenRequest ??= this.#requestAccessToken()
+      .catch((error) => {
+        this.#accessTokenUnavailableUntil = addMinutes(
+          this.#timeGateway.now(),
+          accessTokenFailureCooldownInMinutes,
+        );
+        throw error;
+      })
+      .finally(() => {
+        this.#pendingAccessTokenRequest = undefined;
+      });
+
+    return this.#pendingAccessTokenRequest;
+  }
+
+  async #requestAccessToken() {
     return this.#withCache({
       overrideCacheDurationInHours: 5 / 60, //5 minutes
       getCacheKey: () => "insee_access_token",
@@ -259,6 +342,7 @@ type InseePeriodeEtablissment = Partial<{
   dateFin: string | null;
   dateDebut: string | null;
   etatAdministratifEtablissement: "A" | "F";
+  denominationUsuelleEtablissement: string | null;
 }>;
 
 type InseePeriodeEtablissmentWithDateFin = OmitFromExistingKeys<
@@ -270,6 +354,7 @@ type InseePeriodeEtablissmentWithDateFin = OmitFromExistingKeys<
 
 export type InseeApiRawEstablishment = {
   siret: string;
+  statutDiffusionEtablissement?: string;
   uniteLegale: Partial<{
     denominationUniteLegale?: string;
     nomUniteLegale?: string;
@@ -281,10 +366,12 @@ export type InseeApiRawEstablishment = {
   }>;
   adresseEtablissement: Partial<{
     numeroVoieEtablissement?: string;
+    indiceRepetitionEtablissement?: string;
     typeVoieEtablissement?: string;
     libelleVoieEtablissement?: string;
     codePostalEtablissement?: string;
     libelleCommuneEtablissement?: string;
+    codeCommuneEtablissement?: string;
   }>;
   periodesEtablissement: Array<InseePeriodeEtablissment>;
 };
@@ -312,6 +399,93 @@ export const convertSirenRawEstablishmentToSirenEstablishmentDto = (
   ),
   isOpen: getIsActive(siretEstablishment),
 });
+
+export const convertInseeRawEstablishmentToInseeEstablishmentDto = (
+  inseeEstablishment: InseeApiRawEstablishment,
+): InseeEstablishmentDto | undefined => {
+  const { adresseEtablissement, uniteLegale } = inseeEstablishment;
+  const diffusionStatus = getDiffusionStatus(inseeEstablishment);
+  const postcode =
+    getDiffusedValue(adresseEtablissement.codePostalEtablissement) ?? "";
+  const city = getDiffusedValue(
+    adresseEtablissement.libelleCommuneEtablissement,
+  );
+  const communeInseeCode = getDiffusedValue(
+    adresseEtablissement.codeCommuneEtablissement,
+  );
+  const businessName = getBusinessName({
+    ...inseeEstablishment,
+    uniteLegale: {
+      ...uniteLegale,
+      denominationUniteLegale: getDiffusedValue(
+        uniteLegale.denominationUniteLegale,
+      ),
+      nomUniteLegale: getDiffusedValue(uniteLegale.nomUniteLegale),
+      prenomUsuelUniteLegale: getDiffusedValue(
+        uniteLegale.prenomUsuelUniteLegale,
+      ),
+    },
+  });
+  if (!diffusionStatus || !city || !communeInseeCode) return;
+
+  const commercialName = getDiffusedValue(
+    inseeEstablishment.periodesEtablissement.find(
+      ({ dateFin }) => dateFin === null,
+    )?.denominationUsuelleEtablissement ?? undefined,
+  );
+
+  return {
+    siret: inseeEstablishment.siret,
+    businessName,
+    ...(commercialName ? { commercialName } : {}),
+    address: {
+      streetNumberAndAddress: [
+        [
+          adresseEtablissement.numeroVoieEtablissement,
+          adresseEtablissement.indiceRepetitionEtablissement,
+        ]
+          .map(getDiffusedValue)
+          .filter(filterNotFalsy)
+          .join(""),
+        adresseEtablissement.typeVoieEtablissement,
+        adresseEtablissement.libelleVoieEtablissement,
+      ]
+        .map(getDiffusedValue)
+        .filter(filterNotFalsy)
+        .join(" "),
+      postcode,
+      city,
+      departmentCode: getDepartmentCodeFromCommuneInseeCode(communeInseeCode),
+    },
+    communeInseeCode,
+    diffusionStatus,
+    isOpen: getIsActive(inseeEstablishment),
+    nafDto: getNafAndNomenclature(inseeEstablishment),
+    numberEmployeesRange: getNumberEmployeesRangeByTefenCode(
+      uniteLegale.trancheEffectifsUniteLegale,
+    ),
+  };
+};
+
+// Data of partially diffusible establishments can be replaced by "[ND]": https://www.sirene.fr/static-resources/documentation/v_sommaire_311.htm
+const nonDiffusedValue = "[ND]";
+
+const getDiffusedValue = (value: string | undefined): string | undefined =>
+  value === nonDiffusedValue ? undefined : value;
+
+const getDepartmentCodeFromCommuneInseeCode = (
+  communeInseeCode: CommuneInseeCode,
+): DepartmentCode =>
+  /^9[78]/.test(communeInseeCode)
+    ? communeInseeCode.slice(0, 3)
+    : communeInseeCode.slice(0, 2);
+
+const getDiffusionStatus = ({
+  statutDiffusionEtablissement,
+}: InseeApiRawEstablishment): DiffusionStatus | undefined => {
+  if (statutDiffusionEtablissement === "O") return "diffusible";
+  if (statutDiffusionEtablissement === "P") return "partiallyDiffusible";
+};
 
 const getBusinessName = ({ uniteLegale }: InseeApiRawEstablishment): string => {
   const denomination = uniteLegale.denominationUniteLegale;

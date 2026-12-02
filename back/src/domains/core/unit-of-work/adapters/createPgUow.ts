@@ -35,6 +35,7 @@ import { PgPhoneRepository } from "../../phone-number/adapters/PgPhoneRepository
 import { PgRomeRepository } from "../../rome/adapters/PgRomeRepository";
 import { PgBroadcastFeedbacksRepository } from "../../saved-errors/adapters/PgBroadcastFeedbacksRepository";
 import { PgShortLinkRepository } from "../../short-link/adapters/short-link-repository/PgShortLinkRepository";
+import { PgInseeEstablishmentRepository } from "../../sirene/adapters/PgInseeEstablishmentRepository";
 import { PgStatisticQueries } from "../../statistics/adapters/PgStatisticQueries";
 import type { OutOfTransactionQueries, UnitOfWork } from "../ports/UnitOfWork";
 
@@ -71,6 +72,9 @@ export const createPgUow = (transaction: KyselyDb): UnitOfWork => {
     establishmentLeadRepository: new PgEstablishmentLeadRepository(transaction),
     establishmentLeadQueries: new PgEstablishmentLeadQueries(transaction),
     groupRepository: new PgGroupRepository(transaction),
+    inseeEstablishmentRepository: new PgInseeEstablishmentRepository(
+      transaction,
+    ),
     featureFlagQueries: new PgFeatureFlagQueries(transaction),
     featureFlagRepository: new PgFeatureFlagRepository(transaction),
     assessmentRepository: new PgAssessmentRepository(transaction),

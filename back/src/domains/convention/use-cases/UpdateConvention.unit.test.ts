@@ -16,6 +16,7 @@ import {
   expectArraysToMatch,
   expectPromiseToFailWithError,
   expectToEqual,
+  type InseeEstablishmentDto,
   reasonableSchedule,
   type SignatoryRole,
   statusTransitionConfigs,
@@ -26,6 +27,7 @@ import {
   type CreateNewEvent,
   makeCreateNewEvent,
 } from "../../core/events/ports/EventBus";
+import { InMemorySiretGateway } from "../../core/sirene/adapters/InMemorySiretGateway";
 import { CustomTimeGateway } from "../../core/time-gateway/adapters/CustomTimeGateway";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import {
@@ -116,6 +118,7 @@ describe("Update Convention", () => {
   let uowPerformer: InMemoryUowPerformer;
   let uow: InMemoryUnitOfWork;
   let timeGateway: TimeGateway;
+  let siretGateway: InMemorySiretGateway;
 
   beforeEach(() => {
     uow = createInMemoryUow();
@@ -128,11 +131,13 @@ describe("Update Convention", () => {
     });
 
     uowPerformer = new InMemoryUowPerformer(uow);
+    siretGateway = new InMemorySiretGateway();
 
     updateConvention = makeUpdateConvention({
       uowPerformer,
       deps: {
         createNewEvent,
+        siretGateway,
         timeGateway,
       },
     });
@@ -398,6 +403,44 @@ describe("Update Convention", () => {
           { userId: backofficeAdminUser.id },
         ),
         errors.convention.conventionGotUpdatedWhileUpdating(),
+      );
+    });
+
+    it("throws if the siret is changed to the one of a closed establishment", async () => {
+      uow.conventionRepository.setConventions([convention]);
+      const closedEstablishmentSiret = "11110000111100";
+      siretGateway.inseeEstablishments = [
+        {
+          siret: closedEstablishmentSiret,
+          businessName: "BOITE FERMEE",
+          address: {
+            streetNumberAndAddress: "20 AVENUE DE SEGUR",
+            postcode: "75007",
+            city: "PARIS 7",
+            departmentCode: "75",
+          },
+          communeInseeCode: "75107",
+          diffusionStatus: "diffusible",
+          isOpen: false,
+          nafDto: { code: "7820Z", nomenclature: "NAFRev2" },
+          numberEmployeesRange: "10-19",
+        },
+      ];
+
+      await expectPromiseToFailWithError(
+        updateConvention.execute(
+          {
+            convention: new ConventionDtoBuilder(convention)
+              .withStatus("READY_TO_SIGN")
+              .withStatusJustification("justif")
+              .withSiret(closedEstablishmentSiret)
+              .build(),
+          },
+          { userId: backofficeAdminUser.id },
+        ),
+        errors.establishment.missingOrClosed({
+          siret: closedEstablishmentSiret,
+        }),
       );
     });
   });
@@ -901,6 +944,45 @@ describe("Update Convention", () => {
       expectToEqual(uow.conventionRepository.conventions, [updatedConvention]);
     });
 
+    it("stores the insee data of a changed siret of an open establishment", async () => {
+      uow.conventionRepository.setConventions([convention]);
+      const newSiret = "11110000111100";
+      const inseeEstablishment: InseeEstablishmentDto = {
+        siret: newSiret,
+        businessName: "NOUVELLE BOITE",
+        address: {
+          streetNumberAndAddress: "20 AVENUE DE SEGUR",
+          postcode: "75007",
+          city: "PARIS 7",
+          departmentCode: "75",
+        },
+        communeInseeCode: "75107",
+        diffusionStatus: "diffusible",
+        isOpen: true,
+        nafDto: { code: "7820Z", nomenclature: "NAFRev2" },
+        numberEmployeesRange: "10-19",
+      };
+      siretGateway.inseeEstablishments = [inseeEstablishment];
+
+      await updateConvention.execute(
+        {
+          convention: new ConventionDtoBuilder(convention)
+            .withStatus("READY_TO_SIGN")
+            .withStatusJustification("justif")
+            .withSiret(newSiret)
+            .build(),
+        },
+        { userId: backofficeAdminUser.id },
+      );
+
+      expectToEqual(uow.conventionRepository.conventions[0]?.siret, newSiret);
+      expectToEqual(
+        uow.inseeEstablishmentRepository.inseeEstablishments[newSiret]
+          ?.inseeEstablishment,
+        inseeEstablishment,
+      );
+    });
+
     it("clears dateApproval when updating convention", async () => {
       const storedConvention = new ConventionDtoBuilder(convention)
         .withDateApproval("2024-01-15T10:00:00.000Z")
@@ -927,6 +1009,7 @@ describe("Update Convention", () => {
           dateApproval: undefined,
         },
       ]);
+      expectToEqual(siretGateway.requestedInseeSiretBatches, []);
     });
 
     it("clears validators when updating convention", async () => {

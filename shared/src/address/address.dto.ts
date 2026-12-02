@@ -11,6 +11,7 @@ export type DepartmentName = Flavor<string, "DepartmentName">;
 export type DepartmentCode = Flavor<string, "DepartmentCode">;
 
 export type Postcode = Flavor<string, "Postcode">;
+export type CommuneInseeCode = Flavor<string, "CommuneInseeCode">;
 
 export type LookupAddress = Flavor<string, "LookupAddress">;
 export type WithLookupAddressQueryParams = {

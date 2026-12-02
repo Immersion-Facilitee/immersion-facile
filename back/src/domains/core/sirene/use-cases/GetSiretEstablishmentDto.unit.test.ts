@@ -3,9 +3,11 @@ import {
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
+  type InseeEstablishmentDto,
   type SiretEstablishmentDto,
 } from "shared";
 import { EstablishmentAggregateBuilder } from "../../../establishment/helpers/EstablishmentBuilders";
+import { CustomTimeGateway } from "../../time-gateway/adapters/CustomTimeGateway";
 import {
   createInMemoryUow,
   type InMemoryUnitOfWork,
@@ -36,7 +38,7 @@ describe("GetSiretEstablishmentDto", () => {
     siretGateway = new InMemorySiretGateway();
     uow = createInMemoryUow();
     getSiretEstablishmentDto = makeGetSiretEstablishmentDto({
-      deps: { siretGateway },
+      deps: { siretGateway, timeGateway: new CustomTimeGateway() },
       uowPerformer: new InMemoryUowPerformer(uow),
     });
   });
@@ -128,6 +130,35 @@ describe("GetSiretEstablishmentDto", () => {
           ...validAndAlreadySavedEstablishment,
           businessNameCustomized: "Enseigne Test",
         },
+      );
+    });
+
+    it("stores the insee establishment of the looked up siret", async () => {
+      const inseeEstablishment: InseeEstablishmentDto = {
+        siret: "11110000111100",
+        businessName: "MA P'TITE BOITE",
+        address: {
+          streetNumberAndAddress: "20 AVENUE DE SEGUR",
+          postcode: "75007",
+          city: "PARIS 7",
+          departmentCode: "75",
+        },
+        communeInseeCode: "75107",
+        diffusionStatus: "diffusible",
+        isOpen: true,
+        numberEmployeesRange: "10-19",
+      };
+      siretGateway.inseeEstablishments = [inseeEstablishment];
+
+      await getSiretEstablishmentDto.execute({
+        siret: inseeEstablishment.siret,
+      });
+
+      expectToEqual(
+        uow.inseeEstablishmentRepository.inseeEstablishments[
+          inseeEstablishment.siret
+        ]?.inseeEstablishment,
+        inseeEstablishment,
       );
     });
   });

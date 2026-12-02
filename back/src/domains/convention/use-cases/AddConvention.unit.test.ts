@@ -50,6 +50,7 @@ describe("Add Convention", () => {
       deps: {
         createNewEvent,
         siretGateway,
+        timeGateway: new CustomTimeGateway(),
       },
     });
   });
