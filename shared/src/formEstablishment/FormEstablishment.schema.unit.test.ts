@@ -254,4 +254,34 @@ describe("establishmentFormOfferSchema", () => {
       { ...offer, immersionActivities: "" },
     );
   });
+
+  it("accepts up to 3 savoir-faire and 3 savoir-être", () => {
+    const offerWithSkills: EstablishmentFormOffer = {
+      ...offer,
+      savoirFaire: ["Pétrir la pâte", "Façonner les pains", "Cuire les pains"],
+      savoirEtre: ["Rigueur", "Autonomie", "Travail en équipe"],
+    };
+    expectToEqual(
+      establishmentFormOfferSchema.parse(offerWithSkills),
+      offerWithSkills,
+    );
+  });
+
+  it("rejects more than 3 savoir-faire", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        savoirFaire: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects more than 3 savoir-être", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        savoirEtre: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
+  });
 });

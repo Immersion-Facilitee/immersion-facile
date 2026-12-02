@@ -697,6 +697,10 @@ export const domElementIds = {
       offerJobAccordion: "im-form-create-establishment__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-create-establishment__offer-immersion-activities-accordion",
+      skillsAccordion: "im-form-create-establishment__skills-accordion",
+      noSkillsCheckbox: "im-form-create-establishment__no-skills-checkbox",
+      savoirFaireSelect: "im-form-create-establishment__savoir-faire-select",
+      savoirEtreSelect: "im-form-create-establishment__savoir-etre-select",
       website: "im-form-create-establishment__website",
       additionalInformation:
         "im-form-create-establishment__additional-information",
@@ -773,6 +777,10 @@ export const domElementIds = {
       offerJobAccordion: "im-form-edit-establishment__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-edit-establishment__offer-immersion-activities-accordion",
+      skillsAccordion: "im-form-edit-establishment__skills-accordion",
+      noSkillsCheckbox: "im-form-edit-establishment__no-skills-checkbox",
+      savoirFaireSelect: "im-form-edit-establishment__savoir-faire-select",
+      savoirEtreSelect: "im-form-edit-establishment__savoir-etre-select",
       website: "im-form-edit-establishment__website",
       additionalInformation:
         "im-form-edit-establishment__additional-information",
@@ -860,6 +868,13 @@ export const domElementIds = {
         "im-form-manage-establishment-admin__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-manage-establishment-admin__offer-immersion-activities-accordion",
+      skillsAccordion: "im-form-manage-establishment-admin__skills-accordion",
+      noSkillsCheckbox:
+        "im-form-manage-establishment-admin__no-skills-checkbox",
+      savoirFaireSelect:
+        "im-form-manage-establishment-admin__savoir-faire-select",
+      savoirEtreSelect:
+        "im-form-manage-establishment-admin__savoir-etre-select",
       website: "im-form-manage-establishment-admin__website",
       additionalInformation:
         "im-form-manage-establishment-admin__additional-information",

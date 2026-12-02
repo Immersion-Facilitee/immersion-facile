@@ -2,7 +2,15 @@ import "./instrumentSentryCron";
 import { sql } from "kysely";
 import { Pool } from "pg";
 import { map, splitEvery } from "ramda";
-import { pipeWithValue, removeDiacritics, sleep } from "shared";
+import {
+  type MacroCompetenceCode,
+  type MacroCompetenceDto,
+  pipeWithValue,
+  type RomeCode,
+  random,
+  removeDiacritics,
+  sleep,
+} from "shared";
 import { createAxiosSharedClient } from "shared-routes/axios";
 import { AppConfig } from "../config/bootstrap/appConfig";
 import { makeConnectedRedisClient } from "../config/bootstrap/cache";
@@ -15,7 +23,13 @@ import {
 import { createFranceTravailRoutes } from "../domains/convention/adapters/france-travail-gateway/FranceTravailRoutes";
 import { HttpFranceTravailGateway } from "../domains/convention/adapters/france-travail-gateway/HttpFranceTravailGateway";
 import { makeRedisWithCache } from "../domains/core/caching-gateway/adapters/makeRedisWithCache";
+import {
+  defaultMaxBackoffPeriodMs,
+  defaultRetryDeadlineMs,
+  ExponentialBackoffRetryStrategy,
+} from "../domains/core/retry-strategy/adapters/ExponentialBackoffRetryStrategy";
 import { noRetries } from "../domains/core/retry-strategy/ports/RetryStrategy";
+import { RealTimeGateway } from "../domains/core/time-gateway/adapters/RealTimeGateway";
 import { makeAxiosInstances } from "../utils/axiosUtils";
 import { createLogger } from "../utils/logger";
 import { handleCRONScript } from "./handleCRONScript";
@@ -57,6 +71,14 @@ const main = async () => {
     franceTravailRoutes,
   );
 
+  const retryStrategy = new ExponentialBackoffRetryStrategy(
+    defaultMaxBackoffPeriodMs,
+    defaultRetryDeadlineMs,
+    new RealTimeGateway(),
+    sleep,
+    random,
+  );
+
   const httpRome4Gateway = new HttpRome4Gateway(
     createAxiosSharedClient(
       makeRome4Routes(config.ftApiUrl),
@@ -65,10 +87,12 @@ const main = async () => {
     ),
     franceTravailGateway,
     config.franceTravailClientId,
+    retryStrategy,
   );
 
+  const romes = await httpRome4Gateway.getAllRomes();
+
   const numberOfRomes = await db.transaction().execute(async (trx) => {
-    const romes = await httpRome4Gateway.getAllRomes();
     await trx
       .insertInto("public_romes_data")
       .values(
@@ -89,8 +113,6 @@ const main = async () => {
     return romes.length;
   });
 
-  await sleep(1000);
-
   const numberOfAppellations = await db.transaction().execute(async (trx) => {
     const appellations = await httpRome4Gateway.getAllAppellations();
     await Promise.all(
@@ -103,14 +125,74 @@ const main = async () => {
     return appellations.length;
   });
 
+  const macroCompetences = await httpRome4Gateway.getAllMacroCompetences();
+  const romeCodes = new Set(romes.map(({ romeCode }) => romeCode));
+
+  const romesMacroCompetences: RomeMacroCompetence[] = [];
+  for (const { code: macroCompetenceCode } of macroCompetences) {
+    const codes =
+      await httpRome4Gateway.getRomeCodesOfMacroCompetence(macroCompetenceCode);
+    romesMacroCompetences.push(
+      ...codes
+        .filter((romeCode) => romeCodes.has(romeCode))
+        .map((romeCode) => ({ romeCode, macroCompetenceCode })),
+    );
+  }
+
+  await db.transaction().execute(async (trx) => {
+    await trx.deleteFrom("public_macro_competences_data").execute();
+    await insertMacroCompetences(trx, macroCompetences);
+    await Promise.all(
+      pipeWithValue(
+        romesMacroCompetences,
+        splitEvery(10000),
+        map(insertRomesMacroCompetences(trx)),
+      ),
+    );
+  });
+
   await pool.end();
   await redisClient.disconnect();
 
   return {
     numberOfRomes,
     numberOfAppellations,
+    numberOfMacroCompetences: macroCompetences.length,
+    numberOfRomesMacroCompetences: romesMacroCompetences.length,
   };
 };
+
+type RomeMacroCompetence = {
+  romeCode: RomeCode;
+  macroCompetenceCode: MacroCompetenceCode;
+};
+
+const insertMacroCompetences = (
+  db: KyselyDb,
+  macroCompetences: MacroCompetenceDto[],
+) =>
+  db
+    .insertInto("public_macro_competences_data")
+    .values(
+      macroCompetences.map(({ code, label, type }) => ({
+        code,
+        libelle: label,
+        type,
+      })),
+    )
+    .execute();
+
+const insertRomesMacroCompetences =
+  (db: KyselyDb) => (romesMacroCompetences: RomeMacroCompetence[]) =>
+    db
+      .insertInto("public_romes_macro_competences")
+      .values(
+        romesMacroCompetences.map(({ romeCode, macroCompetenceCode }) => ({
+          code_rome: romeCode,
+          code_macro_competence: macroCompetenceCode,
+        })),
+      )
+      .execute();
 
 const insertAppellations =
   (db: KyselyDb) => (appellations: AppellationWithShortLabel[]) =>
@@ -160,11 +242,18 @@ handleCRONScript({
     name: "UpdateRome4DataFromFtApi",
     cb: main,
   }),
-  handleResults: ({ numberOfAppellations, numberOfRomes }) =>
+  handleResults: ({
+    numberOfAppellations,
+    numberOfRomes,
+    numberOfMacroCompetences,
+    numberOfRomesMacroCompetences,
+  }) =>
     [
-      "Updated successfully rome and appellations data from ROME-4 API",
+      "Updated successfully rome, appellations and macro competences data from ROME-4 API",
       `Number of romes: ${numberOfRomes}`,
       `Number of appellations: ${numberOfAppellations}`,
+      `Number of macro competences: ${numberOfMacroCompetences}`,
+      `Number of romes macro competences links: ${numberOfRomesMacroCompetences}`,
     ].join("\n"),
   logger,
   monitorConfig: {
