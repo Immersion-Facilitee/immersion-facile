@@ -418,6 +418,28 @@ export const DiscussionDetails = (
   });
   const isDiscussionRejected = discussion.status === "REJECTED";
 
+  const discussionExchanges = (
+    <DiscussionExchangesContainer
+      exchangesComponent={
+        exchangesAfterApplication.length > 0 && (
+          <DiscussionExchangesList
+            sortedExchanges={exchangesAfterApplication}
+            potentialBeneficiary={discussion.potentialBeneficiary}
+            viewer={viewer}
+          />
+        )
+      }
+      exchangeFormComponent={
+        !isDiscussionRejected && (
+          <DiscussionExchangeMessageForm
+            discussionId={discussion.id}
+            viewer={viewer}
+          />
+        )
+      }
+    />
+  );
+
   return (
     <>
       <Feedback
@@ -633,25 +655,7 @@ export const DiscussionDetails = (
                   viewer={viewer}
                 />
               )}
-              <DiscussionExchangesContainer
-                exchangesComponent={
-                  exchangesAfterApplication.length > 0 && (
-                    <DiscussionExchangesList
-                      sortedExchanges={exchangesAfterApplication}
-                      potentialBeneficiary={discussion.potentialBeneficiary}
-                      viewer={viewer}
-                    />
-                  )
-                }
-                exchangeFormComponent={
-                  !isDiscussionRejected && (
-                    <DiscussionExchangeMessageForm
-                      discussionId={discussion.id}
-                      viewer={viewer}
-                    />
-                  )
-                }
-              />
+              {discussionExchanges}
             </>
           ))
           .with(P.union("PHONE", "IN_PERSON"), (contactMode) =>
@@ -670,12 +674,7 @@ export const DiscussionDetails = (
                 <BeneficiaryGuideInformation contactMode={contactMode} />
               </>
             ) : (
-              !isDiscussionRejected && (
-                <DiscussionExchangeMessageForm
-                  viewer="establishment"
-                  discussionId={discussion.id}
-                />
-              )
+              discussionExchanges
             ),
           )
           .exhaustive()}
