@@ -20,6 +20,7 @@ import {
   domElementIds,
   errors,
   frontRoutes,
+  getConventionManageAllowedRoles,
   hasAllowedRolesToEditConvention,
   type InternshipKind,
   isSignatory,
@@ -114,18 +115,15 @@ export const ConventionFormWrapper = ({
   const dispatch = useDispatch();
   const conventionFormFeedback = useFeedbackTopic("convention-form");
   const conventionDraftFormFeedback = useFeedbackTopic("convention-draft");
-  const conventionActionEditFeedback = useFeedbackTopic(
-    "convention-action-edit",
-  );
   const userRolesForFetchedConvention = useAppSelector(
     connectedUserSelectors.userRolesForFetchedConvention,
   );
-  const signatoryData = useAppSelector(conventionSelectors.signatoryData);
   const conventionIsLoading = useAppSelector(conventionSelectors.isLoading);
   const conventionDraftIsLoading = useAppSelector(
     conventionDraftSelectors.isLoading,
   );
   const currentUserIsLoading = useAppSelector(connectedUserSelectors.isLoading);
+  const currentUser = useAppSelector(connectedUserSelectors.currentUser);
   const isLoading =
     conventionIsLoading || currentUserIsLoading || conventionDraftIsLoading;
   const fetchConventionError =
@@ -136,21 +134,15 @@ export const ConventionFormWrapper = ({
     conventionDraftFormFeedback.on === "fetch";
 
   const formSuccessfullySubmitted =
-    (conventionFormFeedback?.level === "success" &&
-      (conventionFormFeedback.on === "create" ||
-        conventionFormFeedback.on === "update")) ||
-    (conventionActionEditFeedback?.level === "success" &&
-      conventionActionEditFeedback.on === "update");
+    conventionFormFeedback?.level === "success" &&
+    (conventionFormFeedback.on === "create" ||
+      conventionFormFeedback.on === "update");
 
   const hasConventionUpdateConflict =
-    (conventionFormFeedback?.level === "error" &&
-      conventionFormFeedback.on === "update" &&
-      conventionFormFeedback.message ===
-        errors.convention.conventionGotUpdatedWhileUpdating().message) ||
-    (conventionActionEditFeedback?.level === "error" &&
-      conventionActionEditFeedback.on === "update" &&
-      conventionActionEditFeedback.message ===
-        errors.convention.conventionGotUpdatedWhileUpdating().message);
+    conventionFormFeedback?.level === "error" &&
+    conventionFormFeedback.on === "update" &&
+    conventionFormFeedback.message ===
+      errors.convention.conventionGotUpdatedWhileUpdating().message;
 
   const [userRolesOnConvention, setUserRolesOnConvention] = useState<Role[]>(
     userRolesForFetchedConvention,
@@ -210,11 +202,13 @@ export const ConventionFormWrapper = ({
 
   const routeToRedirectTo = getRouteToRedirectAfterSubmit({
     mode,
-    userRolesOnConvention,
+    userRolesOnUpdatedConvention:
+      fetchedConvention && currentUser
+        ? getConventionManageAllowedRoles(fetchedConvention, currentUser)
+        : [],
     route,
     conventionAccess,
     fetchedConvention,
-    isSignatoryAfterUpdate: signatoryData.signatory !== null,
   });
 
   if (routeConventionDraftId && fetchConventionDraftError) {
@@ -414,16 +408,11 @@ const ConventionSummarySection = ({
     conventionSelectors.similarConventionIds,
   );
   const conventionFormFeedback = useFeedbackTopic("convention-form");
-  const conventionActionEditFeedback = useFeedbackTopic(
-    "convention-action-edit",
-  );
 
   const conventionSuccessfullySubmitted =
-    (conventionFormFeedback?.level === "success" &&
-      (conventionFormFeedback.on === "create" ||
-        conventionFormFeedback.on === "update")) ||
-    (conventionActionEditFeedback?.level === "success" &&
-      conventionActionEditFeedback.on === "update");
+    conventionFormFeedback?.level === "success" &&
+    (conventionFormFeedback.on === "create" ||
+      conventionFormFeedback.on === "update");
 
   const { signatory: currentSignatory } = useAppSelector(
     conventionSelectors.signatoryData,
@@ -458,10 +447,7 @@ const ConventionSummarySection = ({
           status: "READY_TO_SIGN",
         },
         discussionId,
-        feedbackTopic:
-          mode === "edit-convention"
-            ? "convention-action-edit"
-            : "convention-form",
+        feedbackTopic: "convention-form",
       }),
     );
   };
@@ -507,7 +493,7 @@ const ConventionSummarySection = ({
         <>
           {!conventionSuccessfullySubmitted && (
             <Feedback
-              topics={["convention-action-edit"]}
+              topics={["convention-form"]}
               className={fr.cx("fr-mb-2w")}
               closable
             />
@@ -681,47 +667,47 @@ const DuplicateConventionAlert = (props: {
 
 const getRouteToRedirectAfterSubmit = ({
   mode,
-  userRolesOnConvention,
+  userRolesOnUpdatedConvention,
   route,
   conventionAccess,
   fetchedConvention,
-  isSignatoryAfterUpdate,
 }: {
   mode: ConventionFormMode;
-  userRolesOnConvention: Role[];
+  userRolesOnUpdatedConvention: Role[];
   route: SupportedConventionRoutes;
   conventionAccess: ConventionAccess | undefined;
   fetchedConvention: { id: string } | null;
-  isSignatoryAfterUpdate: boolean;
 }) =>
   match({
     mode,
-    userRolesOnConvention,
+    userRolesOnUpdatedConvention,
     route,
     fetchedConvention,
-    isSignatoryAfterUpdate,
   })
-    .with(
-      {
-        mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) =>
-          roles.some((role) => isSignatory(role)),
-        ),
-        fetchedConvention: { id: P.string },
-        isSignatoryAfterUpdate: false,
-      },
-      ({ fetchedConvention }) =>
-        frontRoutes.conventionConfirmation({
-          conventionId: fetchedConvention.id,
-          isSignatoryAfterUpdate: false,
-        }),
-    )
     .with({ fetchedConvention: null }, () => undefined)
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) =>
-          roles.some((role) => isSignatory(role)),
+        userRolesOnUpdatedConvention: P.when(
+          (roles) =>
+            roles.every((role) => !isSignatory(role)) &&
+            !roles.includes("establishment-tutor"),
+        ),
+        fetchedConvention: { id: P.string },
+      },
+      ({ fetchedConvention }) =>
+        frontRoutes.conventionConfirmation({
+          conventionId: fetchedConvention.id,
+          hasRightsOnConventionAfterUpdate: false,
+        }),
+    )
+    .with(
+      {
+        mode: "edit-convention",
+        userRolesOnUpdatedConvention: P.when(
+          (roles) =>
+            roles.some((role) => isSignatory(role)) ||
+            roles.includes("establishment-tutor"),
         ),
         route: {
           params: {
@@ -747,7 +733,9 @@ const getRouteToRedirectAfterSubmit = ({
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when((roles) => roles.includes("back-office")),
+        userRolesOnUpdatedConvention: P.when((roles) =>
+          roles.includes("back-office"),
+        ),
         fetchedConvention: { id: P.string },
       },
       ({ fetchedConvention }) =>
@@ -758,7 +746,7 @@ const getRouteToRedirectAfterSubmit = ({
     .with(
       {
         mode: "edit-convention",
-        userRolesOnConvention: P.when(
+        userRolesOnUpdatedConvention: P.when(
           (roles) => intersection(roles, agencyModifierRoles).length > 0,
         ),
         route: {

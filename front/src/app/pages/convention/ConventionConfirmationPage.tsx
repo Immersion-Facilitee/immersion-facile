@@ -8,7 +8,7 @@ import {
   useCopyButton,
 } from "react-design-system";
 import { useDispatch } from "react-redux";
-import { domElementIds, errors, type frontRoutes, zUuidLike } from "shared";
+import { domElementIds, errors, frontRoutes, zUuidLike } from "shared";
 import { FullPageFeedback } from "src/app/components/feedback/FullpageFeedback";
 import { HeaderFooterLayout } from "src/app/components/layout/HeaderFooterLayout";
 import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
@@ -68,8 +68,8 @@ const nextSteps: SectionConventionNextStepsProps["nextSteps"] = [
 export const ConventionConfirmationPage = ({
   route,
 }: ConventionConfirmationPageProps) => {
-  const { conventionId, isSignatoryAfterUpdate } = route.params;
-  const showNotificationInfo = isSignatoryAfterUpdate !== false;
+  const { conventionId, hasRightsOnConventionAfterUpdate } = route.params;
+  //const showNotificationInfo = hasRightsOnConventionAfterUpdate !== false;
   const { copyButtonIsDisabled, copyButtonLabel, onCopyButtonClick } =
     useCopyButton("Copier l'identifiant");
   const isValidConventionId = useMemo(
@@ -93,51 +93,81 @@ export const ConventionConfirmationPage = ({
           marginTop: "10rem",
         }}
       >
-        <FullPageFeedback
-          includeWrapper={false}
-          title="Votre demande de convention a bien été envoyée !"
-          titleAs="h3"
-          illustration={commonIllustrations.success}
-          content={
-            <>
-              <p className={fr.cx("fr-mb-md-3w")}>
-                Avant de débuter l'immersion, la convention doit encore être
-                signée par toutes les parties puis être validée par
-                l'accompagnateur du bénéficiaire.
-                {showNotificationInfo &&
-                  " Vous recevrez une notification dès que tout sera finalisé."}
-              </p>
-              <Highlight className={fr.cx("fr-mb-5w")}>
-                <p className={fr.cx("fr-mb-0")}>
-                  <strong>Important :</strong> L'immersion ne pourra commencer
-                  qu'une fois la convention entièrement finalisée. Cela garantit
-                  un cadre sécurisé pour l'entreprise comme pour le
-                  bénéficiaire, notamment en cas d'accident ou de maladie
-                  professionnelle.
+        {hasRightsOnConventionAfterUpdate !== false ? (
+          <FullPageFeedback
+            includeWrapper={false}
+            title="Votre demande de convention a bien été envoyée !"
+            titleAs="h3"
+            illustration={commonIllustrations.success}
+            content={
+              <>
+                <p className={fr.cx("fr-mb-md-3w")}>
+                  Avant de débuter l'immersion, la convention doit encore être
+                  signée par toutes les parties puis être validée par
+                  l'accompagnateur du bénéficiaire. Vous recevrez une
+                  notification dès que tout sera finalisé.
                 </p>
-              </Highlight>
-              <h2 className={fr.cx("fr-h5", "fr-mb-2w")}>
-                Identifiant de votre convention
-              </h2>
-              <p className={fr.cx("fr-mb-2w")}>
-                Conservez cet identifiant précieusement pour retrouver votre
-                convention en cas de besoin : <strong> {conventionId}</strong>
-              </p>
-            </>
-          }
-          buttons={[
-            {
-              id: domElementIds.conventionImmersion.conventionConfirmation
-                .copyConventionIdButton,
-              children: copyButtonLabel,
-              disabled: copyButtonIsDisabled,
-              onClick: () => onCopyButtonClick(conventionId),
-              priority: "primary",
-              size: "small",
-              iconId: "fr-icon-clipboard-line",
-            },
-          ]}
-        />
+                <Highlight className={fr.cx("fr-mb-5w")}>
+                  <p className={fr.cx("fr-mb-0")}>
+                    <strong>Important :</strong> L'immersion ne pourra commencer
+                    qu'une fois la convention entièrement finalisée. Cela
+                    garantit un cadre sécurisé pour l'entreprise comme pour le
+                    bénéficiaire, notamment en cas d'accident ou de maladie
+                    professionnelle.
+                  </p>
+                </Highlight>
+                <h2 className={fr.cx("fr-h5", "fr-mb-2w")}>
+                  Identifiant de votre convention
+                </h2>
+                <p className={fr.cx("fr-mb-2w")}>
+                  Conservez cet identifiant précieusement pour retrouver votre
+                  convention en cas de besoin : <strong> {conventionId}</strong>
+                </p>
+              </>
+            }
+            buttons={[
+              {
+                id: domElementIds.conventionImmersion.conventionConfirmation
+                  .copyConventionIdButton,
+                children: copyButtonLabel,
+                disabled: copyButtonIsDisabled,
+                onClick: () => onCopyButtonClick(conventionId),
+                priority: "primary",
+                size: "small",
+                iconId: "fr-icon-clipboard-line",
+              },
+            ]}
+          />
+        ) : (
+          <FullPageFeedback
+            includeWrapper={false}
+            title="La convention a bien été modifiée"
+            titleAs="h3"
+            illustration={commonIllustrations.success}
+            content={
+              <>
+                <p>
+                  Votre adresse email n’apparaît plus sur la convention. Vous
+                  n’y avez donc plus accès et vous ne recevrez plus d’emails à
+                  son sujet.
+                </p>
+                <p>
+                  Les signataires ont reçu un email leur demandant de signer la
+                  version modifiée.
+                </p>
+              </>
+            }
+            buttons={[
+              {
+                id: domElementIds.conventionImmersion.conventionConfirmation
+                  .returnToHomepageButton,
+                children: "Retourner à l'accueil",
+                priority: "primary",
+                linkProps: frontRoutes.home().link,
+              },
+            ]}
+          />
+        )}
         <SectionConventionNextSteps nextSteps={nextSteps} />
       </MainWrapper>
     </HeaderFooterLayout>
