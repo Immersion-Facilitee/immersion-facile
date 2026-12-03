@@ -123,7 +123,6 @@ const topics = [
 ] as const;
 
 export const conventionManageFeedbackTopicsToClearOnUnmount: FeedbackTopic[] = [
-  "convention-form",
   "send-signature-link",
   "send-assessment-link",
   "convention-action-sign",
