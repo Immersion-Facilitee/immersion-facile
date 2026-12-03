@@ -69,10 +69,7 @@ import { makeAxiosInstances } from "../../utils/axiosUtils";
 import { createLogger } from "../../utils/logger";
 import { type AppConfig, makeEmailAllowListPredicate } from "./appConfig";
 import { getWithCache } from "./cache";
-import {
-  type LogInputCbOnSuccess,
-  logPartnerResponses,
-} from "./logPartnerResponses";
+import { type LogInputCb, logPartnerResponses } from "./logPartnerResponses";
 import { partnerNames } from "./partnerNames";
 
 const logger = createLogger(__filename);
@@ -85,12 +82,14 @@ export const createFetchHttpClientForExternalAPIs = <
 >({
   routes,
   partnerName,
-  logInputCbOnSuccess,
+  redactLogInput,
+  redactLogInputOnFailure,
   config,
 }: {
   routes: R;
   partnerName: string;
-  logInputCbOnSuccess?: LogInputCbOnSuccess;
+  redactLogInput?: LogInputCb;
+  redactLogInputOnFailure?: LogInputCb;
   config: AppConfig;
 }) =>
   createFetchSharedClient(routes, fetch, {
@@ -98,7 +97,8 @@ export const createFetchHttpClientForExternalAPIs = <
     skipResponseValidation: true,
     onResponseSideEffect: logPartnerResponses({
       partnerName: partnerName,
-      logInputCbOnSuccess,
+      redactLogInput,
+      redactLogInputOnFailure,
     }),
   });
 
@@ -122,19 +122,22 @@ export const createGateways = async (
   >({
     routes,
     partnerName,
-    logInputCbOnSuccess,
+    redactLogInput,
+    redactLogInputOnFailure,
     axiosInstance,
   }: {
     routes: R;
     partnerName: string;
     axiosInstance: AxiosInstance;
-    logInputCbOnSuccess?: LogInputCbOnSuccess;
+    redactLogInput?: LogInputCb;
+    redactLogInputOnFailure?: LogInputCb;
   }) =>
     createAxiosSharedClient(routes, axiosInstance, {
       skipResponseValidation: true,
       onResponseSideEffect: logPartnerResponses({
         partnerName,
-        logInputCbOnSuccess,
+        redactLogInput,
+        redactLogInputOnFailure,
       }),
     });
 
@@ -290,7 +293,7 @@ export const createGateways = async (
     config: AppConfig,
     timeGateway: TimeGateway,
   ) => {
-    const logQwhenExists: LogInputCbOnSuccess = (input) => {
+    const logQwhenExists: LogInputCb = (input) => {
       const queryParams = (input?.queryParams as Record<string, unknown>) ?? {};
 
       if ("q" in queryParams)
@@ -307,7 +310,7 @@ export const createGateways = async (
         createLegacyAxiosHttpClientForExternalAPIs({
           partnerName: partnerNames.inseeSiret,
           routes: inseeExternalRoutes,
-          logInputCbOnSuccess: logQwhenExists,
+          redactLogInput: logQwhenExists,
           axiosInstance: axiosWithValidateStatus,
         }),
         timeGateway,
@@ -324,7 +327,7 @@ export const createGateways = async (
           createFetchHttpClientForExternalAPIs({
             partnerName: partnerNames.annuaireDesEntreprises,
             routes: annuaireDesEntreprisesSiretRoutes,
-            logInputCbOnSuccess: logQwhenExists,
+            redactLogInput: logQwhenExists,
             config,
           }),
           createInseeSiretGateway(),
@@ -335,6 +338,27 @@ export const createGateways = async (
   };
 
   const createPdfGeneratorGateway = (): PdfGeneratorGateway => {
+    const redactPdfGeneratorLogInput: LogInputCb = (input) => {
+      const body = input.body;
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "htmlContent" in body &&
+        typeof body.htmlContent === "string"
+      ) {
+        return {
+          queryParams: input.queryParams,
+          body: {
+            htmlContentLength: body.htmlContent.length,
+          },
+        };
+      }
+
+      return {
+        queryParams: input.queryParams,
+      };
+    };
+
     const gatewayByOption: Record<
       AppConfig["pdfGeneratorGateway"],
       () => PdfGeneratorGateway
@@ -346,6 +370,8 @@ export const createGateways = async (
             partnerName: partnerNames.pdfGenerator,
             routes: makeScalingoPdfGeneratorRoutes(config.pdfGenerator.baseUrl),
             axiosInstance: axiosWithValidateStatus,
+            redactLogInput: redactPdfGeneratorLogInput,
+            redactLogInputOnFailure: redactPdfGeneratorLogInput,
           }),
           config.pdfGenerator.apiKey,
           uuidGenerator,

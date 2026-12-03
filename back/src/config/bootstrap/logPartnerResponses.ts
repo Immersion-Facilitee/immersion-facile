@@ -9,14 +9,15 @@ type Input = {
   urlParams?: unknown;
 };
 
-export type LogInputCbOnSuccess = (input: Input) => Input;
+export type LogInputCb = (input: Input) => Input;
 
 type LogPartnerResponses = (params: {
   partnerName: string;
-  logInputCbOnSuccess?: LogInputCbOnSuccess;
+  redactLogInput?: LogInputCb;
+  redactLogInputOnFailure?: LogInputCb;
 }) => HttpClientOptions["onResponseSideEffect"];
 export const logPartnerResponses: LogPartnerResponses =
-  ({ partnerName, logInputCbOnSuccess }) =>
+  ({ partnerName, redactLogInput, redactLogInputOnFailure }) =>
   ({ response, route, durationInMs, input }) => {
     const common = {
       partnerName: partnerName,
@@ -34,9 +35,7 @@ export const logPartnerResponses: LogPartnerResponses =
           response: {
             kind: "success",
             status: response.status,
-            ...(logInputCbOnSuccess
-              ? { input: logInputCbOnSuccess(input) }
-              : {}),
+            ...(redactLogInput ? { input: redactLogInput(input) } : {}),
           },
         },
       });
@@ -47,7 +46,9 @@ export const logPartnerResponses: LogPartnerResponses =
           response: {
             kind: "failure",
             status: response.status,
-            input,
+            input: redactLogInputOnFailure
+              ? redactLogInputOnFailure(input)
+              : input,
             headers: response.headers,
             body:
               typeof response.body === "string"
