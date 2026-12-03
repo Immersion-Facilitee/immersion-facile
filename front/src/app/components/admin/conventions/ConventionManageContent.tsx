@@ -5,11 +5,10 @@ import { useDispatch } from "react-redux";
 import {
   allAgencyRoles,
   badSchemaErrorMessagePrefix,
-  type EstablishmentRole,
-  establishmentsRoles,
   expiredJwtErrorMessage,
   getDisplayedBusinessName,
-  isSignatoryRole,
+  hasEstablishmentRoleButNotSignatory,
+  type NotSignatoryEstablishmentRole,
   type Role,
   useRoute,
   userHasEnoughRightsOnConvention,
@@ -212,23 +211,6 @@ export const ConventionManageContent = ({
   );
 };
 
-type NotSignatoryEstablishmentRole = "establishment-tutor" | EstablishmentRole;
-const notSignatoryEstablishmentRoles = [
-  "establishment-tutor",
-  ...establishmentsRoles,
-] as const satisfies readonly NotSignatoryEstablishmentRole[];
-
-const hasEstablishmentRoleButNotSignatory = (roles: Role[]): boolean =>
-  !hasSignatoryRole(roles) &&
-  roles.some((role) =>
-    notSignatoryEstablishmentRoles.some(
-      (establishmentRole) => establishmentRole === role,
-    ),
-  );
-
-const hasSignatoryRole = (roles: Role[]): boolean =>
-  roles.some((role) => isSignatoryRole(role));
-
 type FeedbackTitleAndMessage = Required<
   Pick<FeedbackType, "title" | "message">
 >;
@@ -242,7 +224,7 @@ const getUpdatedConventionFeedbackByRole = (
 ): ((roles: Role[]) => FeedbackTitleAndMessage) => {
   const establishmentUserFeedback: FeedbackTitleAndMessage = {
     title: "La convention a bien été modifiée",
-    message: `Votre adresse email n'apparaît plus sur la convention, vous n'avez plus besoin de la signer. Vous pouvez toujours la consulter depuis votre espace entreprise, car vous êtes rattaché à ${businessName}. les signataires ont reçu un email leur demandant de signer la version modifiée.`,
+    message: `Votre adresse email n'apparaît plus sur la convention, vous n'avez plus besoin de la signer. Vous pouvez toujours la consulter depuis votre espace entreprise, car vous êtes rattaché à ${businessName}. Les signataires ont reçu un email leur demandant de signer la version modifiée.`,
   };
   const defaultFeedback: FeedbackTitleAndMessage = {
     title: "La convention a bien été modifiée",
@@ -268,8 +250,6 @@ const getUpdatedConventionFeedbackByRole = (
       if (roles.includes("establishment-contact"))
         return feedbackByRole["establishment-contact"];
     }
-    if (hasSignatoryRole(roles) || roles.includes("back-office"))
-      return defaultFeedback;
 
     return defaultFeedback;
   };

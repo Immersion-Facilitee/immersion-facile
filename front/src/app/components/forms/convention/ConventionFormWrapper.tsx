@@ -26,6 +26,7 @@ import {
   getConventionManageAllowedRoles,
   getConventionRolesByEmail,
   hasAllowedRolesToEditConvention,
+  hasEstablishmentRoleButNotSignatory,
   type InternshipKind,
   isSignatory,
   type Role,
@@ -726,7 +727,7 @@ const getRouteToRedirectAfterSubmit = ({
         userRolesOnUpdatedConvention: P.when(
           (roles) =>
             roles.every((role) => !isSignatory(role)) &&
-            !roles.includes("establishment-tutor") &&
+            !hasEstablishmentRoleButNotSignatory(roles) &&
             !roles.includes("back-office") &&
             intersection(roles, agencyModifierRoles).length === 0,
         ),
@@ -744,7 +745,7 @@ const getRouteToRedirectAfterSubmit = ({
         userRolesOnUpdatedConvention: P.when(
           (roles) =>
             roles.some((role) => isSignatory(role)) ||
-            roles.includes("establishment-tutor"),
+            hasEstablishmentRoleButNotSignatory(roles),
         ),
         route: {
           params: {
