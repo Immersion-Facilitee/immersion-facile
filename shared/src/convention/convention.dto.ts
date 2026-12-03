@@ -35,6 +35,8 @@ import {
   allSignatoryRoles,
   type ConventionActorRole,
   type ConventionRole,
+  type EstablishmentRole,
+  establishmentsRoles,
   type Role,
   type SignatoryRole,
 } from "../role/role.dto";
@@ -408,6 +410,25 @@ export const signatoryKeys: (keyof Signatories)[] = [
 
 export const isSignatoryRole = (role: Role): role is SignatoryRole =>
   allSignatoryRoles.includes(role as SignatoryRole);
+
+export type NotSignatoryEstablishmentRole =
+  | "establishment-tutor"
+  | EstablishmentRole;
+const notSignatoryEstablishmentRoles = [
+  "establishment-tutor",
+  ...establishmentsRoles,
+] as const satisfies readonly NotSignatoryEstablishmentRole[];
+
+export const hasEstablishmentRoleButNotSignatory = (roles: Role[]): boolean =>
+  !hasSignatoryRole(roles) &&
+  roles.some((role) =>
+    notSignatoryEstablishmentRoles.some(
+      (establishmentRole) => establishmentRole === role,
+    ),
+  );
+
+export const hasSignatoryRole = (roles: Role[]): boolean =>
+  roles.some((role) => isSignatoryRole(role));
 
 export type LoginPersona = "beneficiary" | "professional";
 
