@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect } from "react";
-import { Loader } from "react-design-system";
+import { Loader, MainWrapper } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
   type ActiveOtpSession,
@@ -11,6 +11,7 @@ import {
   type OtpDomainJwtPayload,
   type OtpJwtPayload,
 } from "shared";
+import { HeaderFooterLayout } from "src/app/components/layout/HeaderFooterLayout";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { isOtpJwt } from "src/app/hooks/jwt.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
@@ -120,22 +121,29 @@ export const OtpPrivateRoute = ({
     }).replace();
   }, [route, otpJwt, connectedUserJwt, isConnectedUserOtpLinkRecipient]);
 
-  if (!otpJwt) return <>{children}</>;
+  if (otpJwt) {
+    const otpJwtPayload =
+      decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt);
 
-  const otpJwtPayload =
-    decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt);
+    throwIfOtpSessionRefused({ otpJwtPayload, otpSessionFeedback });
 
-  throwIfOtpSessionRefused({ otpJwtPayload, otpSessionFeedback });
+    if (isLoading)
+      return (
+        <HeaderFooterLayout>
+          <MainWrapper layout="boxed" vSpacing={8}>
+            <Loader />
+          </MainWrapper>
+        </HeaderFooterLayout>
+      );
 
-  if (isLoading) return <Loader />;
+    if (
+      !activeSession ||
+      !isActiveSessionMatchingOtpJwtPayload({ activeSession, otpJwtPayload })
+    )
+      return <OtpChallengePage jwt={otpJwt} />;
+  }
 
-  if (
-    activeSession &&
-    isActiveSessionMatchingOtpJwtPayload({ activeSession, otpJwtPayload })
-  )
-    return <>{children}</>;
-
-  return <OtpChallengePage jwt={otpJwt} />;
+  return <>{children}</>;
 };
 
 const makeConnectedUserRoute = ({
