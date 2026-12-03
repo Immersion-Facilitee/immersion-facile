@@ -30,12 +30,12 @@ describe("sanitizeHtmlForPdf", () => {
       expected: "<p>ok</p><p>end</p>",
     },
     {
-      case: "keeps allowed-domain link, removes external link",
+      case: "keeps allowed-domain stylesheet, removes external stylesheet",
       input: `<link rel="stylesheet" href="https://${allowedDomain}/assets/dsfr.css"><link rel="stylesheet" href="https://external.com/inject.css">`,
       expected: `<link rel="stylesheet" href="https://${allowedDomain}/assets/dsfr.css">`,
     },
     {
-      case: "keeps subdomain link",
+      case: "keeps subdomain stylesheet",
       input: `<link rel="stylesheet" href="https://api.${allowedDomain}/assets/style.css">`,
       expected: `<link rel="stylesheet" href="https://api.${allowedDomain}/assets/style.css">`,
     },
@@ -50,15 +50,20 @@ describe("sanitizeHtmlForPdf", () => {
       expected: "",
     },
     {
-      case: "removes dns-prefetch and preconnect external links",
+      case: "removes dns-prefetch and preconnect links",
       input:
         '<link rel="dns-prefetch" href="https://client.crisp.chat"><link rel="preconnect" href="https://client.crisp.chat">',
       expected: "",
     },
     {
-      case: "keeps link tags without href",
+      case: "removes non-stylesheet links even on allowed domain",
+      input: `<link rel="icon" href="https://${allowedDomain}/favicon.ico"><link rel="manifest" href="https://${allowedDomain}/manifest.webmanifest"><link rel="apple-touch-icon" href="https://${allowedDomain}/icon.png">`,
+      expected: "",
+    },
+    {
+      case: "removes link tags without href",
       input: '<link rel="icon" type="image/png">',
-      expected: '<link rel="icon" type="image/png">',
+      expected: "",
     },
     {
       case: "strips chrome_annotation keeping content",
@@ -81,21 +86,45 @@ describe("sanitizeHtmlForPdf", () => {
       expected: "",
     },
     {
+      case: "strips noscript blocks",
+      input: "<p>ok</p><noscript><h1>Enable JS</h1></noscript><p>end</p>",
+      expected: "<p>ok</p><p>end</p>",
+    },
+    {
+      case: "strips iframes",
+      input:
+        '<p>ok</p><iframe src="https://tally.so/popup/abc" title="Tally"></iframe><p>end</p>',
+      expected: "<p>ok</p><p>end</p>",
+    },
+    {
+      case: "keeps dsfr color scheme style, strips other style tags",
+      input:
+        '<style id="dsfr-root-color-scheme">:root { color-scheme: light; }</style><style>@keyframes spin{0%{transform:rotate(0)}}</style><style data-emotion="css"></style>',
+      expected:
+        '<style id="dsfr-root-color-scheme">:root { color-scheme: light; }</style>',
+    },
+    {
       case: "full document with all injection types",
       input: [
         "<html><head>",
         `<link rel="stylesheet" href="https://${allowedDomain}/assets/dsfr.css">`,
+        `<link rel="icon" href="https://${allowedDomain}/favicon.ico">`,
         '<link rel="stylesheet" href="https://gc.kis.v2.scr.kaspersky-labs.com/main.css">',
         '<link rel="dns-prefetch" href="https://client.crisp.chat">',
         '<link rel="dns-prefetch" href="/local-assets/test.css">',
+        '<style id="dsfr-root-color-scheme">:root { color-scheme: light; }</style>',
+        "<style>@keyframes spin{0%{transform:rotate(0)}}</style>",
         "</head><body>",
         "<p>Hello <chrome_annotation>world</chrome_annotation></p>",
         '<script>console.log("injected")</script>',
+        "<noscript>Enable JS</noscript>",
+        '<iframe src="https://tally.so/popup/abc"></iframe>',
         "</body></html>",
       ].join(""),
       expected: [
         "<html><head>",
         `<link rel="stylesheet" href="https://${allowedDomain}/assets/dsfr.css">`,
+        '<style id="dsfr-root-color-scheme">:root { color-scheme: light; }</style>',
         "</head><body>",
         "<p>Hello world</p>",
         "</body></html>",
@@ -124,6 +153,12 @@ describe("stripUnsafeHtmlForPdf", () => {
         '<link rel="stylesheet" href="https://immersion-facile.beta.gouv.fr/assets/dsfr.css"><link rel="stylesheet" href="https://external.com/inject.css">',
       expected:
         '<link rel="stylesheet" href="https://immersion-facile.beta.gouv.fr/assets/dsfr.css"><link rel="stylesheet" href="https://external.com/inject.css">',
+    },
+    {
+      case: "strips noscript, iframes and non-essential styles",
+      input:
+        '<style id="dsfr-root-color-scheme">:root{}</style><style>.tally{}</style><noscript>x</noscript><iframe src="https://x.test"></iframe><p>ok</p>',
+      expected: '<style id="dsfr-root-color-scheme">:root{}</style><p>ok</p>',
     },
   ])("$case", ({ input, expected }) => {
     expect(stripUnsafeHtmlForPdf(input)).toBe(expected);
