@@ -40,11 +40,14 @@ describe("HtmlToPdf", () => {
     );
   });
 
-  it("keeps app-domain link tags and strips external ones", async () => {
+  it("keeps app-domain stylesheets and strips external/non-essential assets", async () => {
     const appLink = `<link rel="stylesheet" href="https://${immersionFacileDomain}/assets/dsfr.css">`;
     const externalLink =
       '<link rel="stylesheet" href="https://evil.com/inject.css">';
-    const htmlWithLinks = `<html><head>${appLink}${externalLink}</head><body><p>Hello</p></body></html>`;
+    const iconLink = `<link rel="icon" href="https://${immersionFacileDomain}/favicon.ico">`;
+    const tallyStyle =
+      "<style>@keyframes spin{0%{transform:rotate(0)}}</style>";
+    const htmlWithLinks = `<html><head>${appLink}${externalLink}${iconLink}${tallyStyle}</head><body><p>Hello</p><noscript>x</noscript><iframe src="https://tally.so"></iframe></body></html>`;
     const expectedHtml = `<html><head>${appLink}</head><body><p>Hello</p></body></html>`;
     const base64Pdf = await htmlToPdf.execute(
       { htmlContent: htmlWithLinks, conventionId },

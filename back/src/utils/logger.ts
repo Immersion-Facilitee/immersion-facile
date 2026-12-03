@@ -65,6 +65,12 @@ type RouteMethodAndUrl = {
   url: string;
 };
 
+type PartnerApiCallInput = {
+  body?: unknown;
+  queryParams?: unknown;
+  urlParams?: unknown;
+};
+
 type PartnerApiCall = {
   partnerName: string;
   route: RouteMethodAndUrl;
@@ -74,17 +80,14 @@ type PartnerApiCall = {
     | {
         kind: "success";
         status: number;
+        input?: PartnerApiCallInput;
       }
     | {
         kind: "failure";
         status: number;
         body: Record<string, unknown>;
         headers?: unknown;
-        input?: {
-          body?: unknown;
-          queryParams?: unknown;
-          urlParams?: unknown;
-        };
+        input?: PartnerApiCallInput;
       };
 };
 

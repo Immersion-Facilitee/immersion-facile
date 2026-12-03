@@ -5,6 +5,21 @@ import { outOfReduxDependencies } from "src/config/dependencies";
 const relativeLinkHrefRegex = /(<link\b[^>]*\bhref=["'])\/(?!\/)/gi;
 const relativeImgSrcRegex = /(<img\b[^>]*\bsrc=["'])\/(?!\/)/gi;
 
+const elementsToRemoveBeforePdfGeneration = [
+  ".crisp-client",
+  ".im-convention-document__tools",
+  ".im-loader",
+  ".im-nps-form",
+  ".tally-popup",
+  ".tally-loading-indicator",
+  "#fr-consent-modal",
+  '[aria-label="Gestion des cookies"]',
+  "dialog",
+  "noscript",
+  "iframe",
+  "[data-extension-id]",
+];
+
 const absolutizeRelativeUrls = (html: string, origin: string): string =>
   html
     .replace(relativeLinkHrefRegex, `$1${origin}/`)
@@ -24,9 +39,10 @@ const removeUnwantedElements = (
 
 const prepareContentForPdfGenerator = (rawHtml: string): string => {
   const origin = window.location.origin;
-  const htmlWithoutUnwantedElements = removeUnwantedElements(rawHtml, [
-    ".crisp-client",
-  ]);
+  const htmlWithoutUnwantedElements = removeUnwantedElements(
+    rawHtml,
+    elementsToRemoveBeforePdfGeneration,
+  );
   const htmlWithAbsoluteUrls = absolutizeRelativeUrls(
     htmlWithoutUnwantedElements,
     origin,
