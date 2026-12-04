@@ -258,8 +258,8 @@ describe("establishmentFormOfferSchema", () => {
   it("accepts up to 3 savoir-faire and 3 savoir-être", () => {
     const offerWithSkills: EstablishmentFormOffer = {
       ...offer,
-      savoirFaire: ["Pétrir la pâte", "Façonner les pains", "Cuire les pains"],
-      savoirEtre: ["Rigueur", "Autonomie", "Travail en équipe"],
+      hardSkills: ["Pétrir la pâte", "Façonner les pains", "Cuire les pains"],
+      softSkills: ["Rigueur", "Autonomie", "Travail en équipe"],
     };
     expectToEqual(
       establishmentFormOfferSchema.parse(offerWithSkills),
@@ -271,7 +271,7 @@ describe("establishmentFormOfferSchema", () => {
     expect(
       establishmentFormOfferSchema.safeParse({
         ...offer,
-        savoirFaire: ["a", "b", "c", "d"],
+        hardSkills: ["a", "b", "c", "d"],
       }).success,
     ).toBe(false);
   });
@@ -280,7 +280,7 @@ describe("establishmentFormOfferSchema", () => {
     expect(
       establishmentFormOfferSchema.safeParse({
         ...offer,
-        savoirEtre: ["a", "b", "c", "d"],
+        softSkills: ["a", "b", "c", "d"],
       }).success,
     ).toBe(false);
   });

@@ -148,6 +148,10 @@ export const OfferFields = <T extends CurrentOffer>({
                 appellationLabel: appellation.appellationLabel,
                 romeCode: appellation.romeCode,
                 romeLabel: appellation.romeLabel,
+                hardSkills:
+                  appellation.romeCode === offer.romeCode
+                    ? offer.hardSkills
+                    : [],
               })
             }
             onAppellationClear={() =>
@@ -157,6 +161,7 @@ export const OfferFields = <T extends CurrentOffer>({
                 appellationLabel: "",
                 romeCode: "",
                 romeLabel: "",
+                hardSkills: [],
               })
             }
             stateRelatedMessage={
@@ -243,7 +248,7 @@ export const OfferFields = <T extends CurrentOffer>({
                 <OfferSectionStatusBadge
                   isRequired={false}
                   isCompleted={
-                    !!offer.savoirFaire?.length || !!offer.savoirEtre?.length
+                    !!offer.hardSkills?.length || !!offer.softSkills?.length
                   }
                 />
               }
@@ -252,11 +257,12 @@ export const OfferFields = <T extends CurrentOffer>({
         >
           <OfferSkillsFields
             noSkillsCheckboxId={ids.noSkillsCheckbox}
-            savoirFaireSelectId={ids.savoirFaireSelect}
-            savoirEtreSelectId={ids.savoirEtreSelect}
+            hardSkillsSelectId={ids.hardSkillsSelect}
+            softSkillsSelectId={ids.softSkillsSelect}
+            romeCode={offer.romeCode}
             skills={{
-              savoirFaire: offer.savoirFaire,
-              savoirEtre: offer.savoirEtre,
+              hardSkills: offer.hardSkills,
+              softSkills: offer.softSkills,
             }}
             onSkillsChange={(skills) => onOfferChange({ ...offer, ...skills })}
           />

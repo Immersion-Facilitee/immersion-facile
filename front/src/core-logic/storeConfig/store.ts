@@ -67,6 +67,7 @@ import { featureFlagEpics } from "src/core-logic/domain/featureFlags/featureFlag
 import { featureFlagsSlice } from "src/core-logic/domain/featureFlags/featureFlags.slice";
 import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import { groupEpics } from "src/core-logic/domain/group/group.epics";
+import { macroCompetencesEpics } from "src/core-logic/domain/macroCompetences/macroCompetences.epics";
 import { nafEpics } from "src/core-logic/domain/naf/naf.epics";
 import { nafSlice } from "src/core-logic/domain/naf/naf.slice";
 import { otpChallengeEpics } from "src/core-logic/domain/otpChallenge/otpChallenge.epics";
@@ -98,6 +99,7 @@ import { geocodingSlice } from "../domain/geocoding/geocoding.slice";
 import { geosearchEpics } from "../domain/geosearch/geosearch.epics";
 import { geosearchSlice } from "../domain/geosearch/geosearch.slice";
 import { groupSlice } from "../domain/group/group.slice";
+import { macroCompetencesSlice } from "../domain/macroCompetences/macroCompetences.slice";
 import { partnersErroredConventionEpics } from "../domain/partnersErroredConvention/partnersErroredConvention.epics";
 import { partnersErroredConventionSlice } from "../domain/partnersErroredConvention/partnersErroredConvention.slice";
 import type { AppEpic } from "./redux.helpers";
@@ -151,6 +153,7 @@ const allEpics: AppEpic<any>[] = [
   ...usersInReviewEpics,
   ...groupEpics,
   ...otpSessionEpics,
+  ...macroCompetencesEpics,
 ];
 
 const appReducer = combineReducers({
@@ -211,6 +214,7 @@ const appReducer = combineReducers({
   [groupSlice.name]: groupSlice.reducer,
   [otpChallengeSlice.name]: otpChallengeSlice.reducer,
   [otpSessionSlice.name]: otpSessionSlice.reducer,
+  [macroCompetencesSlice.name]: macroCompetencesSlice.reducer,
 });
 
 const rootReducer: typeof appReducer = (state, action) =>
