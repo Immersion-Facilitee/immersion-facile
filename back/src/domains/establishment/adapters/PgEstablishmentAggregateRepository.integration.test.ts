@@ -2596,6 +2596,116 @@ describe("PgEstablishmentAggregateRepository", () => {
       });
     });
 
+    describe("offer macro competences", () => {
+      const siret = "33333333333333";
+      const testMacroCompetences = [
+        {
+          code: "TEST-SF-1",
+          libelle: "Savoir-faire de test 1",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SF-2",
+          libelle: "Savoir-faire de test 2",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SE-1",
+          libelle: "Savoir-être de test 1",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+        {
+          code: "TEST-SE-2",
+          libelle: "Savoir-être de test 2",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ] as const;
+
+      beforeAll(async () => {
+        await kyselyDb
+          .insertInto("public_macro_competences_data")
+          .values([...testMacroCompetences])
+          .onConflict((oc) => oc.column("code").doNothing())
+          .execute();
+      });
+
+      afterAll(async () => {
+        await kyselyDb.deleteFrom("immersion_offers").execute();
+        await kyselyDb
+          .deleteFrom("public_macro_competences_data")
+          .where(
+            "code",
+            "in",
+            testMacroCompetences.map(({ code }) => code),
+          )
+          .execute();
+      });
+
+      it("inserts and reads back the hard and soft skills of an offer", async () => {
+        const establishment = new EstablishmentAggregateBuilder()
+          .withEstablishmentSiret(siret)
+          .withOffers([
+            {
+              ...new OfferEntityBuilder().build(),
+              hardSkills: ["TEST-SF-1", "TEST-SF-2"],
+              softSkills: ["TEST-SE-1"],
+            },
+          ])
+          .withUserRights([osefUserRight])
+          .build();
+
+        await pgEstablishmentAggregateRepository.insertEstablishmentAggregate(
+          establishment,
+        );
+
+        expectToEqual(
+          await pgEstablishmentAggregateRepository.getAllEstablishmentAggregatesForTest(),
+          [establishment],
+        );
+      });
+
+      it("replaces the skills of an offer when they are updated", async () => {
+        const offer = new OfferEntityBuilder().build();
+        const updatedAt = new Date("2026-12-04T10:00:00.000Z");
+        const establishmentBuilder = new EstablishmentAggregateBuilder()
+          .withEstablishmentSiret(siret)
+          .withUserRights([osefUserRight]);
+
+        await pgEstablishmentAggregateRepository.insertEstablishmentAggregate(
+          establishmentBuilder
+            .withOffers([
+              {
+                ...offer,
+                hardSkills: ["TEST-SF-1"],
+                softSkills: ["TEST-SE-1"],
+              },
+            ])
+            .build(),
+        );
+
+        const updatedEstablishment = establishmentBuilder
+          .withEstablishmentUpdatedAt(updatedAt)
+          .withOffers([
+            {
+              ...offer,
+              hardSkills: ["TEST-SF-2"],
+              softSkills: ["TEST-SE-1", "TEST-SE-2"],
+            },
+          ])
+          .build();
+
+        await pgEstablishmentAggregateRepository.updateEstablishmentAggregate(
+          updatedEstablishment,
+          updatedAt,
+        );
+
+        expectToEqual(
+          await pgEstablishmentAggregateRepository.getAllEstablishmentAggregatesForTest(),
+          [updatedEstablishment],
+        );
+      });
+    });
+
     describe("getEstablishmentAggregateBySiret bannishment info", () => {
       const establishment = new EstablishmentAggregateBuilder()
         .withUserRights([osefUserRight])

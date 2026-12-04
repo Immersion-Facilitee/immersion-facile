@@ -875,7 +875,7 @@ describe("InsertEstablishmentAggregateFromForm", () => {
       ]);
     });
 
-    it("considers appellation_code as a reference, and ignores the labels, and rome (it fetches the one matching the appellation code anyways)", async () => {
+    it("considers appellation_code as a reference, ignores the labels and rome (it fetches the one matching the appellation code anyways), and keeps the offer skills", async () => {
       const weirdEstablishmentOffer: EstablishmentFormOffer = {
         appellationCode: "12694", // le bon code
         appellationLabel:
@@ -883,6 +883,8 @@ describe("InsertEstablishmentAggregateFromForm", () => {
         romeCode: "A0000", // devrait être D1202
         romeLabel: "une autre boulette, ca devrait être 'Coiffure'",
         remoteWorkMode: "ON_SITE",
+        hardSkills: ["300393"],
+        softSkills: ["400001", "400002"],
       };
 
       const formEstablishmentWithWeirdAppellationDto =
@@ -899,6 +901,19 @@ describe("InsertEstablishmentAggregateFromForm", () => {
         remoteWorkMode: "ON_SITE",
       };
       uow.romeRepository.appellations = [correctEstablishmentOffer];
+      uow.romeRepository.macroCompetencesOfRome = [
+        { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
+        {
+          code: "400001",
+          label: "Rigueur",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+        {
+          code: "400002",
+          label: "Autonomie",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ];
 
       const numberEmployees = "6-9";
       siretGateway.setSirenEstablishment({
@@ -960,6 +975,8 @@ describe("InsertEstablishmentAggregateFromForm", () => {
             .withOffers([
               {
                 ...correctEstablishmentOffer,
+                hardSkills: ["300393"],
+                softSkills: ["400001", "400002"],
                 createdAt: timeGateway.now(),
               },
             ])
@@ -989,6 +1006,48 @@ describe("InsertEstablishmentAggregateFromForm", () => {
             .build(),
         ],
       );
+    });
+
+    it("rejects offer skills that do not belong to the rome of the appellation", async () => {
+      const offer: EstablishmentFormOffer = {
+        appellationCode: "12694",
+        appellationLabel: "Coiffeur / Coiffeuse mixte",
+        romeCode: "D1202",
+        romeLabel: "Coiffure",
+        remoteWorkMode: "ON_SITE",
+        hardSkills: ["300393", "999999"],
+        softSkills: ["300393"],
+      };
+      uow.romeRepository.appellations = [offer];
+      uow.romeRepository.macroCompetencesOfRome = [
+        { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
+      ];
+      const formEstablishment = FormEstablishmentDtoBuilder.valid()
+        .withBusinessAddresses([defaultAddress.formAddress])
+        .withOffers([offer])
+        .build();
+      siretGateway.setSirenEstablishment({
+        ...TEST_OPEN_ESTABLISHMENT_1,
+        siret: formEstablishment.siret,
+      });
+
+      await expectPromiseToFailWithError(
+        insertEstablishmentAggregateFromForm.execute(
+          { formEstablishment },
+          connectedUser,
+        ),
+        errors.rome.offerSkillsNotInRome({
+          appellationCode: "12694",
+          macroCompetenceCodes: ["999999", "300393"],
+        }),
+      );
+      expectToEqual(
+        uow.establishmentAggregateRepository.establishmentAggregates,
+        [],
+      );
+      expectToEqual(uow.romeRepository.requestedMacroCompetencesRomeCodes, [
+        "D1202",
+      ]);
     });
 
     it("cannot save an establishment with same siret", async () => {
