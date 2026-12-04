@@ -144,6 +144,7 @@ export * from "./role/role.schema";
 export * from "./role/role.utils";
 export * from "./rome";
 export * from "./romeAndAppellationDtos/macroCompetence.dto";
+export * from "./romeAndAppellationDtos/macroCompetence.schema";
 export * from "./romeAndAppellationDtos/romeAndAppellation.dto";
 export * from "./romeAndAppellationDtos/romeAndAppellation.schema";
 export * from "./routes/address.routes";

@@ -1,4 +1,5 @@
 import type { Flavor } from "../typeFlavors";
+import type { RomeCode } from "./romeAndAppellation.dto";
 
 export const macroCompetenceTypes = [
   "MACRO-SAVOIR-FAIRE",
@@ -14,4 +15,8 @@ export type MacroCompetenceDto = {
   code: MacroCompetenceCode;
   label: MacroCompetenceLabel;
   type: MacroCompetenceType;
+};
+
+export type GetMacroCompetencesOfRomeParams = {
+  romeCode: RomeCode;
 };

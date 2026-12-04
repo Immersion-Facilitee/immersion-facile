@@ -18,6 +18,12 @@ export const createFormCompletionRouter = (deps: AppDependencies) => {
     ),
   );
 
+  formCompletionRouter.getMacroCompetencesOfRome((req, res) =>
+    sendHttpResponse(req, res, () =>
+      deps.useCases.getMacroCompetencesOfRome.execute(req.query),
+    ),
+  );
+
   formCompletionRouter.getSiretEstablishmentDto((req, res) =>
     sendHttpResponse(req, res, () =>
       deps.useCases.getSiretEstablishmentDto

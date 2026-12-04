@@ -140,6 +140,7 @@ import { makeSendNotification } from "../../domains/core/notifications/useCases/
 import { makeHtmlToPdf } from "../../domains/core/pdf-generation/use-cases/HtmlToPdf";
 import { makeUpdateInvalidPhone } from "../../domains/core/phone-number/use-cases/UpdateInvalidPhone";
 import { makeAppellationSearch } from "../../domains/core/rome/use-cases/AppellationSearch";
+import { makeGetMacroCompetencesOfRome } from "../../domains/core/rome/use-cases/GetMacroCompetencesOfRome";
 import { makeRomeSearch } from "../../domains/core/rome/use-cases/RomeSearch";
 import { makeGetLink } from "../../domains/core/short-link/use-cases/GetLink";
 import { makeGetSiretEstablishmentDto } from "../../domains/core/sirene/use-cases/GetSiretEstablishmentDto";
@@ -419,6 +420,7 @@ export const createUseCases = ({
     }),
     getGroupInfoBySlug: makeGetGroupInfoBySlug({ uowPerformer }),
     romeSearch: makeRomeSearch({ uowPerformer }),
+    getMacroCompetencesOfRome: makeGetMacroCompetencesOfRome({ uowPerformer }),
 
     // Address
     lookupLocation: makeLookupLocation({
