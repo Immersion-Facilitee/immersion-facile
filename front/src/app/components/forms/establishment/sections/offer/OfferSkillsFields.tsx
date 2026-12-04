@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { TagsSelect, type TagsSelectOption } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
+  type MacroCompetenceCode,
   type MacroCompetenceDto,
   maxOfferSkills,
   type OfferSkills,
@@ -15,8 +16,8 @@ import { macroCompetencesSlice } from "src/core-logic/domain/macroCompetences/ma
 
 const toOptions = (
   macroCompetences: MacroCompetenceDto[],
-): TagsSelectOption<string>[] =>
-  macroCompetences.map(({ label }) => ({ value: label, label }));
+): TagsSelectOption<MacroCompetenceCode>[] =>
+  macroCompetences.map(({ code, label }) => ({ value: code, label }));
 
 type OfferSkillsFieldsProps = {
   noSkillsCheckboxId: string;

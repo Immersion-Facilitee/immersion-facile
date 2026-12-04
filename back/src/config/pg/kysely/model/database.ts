@@ -55,6 +55,7 @@ export interface Database {
   groups: Groups;
   immersion_assessments: ImmersionAssessments;
   immersion_offers: ImmersionOffers;
+  immersion_offers_macro_competences: ImmersionOffersMacroCompetences;
   marketing_establishment_contacts: MarketingEstablishmentContacts;
   notifications_email_attachments: NotificationsEmailAttachments;
   notifications_email_recipients: NotificationsEmailRecipients;
@@ -605,6 +606,12 @@ type EstablishmentsLocationInfos = {
   lat: number;
   lon: number;
 };
+
+interface ImmersionOffersMacroCompetences {
+  siret: string;
+  appellation_code: number;
+  code_macro_competence: string;
+}
 
 interface ImmersionOffers {
   siret: string;
