@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { type InsertObject, sql } from "kysely";
+import { type InsertObject, type RawBuilder, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 import { equals, isEmpty } from "ramda";
 import {
@@ -16,6 +16,8 @@ import {
   type FitForDisableWorkerOption,
   type GroupSlug,
   type LocationId,
+  type MacroCompetenceCode,
+  type MacroCompetenceType,
   type NafCode,
   type RemoteWorkMode,
   type RomeCode,
@@ -117,6 +119,8 @@ export class PgEstablishmentAggregateRepository
         })),
       )
       .execute();
+
+    await insertOffersMacroCompetences(this.transaction, offersWithSiret);
   }
 
   public async delete(siret: string): Promise<void> {
@@ -695,6 +699,11 @@ export class PgEstablishmentAggregateRepository
           }),
         )
         .execute();
+
+    await insertOffersMacroCompetences(
+      this.transaction,
+      offersToAdd.map((offer) => ({ ...offer, siret })),
+    );
   }
 
   async #insertLocations(establishment: EstablishmentEntity) {
@@ -740,7 +749,47 @@ const makeImmersionOfferValues = (
 });
 
 const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
-  equals(makeImmersionOfferValues(a), makeImmersionOfferValues(b));
+  equals(makeImmersionOfferValues(a), makeImmersionOfferValues(b)) &&
+  sameCodes(a.hardSkills, b.hardSkills) &&
+  sameCodes(a.softSkills, b.softSkills);
+
+const offerMacroCompetenceCodesOfType = (
+  type: MacroCompetenceType,
+): RawBuilder<MacroCompetenceCode[] | null> =>
+  sql<MacroCompetenceCode[] | null>`(
+    SELECT array_agg(iomc.code_macro_competence ORDER BY iomc.code_macro_competence)
+    FROM immersion_offers_macro_competences iomc
+    JOIN public_macro_competences_data pmcd ON pmcd.code = iomc.code_macro_competence
+    WHERE iomc.siret = io.siret
+      AND iomc.appellation_code = io.appellation_code
+      AND pmcd.type = ${type}
+  )`;
+
+const sameCodes = (
+  a: MacroCompetenceCode[] = [],
+  b: MacroCompetenceCode[] = [],
+): boolean => equals([...a].sort(), [...b].sort());
+
+const insertOffersMacroCompetences = async (
+  transaction: KyselyDb,
+  offersWithSiret: OfferWithSiret[],
+): Promise<void> => {
+  const offersMacroCompetences = offersWithSiret.flatMap(
+    ({ siret, appellationCode, hardSkills = [], softSkills = [] }) =>
+      [...hardSkills, ...softSkills].map((code) => ({
+        siret,
+        appellation_code: Number.parseInt(appellationCode, 10),
+        code_macro_competence: code,
+      })),
+  );
+
+  if (offersMacroCompetences.length === 0) return;
+
+  await transaction
+    .insertInto("immersion_offers_macro_competences")
+    .values(offersMacroCompetences)
+    .execute();
+};
 
 const objectsDeepEqual = <T>(a: T, b: T) =>
   equals(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))); // replacing with clone() would does not work here
@@ -933,6 +982,11 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
               .whereRef("io.siret", "=", "e.siret")
               .select(({ ref }) =>
                 jsonBuildObject({
+                  hardSkills:
+                    offerMacroCompetenceCodesOfType("MACRO-SAVOIR-FAIRE"),
+                  softSkills: offerMacroCompetenceCodesOfType(
+                    "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+                  ),
                   romeCode: ref("pad.code_rome"),
                   romeLabel: ref("prd.libelle_rome"),
                   remoteWorkMode: ref("io.remote_work_mode"),

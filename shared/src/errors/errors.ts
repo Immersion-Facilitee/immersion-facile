@@ -56,6 +56,7 @@ import type {
   SignatoryRole,
 } from "../role/role.dto";
 import { titleByRole } from "../role/role.utils";
+import type { MacroCompetenceCode } from "../romeAndAppellationDtos/macroCompetence.dto";
 import type { AppellationCode } from "../romeAndAppellationDtos/romeAndAppellation.dto";
 import type { ShortLinkId } from "../shortLink/shortLink.dto";
 import type { SiretDto } from "../siret/siret";
@@ -1527,6 +1528,16 @@ export const errors = {
     }: {
       appellationCode: AppellationCode;
     }) => new NotFoundError(`Code appellation ${appellationCode} non trouvé.`),
+    offerSkillsNotInRome: ({
+      appellationCode,
+      macroCompetenceCodes,
+    }: {
+      appellationCode: AppellationCode;
+      macroCompetenceCodes: MacroCompetenceCode[];
+    }) =>
+      new BadRequestError(
+        `Les compétences ${macroCompetenceCodes.join(", ")} ne correspondent pas au métier de l'appellation ${appellationCode}.`,
+      ),
   },
   url: {
     notFromIFDomain: (url: string) =>

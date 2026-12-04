@@ -1,6 +1,9 @@
 import { ZodError } from "zod";
 import { expectToEqual } from "../test.helpers";
-import type { EstablishmentFormOffer } from "./FormEstablishment.dto";
+import type {
+  EstablishmentFormOffer,
+  OfferSkills,
+} from "./FormEstablishment.dto";
 import {
   establishmentFormOfferSchema,
   formEstablishmentSchema,
@@ -284,4 +287,18 @@ describe("establishmentFormOfferSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  const skillsKeys: (keyof OfferSkills)[] = ["hardSkills", "softSkills"];
+
+  it.each(skillsKeys)(
+    "rejects the same %s code selected twice",
+    (skillsKey) => {
+      expect(
+        establishmentFormOfferSchema.safeParse({
+          ...offer,
+          [skillsKey]: ["300393", "300393"],
+        }).success,
+      ).toBe(false);
+    },
+  );
 });

@@ -140,8 +140,9 @@ const main = async () => {
   }
 
   await db.transaction().execute(async (trx) => {
-    await trx.deleteFrom("public_macro_competences_data").execute();
-    await insertMacroCompetences(trx, macroCompetences);
+    await upsertMacroCompetences(trx, macroCompetences);
+    await deleteObsoleteMacroCompetencesNotUsedByOffers(trx, macroCompetences);
+    await trx.deleteFrom("public_romes_macro_competences").execute();
     await Promise.all(
       pipeWithValue(
         romesMacroCompetences,
@@ -167,7 +168,7 @@ type RomeMacroCompetence = {
   macroCompetenceCode: MacroCompetenceCode;
 };
 
-const insertMacroCompetences = (
+const upsertMacroCompetences = (
   db: KyselyDb,
   macroCompetences: MacroCompetenceDto[],
 ) =>
@@ -179,6 +180,38 @@ const insertMacroCompetences = (
         libelle: label,
         type,
       })),
+    )
+    .onConflict((oc) =>
+      oc.column("code").doUpdateSet(({ ref }) => ({
+        libelle: ref("excluded.libelle"),
+        type: ref("excluded.type"),
+      })),
+    )
+    .execute();
+
+const deleteObsoleteMacroCompetencesNotUsedByOffers = (
+  db: KyselyDb,
+  macroCompetences: MacroCompetenceDto[],
+) =>
+  db
+    .deleteFrom("public_macro_competences_data")
+    .where(
+      "code",
+      "not in",
+      macroCompetences.map(({ code }) => code),
+    )
+    .where(({ exists, not, selectFrom }) =>
+      not(
+        exists(
+          selectFrom("immersion_offers_macro_competences")
+            .select("code_macro_competence")
+            .whereRef(
+              "immersion_offers_macro_competences.code_macro_competence",
+              "=",
+              "public_macro_competences_data.code",
+            ),
+        ),
+      ),
     )
     .execute();
 

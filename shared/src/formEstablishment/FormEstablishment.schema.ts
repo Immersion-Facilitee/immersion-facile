@@ -145,10 +145,17 @@ export const immersionActivitiesShape = {
 export const withImmersionActivitiesSchema: ZodSchemaWithInputMatchingOutput<WithImmersionActivities> =
   z.object(immersionActivitiesShape);
 
+const offerSkillCodesSchema = z
+  .array(zStringMinLength1Max255)
+  .max(maxOfferSkills)
+  .refine((codes) => new Set(codes).size === codes.length, {
+    message: "Une compétence ne peut être sélectionnée qu'une fois",
+  });
+
 const offerSkillsSchema: ZodSchemaWithInputMatchingOutput<OfferSkills> =
   z.object({
-    hardSkills: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
-    softSkills: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
+    hardSkills: offerSkillCodesSchema.optional(),
+    softSkills: offerSkillCodesSchema.optional(),
   });
 
 export const establishmentFormOfferSchema: ZodSchemaWithInputMatchingOutput<EstablishmentFormOffer> =

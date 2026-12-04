@@ -21,6 +21,7 @@ import type {
   EstablishmentUserRight,
 } from "../entities/EstablishmentAggregate";
 import { makeEstablishmentAggregate } from "../helpers/makeEstablishmentAggregate";
+import { throwIfAddedOfferSkillsAreNotInRome } from "../helpers/makeValidatedOffers";
 
 export type UpdateEstablishmentAggregateFromForm = ReturnType<
   typeof makeUpdateEstablishmentAggregateFromForm
@@ -83,6 +84,12 @@ export const makeUpdateEstablishmentAggregateFromForm = useCaseBuilder(
       throw errors.establishment.bannedEstablishment({
         siret: inputParams.formEstablishment.siret,
       });
+
+    await throwIfAddedOfferSkillsAreNotInRome(
+      uow,
+      inputParams.formEstablishment.offers,
+      initialEstablishmentAggregate.offers,
+    );
 
     const establishmentAggregate = await makeEstablishmentAggregate({
       uow,
