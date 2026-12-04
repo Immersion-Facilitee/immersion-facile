@@ -3,6 +3,8 @@ import {
   type AppellationAndRomeDto,
   type AppellationCode,
   castError,
+  type MacroCompetenceDto,
+  type RomeCode,
   type RomeDto,
   removeDiacritics,
 } from "shared";
@@ -14,6 +16,29 @@ const logger = createLogger(__filename);
 
 export class PgRomeRepository implements RomeRepository {
   constructor(private transaction: KyselyDb) {}
+
+  public async getMacroCompetencesOfRome(
+    romeCode: RomeCode,
+  ): Promise<MacroCompetenceDto[]> {
+    return this.transaction
+      .selectFrom("public_macro_competences_data")
+      .where((eb) =>
+        eb.or([
+          eb("type", "=", "MACRO-SAVOIR-ETRE-PROFESSIONNEL"),
+          eb(
+            "code",
+            "in",
+            eb
+              .selectFrom("public_romes_macro_competences")
+              .where("code_rome", "=", romeCode)
+              .select("code_macro_competence"),
+          ),
+        ]),
+      )
+      .select(["code", "libelle as label", "type"])
+      .orderBy("libelle")
+      .execute();
+  }
 
   public appellationToCodeMetier(
     romeCodeAppellation: AppellationCode,

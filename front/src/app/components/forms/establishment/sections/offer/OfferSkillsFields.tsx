@@ -1,44 +1,57 @@
 import { fr } from "@codegouvfr/react-dsfr";
 import Checkbox from "@codegouvfr/react-dsfr/Checkbox";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { TagsSelect, type TagsSelectOption } from "react-design-system";
-import { maxOfferSkills, type OfferSkills } from "shared";
+import { useDispatch } from "react-redux";
+import {
+  type MacroCompetenceDto,
+  maxOfferSkills,
+  type OfferSkills,
+  type RomeCode,
+} from "shared";
+import { useAppSelector } from "src/app/hooks/reduxHooks";
+import { macroCompetencesSelectors } from "src/core-logic/domain/macroCompetences/macroCompetences.selectors";
+import { macroCompetencesSlice } from "src/core-logic/domain/macroCompetences/macroCompetences.slice";
 
-// shortcut: fake skills until the France Travail referential exists, replace with real data
-const savoirFaireOptions: TagsSelectOption<string>[] = [
-  "Préparer des produits alimentaires",
-  "Respecter les règles d’hygiène et de sécurité",
-  "Accueillir et conseiller les clients",
-  "Encaisser des paiements",
-  "Mettre en place les produits en vitrine",
-  "Contrôler la qualité des produits",
-].map((label) => ({ value: label, label }));
-
-const savoirEtreOptions: TagsSelectOption<string>[] = [
-  "Faire preuve de rigueur et de précision",
-  "Respecter ses engagements, assumer ses responsabilités",
-  "Travailler en équipe",
-  "Faire preuve d’autonomie",
-  "Faire preuve de réactivité",
-  "Gérer son stress",
-].map((label) => ({ value: label, label }));
+const toOptions = (
+  macroCompetences: MacroCompetenceDto[],
+): TagsSelectOption<string>[] =>
+  macroCompetences.map(({ label }) => ({ value: label, label }));
 
 type OfferSkillsFieldsProps = {
   noSkillsCheckboxId: string;
-  savoirFaireSelectId: string;
-  savoirEtreSelectId: string;
+  hardSkillsSelectId: string;
+  softSkillsSelectId: string;
+  romeCode: RomeCode;
   skills: OfferSkills;
   onSkillsChange: (skills: OfferSkills) => void;
 };
 
 export const OfferSkillsFields = ({
   noSkillsCheckboxId,
-  savoirFaireSelectId,
-  savoirEtreSelectId,
+  hardSkillsSelectId,
+  softSkillsSelectId,
+  romeCode,
   skills,
   onSkillsChange,
 }: OfferSkillsFieldsProps): ReactNode => {
+  const dispatch = useDispatch();
   const [hasNoSkills, setHasNoSkills] = useState(false);
+  const hardSkillsOptions = toOptions(
+    useAppSelector(macroCompetencesSelectors.hardSkills),
+  );
+  const softSkillsOptions = toOptions(
+    useAppSelector(macroCompetencesSelectors.softSkills),
+  );
+
+  useEffect(() => {
+    if (romeCode)
+      dispatch(
+        macroCompetencesSlice.actions.fetchMacroCompetencesRequested({
+          romeCode,
+        }),
+      );
+  }, [romeCode, dispatch]);
 
   return (
     <>
@@ -57,32 +70,32 @@ export const OfferSkillsFields = ({
               onChange: (event) => {
                 setHasNoSkills(event.currentTarget.checked);
                 if (!event.currentTarget.checked) return;
-                onSkillsChange({ savoirFaire: [], savoirEtre: [] });
+                onSkillsChange({ hardSkills: [], softSkills: [] });
               },
             },
           },
         ]}
       />
       <TagsSelect
-        id={savoirFaireSelectId}
+        id={hardSkillsSelectId}
         label="Savoir-faire"
         hint="Choisissez jusqu'à 3 savoir-faire parmi ceux de la fiche métier France Travail."
-        options={savoirFaireOptions}
-        selected={skills.savoirFaire ?? []}
-        onSelectedChange={(savoirFaire) =>
-          onSkillsChange({ ...skills, savoirFaire })
+        options={hardSkillsOptions}
+        selected={skills.hardSkills ?? []}
+        onSelectedChange={(hardSkills) =>
+          onSkillsChange({ ...skills, hardSkills })
         }
         maxSelected={maxOfferSkills}
         disabled={hasNoSkills}
       />
       <TagsSelect
-        id={savoirEtreSelectId}
+        id={softSkillsSelectId}
         label="Savoir-être"
         hint="Choisissez jusqu'à 3 qualités parmi le référentiel France Travail."
-        options={savoirEtreOptions}
-        selected={skills.savoirEtre ?? []}
-        onSelectedChange={(savoirEtre) =>
-          onSkillsChange({ ...skills, savoirEtre })
+        options={softSkillsOptions}
+        selected={skills.softSkills ?? []}
+        onSelectedChange={(softSkills) =>
+          onSkillsChange({ ...skills, softSkills })
         }
         maxSelected={maxOfferSkills}
         disabled={hasNoSkills}

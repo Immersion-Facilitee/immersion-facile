@@ -138,11 +138,8 @@ export const formEstablishmentUserRightSchema: ZodSchemaWithInputMatchingOutput<
 
 const offerSkillsSchema: ZodSchemaWithInputMatchingOutput<OfferSkills> =
   z.object({
-    savoirFaire: z
-      .array(zStringMinLength1Max255)
-      .max(maxOfferSkills)
-      .optional(),
-    savoirEtre: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
+    hardSkills: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
+    softSkills: z.array(zStringMinLength1Max255).max(maxOfferSkills).optional(),
   });
 
 export const establishmentFormOfferSchema: ZodSchemaWithInputMatchingOutput<EstablishmentFormOffer> =

@@ -2,6 +2,7 @@ import {
   type AppellationAndRomeDto,
   type AppellationCode,
   cartographeAppellationAndRome,
+  type MacroCompetenceDto,
   type RomeCode,
   type RomeDto,
 } from "shared";
@@ -91,6 +92,17 @@ const appellationDtoToRomeDto = ({
 
 export class InMemoryRomeRepository implements RomeRepository {
   public appellations: AppellationAndRomeDto[] = defaultAppellations;
+
+  public macroCompetencesOfRome: MacroCompetenceDto[] = [];
+
+  public requestedMacroCompetencesRomeCodes: RomeCode[] = [];
+
+  public async getMacroCompetencesOfRome(
+    romeCode: RomeCode,
+  ): Promise<MacroCompetenceDto[]> {
+    this.requestedMacroCompetencesRomeCodes.push(romeCode);
+    return this.macroCompetencesOfRome;
+  }
 
   public async appellationToCodeMetier(
     romeCodeAppellation: AppellationCode,

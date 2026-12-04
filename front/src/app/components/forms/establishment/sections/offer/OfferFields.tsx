@@ -110,6 +110,8 @@ export const OfferFields = <T extends CurrentOffer>({
               appellationLabel: appellation.appellationLabel,
               romeCode: appellation.romeCode,
               romeLabel: appellation.romeLabel,
+              hardSkills:
+                appellation.romeCode === offer.romeCode ? offer.hardSkills : [],
             })
           }
           onAppellationClear={() =>
@@ -119,6 +121,7 @@ export const OfferFields = <T extends CurrentOffer>({
               appellationLabel: "",
               romeCode: "",
               romeLabel: "",
+              hardSkills: [],
             })
           }
           stateRelatedMessage={
@@ -175,11 +178,12 @@ export const OfferFields = <T extends CurrentOffer>({
       >
         <OfferSkillsFields
           noSkillsCheckboxId={elementIds.noSkillsCheckbox}
-          savoirFaireSelectId={elementIds.savoirFaireSelect}
-          savoirEtreSelectId={elementIds.savoirEtreSelect}
+          hardSkillsSelectId={elementIds.hardSkillsSelect}
+          softSkillsSelectId={elementIds.softSkillsSelect}
+          romeCode={offer.romeCode}
           skills={{
-            savoirFaire: offer.savoirFaire,
-            savoirEtre: offer.savoirEtre,
+            hardSkills: offer.hardSkills,
+            softSkills: offer.softSkills,
           }}
           onSkillsChange={(skills) => onOfferChange({ ...offer, ...skills })}
         />

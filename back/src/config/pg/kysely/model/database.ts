@@ -15,6 +15,7 @@ import type {
   Email,
   EstablishmentUserRightStatus,
   ImmersionDuration,
+  MacroCompetenceType,
   PhoneStatus,
   SiretDto,
   SubscriberErrorFeedback,
@@ -555,7 +556,7 @@ interface PublicRomesData {
 interface PublicMacroCompetencesData {
   code: string;
   libelle: string;
-  type: string;
+  type: MacroCompetenceType;
 }
 
 interface PublicRomesMacroCompetences {

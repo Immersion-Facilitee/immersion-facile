@@ -29,8 +29,8 @@ export type ImmersionContactInEstablishmentId = Flavor<
 export const maxOfferSkills = 3;
 
 export type OfferSkills = {
-  savoirFaire?: string[];
-  savoirEtre?: string[];
+  hardSkills?: string[];
+  softSkills?: string[];
 };
 
 export type EstablishmentFormOffer = AppellationAndRomeDto &
