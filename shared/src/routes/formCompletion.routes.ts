@@ -1,6 +1,10 @@
 import { defineRoute, defineRoutes } from "shared-routes";
 import { httpErrorSchema } from "../httpClient/httpErrors.schema";
 import {
+  getMacroCompetencesOfRomeParamsSchema,
+  macroCompetencesSchema,
+} from "../romeAndAppellationDtos/macroCompetence.schema";
+import {
   appellationSearchInputParamsSchema,
   appellationSearchResponseSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
@@ -33,6 +37,15 @@ export const formCompletionRoutes = defineRoutes({
     queryParamsSchema: appellationSearchInputParamsSchema,
     responses: {
       200: appellationSearchResponseSchema,
+    },
+  }),
+  getMacroCompetencesOfRome: defineRoute({
+    method: "get",
+    url: "/macro-competences",
+    queryParamsSchema: getMacroCompetencesOfRomeParamsSchema,
+    responses: {
+      200: macroCompetencesSchema,
+      400: httpErrorSchema,
     },
   }),
 });

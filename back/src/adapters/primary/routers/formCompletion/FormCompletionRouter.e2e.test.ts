@@ -3,8 +3,10 @@ import {
   displayRouteName,
   errors,
   expectHttpResponseToEqual,
+  expectToEqual,
   type FormCompletionRoutes,
   formCompletionRoutes,
+  type MacroCompetenceDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -61,6 +63,53 @@ describe("formCompletion Routes", () => {
           },
         ],
         status: 200,
+      });
+    });
+  });
+
+  describe(`${displayRouteName(formCompletionRoutes.getMacroCompetencesOfRome)}`, () => {
+    it("200 - returns the macro competences of the rome", async () => {
+      const macroCompetences: MacroCompetenceDto[] = [
+        {
+          code: "300393",
+          label: "Accueillir des clients",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "400001",
+          label: "Faire preuve de rigueur",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ];
+      inMemoryUow.romeRepository.macroCompetencesOfRome = macroCompetences;
+
+      const response = await httpClient.getMacroCompetencesOfRome({
+        queryParams: { romeCode: "D1102" },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 200,
+        body: macroCompetences,
+      });
+      expectToEqual(
+        inMemoryUow.romeRepository.requestedMacroCompetencesRomeCodes,
+        ["D1102"],
+      );
+    });
+
+    it("400 - rejects an invalid rome code", async () => {
+      const response = await httpClient.getMacroCompetencesOfRome({
+        queryParams: { romeCode: "not-a-rome" },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 400,
+        body: {
+          status: 400,
+          message:
+            "Shared-route schema 'queryParamsSchema' was not respected in adapter 'express'.\nRoute: GET /macro-competences",
+          issues: ["romeCode : Code ROME incorrect"],
+        },
       });
     });
   });

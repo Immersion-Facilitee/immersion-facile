@@ -15,6 +15,7 @@ import type {
   Email,
   EstablishmentUserRightStatus,
   ImmersionDuration,
+  MacroCompetenceType,
   OtpChallengePurpose,
   PhoneStatus,
   SiretDto,
@@ -581,7 +582,7 @@ interface PublicRomesData {
 interface PublicMacroCompetencesData {
   code: string;
   libelle: string;
-  type: string;
+  type: MacroCompetenceType;
 }
 
 interface PublicRomesMacroCompetences {

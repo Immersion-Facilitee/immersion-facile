@@ -1,6 +1,7 @@
 import type {
   AppellationAndRomeDto,
   AppellationCode,
+  MacroCompetenceDto,
   RomeCode,
   RomeDto,
 } from "shared";
@@ -18,4 +19,7 @@ export interface RomeRepository {
   getAppellationAndRomeLegacyV3: (
     appellationCode: AppellationCode,
   ) => Promise<AppellationAndRomeDto | undefined>;
+  getMacroCompetencesOfRome: (
+    romeCode: RomeCode,
+  ) => Promise<MacroCompetenceDto[]>;
 }
