@@ -4,6 +4,7 @@ import {
   contactEstablishmentPublicV3Schema,
   contactEstablishmentPublicV3ToDomain,
   domainToSearchImmersionResultPublicV3,
+  domainToSearchImmersionResultWithSkillsPublicV3,
   errors,
   isApiConsumerAllowed,
   pipeWithValue,
@@ -69,7 +70,7 @@ export const createApiKeyAuthRouterV3 = (deps: AppDependencies) => {
 
       return deps.useCases.getSearchResultBySearchQuery
         .execute(req.params, req.apiConsumer)
-        .then(domainToSearchImmersionResultPublicV3);
+        .then(domainToSearchImmersionResultWithSkillsPublicV3);
     }),
   );
 

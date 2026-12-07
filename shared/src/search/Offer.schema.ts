@@ -13,6 +13,7 @@ import { nafCodeSchema, nafSousClasseLabelSchema } from "../naf/naf.schema";
 import { createPaginatedSchema } from "../pagination/pagination.schema";
 import { remoteWorkModeShape } from "../remoteWorkMode/remoteWorkMode.schema";
 import { romeCodeSchema } from "../rome";
+import { macroCompetenceLabelsSchema } from "../romeAndAppellationDtos/macroCompetence.schema";
 import {
   appellationCodeSchema,
   appellationLabelSchema,
@@ -83,8 +84,8 @@ export const internalOfferSchema: ZodSchemaWithInputMatchingOutput<InternalOffer
   commonOfferSchema.extend({
     ...remoteWorkModeShape,
     isAvailable: zBoolean,
-    hardSkillLabels: z.array(zStringMinLength1Max1024).optional(),
-    softSkillLabels: z.array(zStringMinLength1Max1024).optional(),
+    hardSkillLabels: macroCompetenceLabelsSchema.optional(),
+    softSkillLabels: macroCompetenceLabelsSchema.optional(),
   });
 
 export const externalOfferSchema: ZodSchemaWithInputMatchingOutput<ExternalOfferDto> =
