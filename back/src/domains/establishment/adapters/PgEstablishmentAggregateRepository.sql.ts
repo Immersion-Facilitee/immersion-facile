@@ -1,4 +1,4 @@
-import { type QueryCreator, sql } from "kysely";
+import { type QueryCreator, type RawBuilder, sql } from "kysely";
 import { values } from "ramda";
 import {
   type DateTimeIsoString,
@@ -6,6 +6,9 @@ import {
   type EstablishmentWebSite,
   type ExpectTrue,
   errors,
+  type MacroCompetenceCode,
+  type MacroCompetenceLabel,
+  type MacroCompetenceType,
   type NumberEmployeesRange,
   type OfferAppellationDto,
   pipeWithValue,
@@ -31,6 +34,26 @@ import type { SearchImmersionFilters } from "./PgEstablishmentAggregateRepositor
 type _CheckExaustiveSearchFilters = ExpectTrue<
   ExtractAddedOrMissingSearchFiltersKeys<SearchImmersionFilters>
 >;
+
+type MacroCompetenceValueByField = {
+  code: MacroCompetenceCode;
+  libelle: MacroCompetenceLabel;
+};
+
+export const offerMacroCompetencesOfType = <
+  F extends keyof MacroCompetenceValueByField,
+>(
+  type: MacroCompetenceType,
+  field: F,
+): RawBuilder<MacroCompetenceValueByField[F][] | null> =>
+  sql<MacroCompetenceValueByField[F][] | null>`(
+    SELECT array_agg(${sql.ref(`pmcd.${field}`)} ORDER BY ${sql.ref(`pmcd.${field}`)})
+    FROM immersion_offers_macro_competences iomc
+    JOIN public_macro_competences_data pmcd ON pmcd.code = iomc.code_macro_competence
+    WHERE iomc.siret = io.siret
+      AND iomc.appellation_code = io.appellation_code
+      AND pmcd.type = ${type}
+  )`;
 
 type SearchImmersionResultsParams = {
   filters: SearchImmersionFilters;

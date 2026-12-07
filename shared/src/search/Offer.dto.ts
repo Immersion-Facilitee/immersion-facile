@@ -12,6 +12,7 @@ import type {
 import type { GeoPositionDto } from "../geoPosition/geoPosition.dto";
 import type { NafCode, NafSousClasseLabel } from "../naf/naf.dto";
 import type { WithRemoteWorkMode } from "../remoteWorkMode/remoteWorkMode.dto";
+import type { MacroCompetenceLabel } from "../romeAndAppellationDtos/macroCompetence.dto";
 import type {
   AppellationDto,
   RomeCode,
@@ -53,9 +54,15 @@ export type WithIsAvailable = {
 
 export type ExternalOfferDto = CommonOfferDto;
 
+export type OfferSkillLabels = {
+  hardSkillLabels?: MacroCompetenceLabel[];
+  softSkillLabels?: MacroCompetenceLabel[];
+};
+
 export type InternalOfferDto = CommonOfferDto &
   WithIsAvailable &
-  WithRemoteWorkMode;
+  WithRemoteWorkMode &
+  OfferSkillLabels;
 
 export type OfferDto = InternalOfferDto | ExternalOfferDto;
 

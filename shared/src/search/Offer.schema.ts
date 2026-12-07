@@ -83,6 +83,8 @@ export const internalOfferSchema: ZodSchemaWithInputMatchingOutput<InternalOffer
   commonOfferSchema.extend({
     ...remoteWorkModeShape,
     isAvailable: zBoolean,
+    hardSkillLabels: z.array(zStringMinLength1Max1024).optional(),
+    softSkillLabels: z.array(zStringMinLength1Max1024).optional(),
   });
 
 export const externalOfferSchema: ZodSchemaWithInputMatchingOutput<ExternalOfferDto> =

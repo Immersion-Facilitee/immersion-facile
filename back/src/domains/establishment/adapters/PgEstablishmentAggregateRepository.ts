@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { type InsertObject, type RawBuilder, sql } from "kysely";
+import { type InsertObject, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/postgres";
 import { equals, isEmpty } from "ramda";
 import {
@@ -17,7 +17,6 @@ import {
   type GroupSlug,
   type LocationId,
   type MacroCompetenceCode,
-  type MacroCompetenceType,
   type NafCode,
   type RemoteWorkMode,
   type RomeCode,
@@ -43,7 +42,10 @@ import type {
   RepositorySearchImmersionResult,
   UpdateEstablishmentsWithInseeDataParams,
 } from "../ports/EstablishmentAggregateRepository";
-import { searchImmersionResultsQuery } from "./PgEstablishmentAggregateRepository.sql";
+import {
+  offerMacroCompetencesOfType,
+  searchImmersionResultsQuery,
+} from "./PgEstablishmentAggregateRepository.sql";
 
 const logger = createLogger(__filename);
 export class PgEstablishmentAggregateRepository
@@ -753,18 +755,6 @@ const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
   sameCodes(a.hardSkills, b.hardSkills) &&
   sameCodes(a.softSkills, b.softSkills);
 
-const offerMacroCompetenceCodesOfType = (
-  type: MacroCompetenceType,
-): RawBuilder<MacroCompetenceCode[] | null> =>
-  sql<MacroCompetenceCode[] | null>`(
-    SELECT array_agg(iomc.code_macro_competence ORDER BY iomc.code_macro_competence)
-    FROM immersion_offers_macro_competences iomc
-    JOIN public_macro_competences_data pmcd ON pmcd.code = iomc.code_macro_competence
-    WHERE iomc.siret = io.siret
-      AND iomc.appellation_code = io.appellation_code
-      AND pmcd.type = ${type}
-  )`;
-
 const sameCodes = (
   a: MacroCompetenceCode[] = [],
   b: MacroCompetenceCode[] = [],
@@ -982,10 +972,13 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
               .whereRef("io.siret", "=", "e.siret")
               .select(({ ref }) =>
                 jsonBuildObject({
-                  hardSkills:
-                    offerMacroCompetenceCodesOfType("MACRO-SAVOIR-FAIRE"),
-                  softSkills: offerMacroCompetenceCodesOfType(
+                  hardSkills: offerMacroCompetencesOfType(
+                    "MACRO-SAVOIR-FAIRE",
+                    "code",
+                  ),
+                  softSkills: offerMacroCompetencesOfType(
                     "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+                    "code",
                   ),
                   romeCode: ref("pad.code_rome"),
                   romeLabel: ref("prd.libelle_rome"),
