@@ -2,7 +2,9 @@ import { addMinutes } from "date-fns";
 import { type Observable, of } from "rxjs";
 import type {
   ActiveOtpSession,
+  ConnectedUserJwt,
   GetOtpSessionQueryParams,
+  IsConnectedUserOtpRecipientQueryParams,
   MaskedOtpRecipients,
   OtpJwt,
   RequestOtpChallengeDto,
@@ -45,5 +47,12 @@ export class SimulatedOtpChallengeGateway implements OtpChallengeGateway {
       role: "beneficiary",
       expiresAt: addMinutes(new Date(), 30).toISOString(),
     });
+  }
+
+  public isConnectedUserOtpRecipient$(
+    _params: IsConnectedUserOtpRecipientQueryParams,
+    _connectedUserJwt: ConnectedUserJwt,
+  ): Observable<boolean> {
+    return of(false);
   }
 }

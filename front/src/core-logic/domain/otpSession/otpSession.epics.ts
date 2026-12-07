@@ -32,4 +32,30 @@ const getOtpSessionEpic: OtpSessionEpic = (
     ),
   );
 
-export const otpSessionEpics = [getOtpSessionEpic];
+const checkConnectedUserRecipientEpic: OtpSessionEpic = (
+  action$,
+  _,
+  { otpChallengeGateway },
+) =>
+  action$.pipe(
+    filter(otpSessionSlice.actions.connectedUserRecipientCheckRequested.match),
+    switchMap(({ payload: { connectedUserJwt, emailHash } }) =>
+      otpChallengeGateway
+        .isConnectedUserOtpRecipient$({ emailHash }, connectedUserJwt)
+        .pipe(
+          map((isRecipient) =>
+            otpSessionSlice.actions.connectedUserRecipientCheckSucceeded(
+              isRecipient,
+            ),
+          ),
+          catchEpicError(() =>
+            otpSessionSlice.actions.connectedUserRecipientCheckFailed(),
+          ),
+        ),
+    ),
+  );
+
+export const otpSessionEpics = [
+  getOtpSessionEpic,
+  checkConnectedUserRecipientEpic,
+];

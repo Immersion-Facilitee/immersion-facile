@@ -13,7 +13,13 @@ const isLoading = createSelector(
   ({ isLoading, hasCheckedSession }) => isLoading || !hasCheckedSession,
 );
 
+const isConnectedUserRecipient = createSelector(
+  otpSessionState,
+  ({ isConnectedUserRecipient }) => isConnectedUserRecipient,
+);
+
 export const otpSessionSelectors = {
   activeSession,
   isLoading,
+  isConnectedUserRecipient,
 };

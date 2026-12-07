@@ -1,5 +1,6 @@
 import { type ActiveOtpSession, expectToEqual } from "shared";
 import { feedbacksSelectors } from "src/core-logic/domain/feedback/feedback.selectors";
+import { otpSessionSelectors } from "src/core-logic/domain/otpSession/otpSession.selectors";
 import {
   otpSessionInitialState,
   otpSessionSlice,
@@ -38,6 +39,7 @@ describe("otpSession slice", () => {
       isLoading: true,
       hasCheckedSession: false,
       activeSession: null,
+      isConnectedUserRecipient: null,
     });
   });
 
@@ -55,6 +57,7 @@ describe("otpSession slice", () => {
       isLoading: false,
       hasCheckedSession: true,
       activeSession,
+      isConnectedUserRecipient: null,
     });
   });
 
@@ -72,6 +75,7 @@ describe("otpSession slice", () => {
       isLoading: false,
       hasCheckedSession: true,
       activeSession: null,
+      isConnectedUserRecipient: null,
     });
   });
 
@@ -102,12 +106,80 @@ describe("otpSession slice", () => {
     );
   });
 
+  describe("connected user recipient check", () => {
+    it("is not checked while the check is requested", () => {
+      store.dispatch(
+        otpSessionSlice.actions.connectedUserRecipientCheckRequested({
+          emailHash: "some-email-hash",
+          connectedUserJwt: "some-connected-user-jwt",
+        }),
+      );
+
+      expectToEqual(
+        otpSessionSelectors.isConnectedUserRecipient(store.getState()),
+        null,
+      );
+    });
+
+    it("stores that the connected user is the otp link recipient", () => {
+      store.dispatch(
+        otpSessionSlice.actions.connectedUserRecipientCheckRequested({
+          emailHash: "some-email-hash",
+          connectedUserJwt: "some-connected-user-jwt",
+        }),
+      );
+      dependencies.otpChallengeGateway.isConnectedUserOtpRecipientResponse$.next(
+        true,
+      );
+
+      expectToEqual(
+        otpSessionSelectors.isConnectedUserRecipient(store.getState()),
+        true,
+      );
+    });
+
+    it("stores that the connected user is not the otp link recipient", () => {
+      store.dispatch(
+        otpSessionSlice.actions.connectedUserRecipientCheckRequested({
+          emailHash: "some-email-hash",
+          connectedUserJwt: "some-connected-user-jwt",
+        }),
+      );
+      dependencies.otpChallengeGateway.isConnectedUserOtpRecipientResponse$.next(
+        false,
+      );
+
+      expectToEqual(
+        otpSessionSelectors.isConnectedUserRecipient(store.getState()),
+        false,
+      );
+    });
+
+    it("falls back to the otp flow when the check fails", () => {
+      store.dispatch(
+        otpSessionSlice.actions.connectedUserRecipientCheckRequested({
+          emailHash: "some-email-hash",
+          connectedUserJwt: "some-connected-user-jwt",
+        }),
+      );
+      dependencies.otpChallengeGateway.isConnectedUserOtpRecipientResponse$.error(
+        new Error("Provided token is invalid"),
+      );
+
+      expectToEqual(
+        otpSessionSelectors.isConnectedUserRecipient(store.getState()),
+        false,
+      );
+    });
+  });
+
   it("resets the otp session", () => {
     ({ store } = createTestStore({
       otpSession: {
         isLoading: false,
         hasCheckedSession: true,
         activeSession,
+        isConnectedUserRecipient: true,
       },
     }));
 

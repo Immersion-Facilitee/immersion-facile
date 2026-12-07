@@ -131,6 +131,7 @@ describe("otpChallenge slice", () => {
         role: "beneficiary",
         expiresAt: "2026-11-11T12:30:00.000Z",
       },
+      isConnectedUserRecipient: null,
     });
   });
 

@@ -1,5 +1,10 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { ActiveOtpSession, GetOtpSessionQueryParams } from "shared";
+import type {
+  ActiveOtpSession,
+  ConnectedUserJwt,
+  GetOtpSessionQueryParams,
+  IsConnectedUserOtpRecipientQueryParams,
+} from "shared";
 import type {
   PayloadActionWithFeedbackTopic,
   PayloadActionWithFeedbackTopicError,
@@ -10,12 +15,19 @@ export type OtpSessionState = {
   isLoading: boolean;
   hasCheckedSession: boolean;
   activeSession: ActiveOtpSession | null;
+  isConnectedUserRecipient: boolean | null;
 };
+
+export type ConnectedUserRecipientCheckRequestedPayload =
+  IsConnectedUserOtpRecipientQueryParams & {
+    connectedUserJwt: ConnectedUserJwt;
+  };
 
 export const otpSessionInitialState: OtpSessionState = {
   isLoading: false,
   hasCheckedSession: false,
   activeSession: null,
+  isConnectedUserRecipient: null,
 };
 
 export const otpSessionSlice = createSlice({
@@ -29,6 +41,21 @@ export const otpSessionSlice = createSlice({
       state.isLoading = true;
       state.hasCheckedSession = false;
       state.activeSession = null;
+    },
+    connectedUserRecipientCheckRequested: (
+      state,
+      _action: PayloadAction<ConnectedUserRecipientCheckRequestedPayload>,
+    ) => {
+      state.isConnectedUserRecipient = null;
+    },
+    connectedUserRecipientCheckSucceeded: (
+      state,
+      action: PayloadAction<boolean>,
+    ) => {
+      state.isConnectedUserRecipient = action.payload;
+    },
+    connectedUserRecipientCheckFailed: (state) => {
+      state.isConnectedUserRecipient = false;
     },
     otpSessionSucceeded: (
       state,
