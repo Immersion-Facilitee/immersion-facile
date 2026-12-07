@@ -18,6 +18,7 @@ import {
   useState,
 } from "react";
 import {
+  AccordionLabel,
   ConventionFormLayout,
   ConventionFormSidebar,
   Loader,
@@ -1163,7 +1164,7 @@ const SectionTitle = ({
   stepsStatus: Record<number, StepSeverity>;
   currentStep: NumberOfSteps;
   showStepStatus: boolean;
-}) => {
+}): ReactNode => {
   const badgeData: Record<
     StepSeverity,
     {
@@ -1179,14 +1180,12 @@ const SectionTitle = ({
   const { label, severity } = badgeData[stepsStatus[step] ?? "info"];
 
   return (
-    <>
-      {currentStep === step ? <strong>{title}</strong> : title}
-      {showStepStatus && (
-        <Badge severity={severity} className={fr.cx("fr-ml-2w")}>
-          {label}
-        </Badge>
-      )}
-    </>
+    <AccordionLabel
+      title={currentStep === step ? <strong>{title}</strong> : title}
+      badge={
+        showStepStatus ? <Badge severity={severity}>{label}</Badge> : undefined
+      }
+    />
   );
 };
 
