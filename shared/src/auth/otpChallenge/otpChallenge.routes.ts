@@ -11,6 +11,8 @@ import {
   getOtpSessionQueryParamsSchema,
 } from "../otpSession/otpSession.schema";
 import {
+  connectedUserOtpRecipientCheckSchema,
+  isConnectedUserOtpRecipientQueryParamsSchema,
   requestOtpChallengeSchema,
   verifyOtpChallengeSchema,
 } from "./otpChallenge.schema";
@@ -26,6 +28,17 @@ export const otpChallengeRoutes = defineRoutes({
       400: httpErrorSchema,
       401: httpErrorSchema,
       403: httpErrorSchema,
+    },
+  }),
+  isConnectedUserOtpRecipient: defineRoute({
+    method: "get",
+    url: "/otp/connected-user-recipient",
+    queryParamsSchema: isConnectedUserOtpRecipientQueryParamsSchema,
+    ...withAuthorizationHeaders,
+    responses: {
+      200: connectedUserOtpRecipientCheckSchema,
+      400: httpErrorSchema,
+      401: httpErrorSchema,
     },
   }),
   getMaskedOtpRecipient: defineRoute({

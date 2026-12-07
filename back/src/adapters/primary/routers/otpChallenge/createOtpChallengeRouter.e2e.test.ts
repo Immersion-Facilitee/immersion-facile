@@ -1,5 +1,6 @@
 import { addMinutes } from "date-fns";
 import {
+  ConnectedUserBuilder,
   ConventionDtoBuilder,
   type ConventionId,
   currentJwtVersions,
@@ -27,6 +28,7 @@ import {
   makeHashOtpCode,
 } from "../../../../domains/core/authentication/otp-challenge/entities/otpChallenge.helper";
 import type {
+  GenerateConnectedUserJwt,
   GenerateConventionJwt,
   GenerateOtpJwt,
 } from "../../../../domains/core/jwt";
@@ -65,6 +67,7 @@ describe("otp challenge router", () => {
   let request: SuperTest<Test>;
   let generateOtpJwt: GenerateOtpJwt;
   let generateConventionJwt: GenerateConventionJwt;
+  let generateConnectedUserJwt: GenerateConnectedUserJwt;
   let inMemoryUow: InMemoryUnitOfWork;
   let timeGateway: CustomTimeGateway;
   let otpCodeGeneratorGateway: DeterministicOtpCodeGeneratorGateway;
@@ -77,6 +80,7 @@ describe("otp challenge router", () => {
     const testApp = await buildTestApp();
     generateOtpJwt = testApp.generateOtpJwt;
     generateConventionJwt = testApp.generateConventionJwt;
+    generateConnectedUserJwt = testApp.generateConnectedUserJwt;
     inMemoryUow = testApp.inMemoryUow;
     uuidGenerator = testApp.uuidGenerator;
     hashOtpCode = makeHashOtpCode(testApp.appConfig.otpCodeHmacSecret);
@@ -93,6 +97,80 @@ describe("otp challenge router", () => {
       testApp.request,
     );
     inMemoryUow.conventionRepository.setConventions([convention]);
+  });
+
+  describe(`${displayRouteName(otpChallengeRoutes.isConnectedUserOtpRecipient)}`, () => {
+    const beneficiaryUser = new ConnectedUserBuilder()
+      .withId("beneficiary-user-id")
+      .withEmail(convention.signatories.beneficiary.email)
+      .buildUser();
+
+    const otherUser = new ConnectedUserBuilder()
+      .withId("other-user-id")
+      .withEmail("other@email.fr")
+      .buildUser();
+
+    beforeEach(() => {
+      inMemoryUow.userRepository.users = [beneficiaryUser, otherUser];
+    });
+
+    it("200 - connected user is the recipient of the otp link", async () => {
+      const response = await httpClient.isConnectedUserOtpRecipient({
+        headers: {
+          authorization: generateConnectedUserJwt({
+            userId: beneficiaryUser.id,
+            version: currentJwtVersions.connectedUser,
+          }),
+        },
+        queryParams: { emailHash: otpJwtPayload.subject.emailHash },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 200,
+        body: { isRecipient: true },
+      });
+    });
+
+    it("200 - connected user is not the recipient of the otp link", async () => {
+      const response = await httpClient.isConnectedUserOtpRecipient({
+        headers: {
+          authorization: generateConnectedUserJwt({
+            userId: otherUser.id,
+            version: currentJwtVersions.connectedUser,
+          }),
+        },
+        queryParams: { emailHash: otpJwtPayload.subject.emailHash },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 200,
+        body: { isRecipient: false },
+      });
+    });
+
+    it("401 - invalid JWT", async () => {
+      const response = await httpClient.isConnectedUserOtpRecipient({
+        headers: { authorization: "invalid-jwt" },
+        queryParams: { emailHash: otpJwtPayload.subject.emailHash },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 401,
+        body: { status: 401, message: invalidTokenMessage },
+      });
+    });
+
+    it("401 - otp JWT instead of connected user JWT", async () => {
+      const response = await httpClient.isConnectedUserOtpRecipient({
+        headers: { authorization: generateOtpJwt(otpJwtPayload) },
+        queryParams: { emailHash: otpJwtPayload.subject.emailHash },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 401,
+        body: { status: 401, message: errors.user.unauthorized().message },
+      });
+    });
   });
 
   describe(`${displayRouteName(otpChallengeRoutes.getMaskedOtpRecipient)}`, () => {

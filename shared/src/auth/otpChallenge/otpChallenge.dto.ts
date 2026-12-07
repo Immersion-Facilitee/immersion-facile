@@ -60,3 +60,12 @@ export type RequestOtpChallengeDto = Pick<OtpChallenge, "channel">;
 export type VerifyOtpChallengeDto = {
   otpCode: OtpCode;
 };
+
+export type IsConnectedUserOtpRecipientQueryParams = Pick<
+  ConventionActorOtpSubject,
+  "emailHash"
+>;
+
+export type ConnectedUserOtpRecipientCheck = {
+  isRecipient: boolean;
+};
