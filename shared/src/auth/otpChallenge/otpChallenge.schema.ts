@@ -12,7 +12,9 @@ import {
 } from "../../utils/string.schema";
 import type { ZodSchemaWithInputMatchingOutput } from "../../zodUtils";
 import {
+  type ConnectedUserOtpRecipientCheck,
   type ConventionActorOtpSubject,
+  type IsConnectedUserOtpRecipientQueryParams,
   type MaskedOtpRecipients,
   OTP_CODE_LENGTH,
   type OtpChallenge,
@@ -86,4 +88,14 @@ export const otpDomainJwtPayloadSchema: ZodSchemaWithInputMatchingOutput<OtpDoma
   z.object({
     purpose: otpChallengePurposeSchema,
     subject: otpChallengeSubjectSchema,
+  });
+
+export const isConnectedUserOtpRecipientQueryParamsSchema: ZodSchemaWithInputMatchingOutput<IsConnectedUserOtpRecipientQueryParams> =
+  z.object({
+    emailHash: zStringMinLength1Max255,
+  });
+
+export const connectedUserOtpRecipientCheckSchema: ZodSchemaWithInputMatchingOutput<ConnectedUserOtpRecipientCheck> =
+  z.object({
+    isRecipient: z.boolean(),
   });

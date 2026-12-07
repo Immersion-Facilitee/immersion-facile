@@ -18,6 +18,17 @@ export const createOtpChallengeRouter = (deps: AppDependencies): Router => {
     expressRouter,
   );
 
+  sharedOtpChallengeRouter.isConnectedUserOtpRecipient(
+    deps.connectedUserAuthMiddleware,
+    (req, res) =>
+      sendHttpResponse(req, res, () =>
+        deps.useCases.isConnectedUserOtpRecipient.execute(
+          req.query,
+          getGenericAuthOrThrow(req.payloads?.currentUser),
+        ),
+      ),
+  );
+
   sharedOtpChallengeRouter.getMaskedOtpRecipient(
     deps.otpAuthMiddleware,
     (req, res) =>

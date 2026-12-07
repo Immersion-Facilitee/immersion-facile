@@ -112,6 +112,7 @@ import { makeRenewExpiredJwt } from "../../domains/core/authentication/connected
 import { makeNotifyFranceTravailUserAdvisorOnConventionFullySigned } from "../../domains/core/authentication/ft-connect/use-cases/NotifyFranceTravailUserAdvisorOnConventionFullySigned";
 import { makeHashOtpCode } from "../../domains/core/authentication/otp-challenge/entities/otpChallenge.helper";
 import { makeGetMaskedOtpRecipients } from "../../domains/core/authentication/otp-challenge/use-cases/GetMaskedOtpRecipients";
+import { makeIsConnectedUserOtpRecipient } from "../../domains/core/authentication/otp-challenge/use-cases/IsConnectedUserOtpRecipient";
 import { makeRequestOtpChallenge } from "../../domains/core/authentication/otp-challenge/use-cases/RequestOtpChallenge";
 import { makeVerifyOtpChallenge } from "../../domains/core/authentication/otp-challenge/use-cases/VerifyOtpChallenge";
 import { makeGetOtpSession } from "../../domains/core/authentication/otp-session/use-cases/GetOtpSession";
@@ -1389,6 +1390,7 @@ export const createUseCases = ({
     getMaskedOtpRecipients: makeGetMaskedOtpRecipients({
       uowPerformer,
     }),
+    isConnectedUserOtpRecipient: makeIsConnectedUserOtpRecipient({}),
     requestOtpChallenge: makeRequestOtpChallenge({
       uowPerformer,
       deps: {
