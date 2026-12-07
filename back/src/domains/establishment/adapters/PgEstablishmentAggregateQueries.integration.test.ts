@@ -216,6 +216,87 @@ describe("PgEstablishmentAggregateQueries", () => {
         },
       );
     });
+
+    describe("offer skills", () => {
+      const testMacroCompetences = [
+        {
+          code: "TEST-SF-1",
+          libelle: "Savoir-faire de test B",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SF-2",
+          libelle: "Savoir-faire de test A",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SE-1",
+          libelle: "Savoir-être de test",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ] as const;
+      const { siret } =
+        establishmentWithOfferA1101_AtPositionWithTwoLocations.establishment;
+      const { appellationCode } =
+        establishmentWithOfferA1101_AtPositionWithTwoLocations.offers[0];
+
+      beforeAll(async () => {
+        await kyselyDb
+          .insertInto("public_macro_competences_data")
+          .values([...testMacroCompetences])
+          .onConflict((oc) => oc.column("code").doNothing())
+          .execute();
+      });
+
+      afterAll(async () => {
+        await kyselyDb.deleteFrom("immersion_offers").execute();
+        await kyselyDb
+          .deleteFrom("public_macro_competences_data")
+          .where(
+            "code",
+            "in",
+            testMacroCompetences.map(({ code }) => code),
+          )
+          .execute();
+      });
+
+      it("returns no skill labels when offer has no skills", async () => {
+        const searchResult =
+          await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(
+            siret,
+            appellationCode,
+          );
+
+        expectToEqual(searchResult?.hardSkillLabels, undefined);
+        expectToEqual(searchResult?.softSkillLabels, undefined);
+      });
+
+      it("returns hard and soft skill labels of the offer sorted by label", async () => {
+        await kyselyDb
+          .insertInto("immersion_offers_macro_competences")
+          .values(
+            testMacroCompetences.map(({ code }) => ({
+              siret,
+              appellation_code: Number.parseInt(appellationCode, 10),
+              code_macro_competence: code,
+            })),
+          )
+          .execute();
+
+        const searchResult =
+          await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(
+            siret,
+            appellationCode,
+          );
+
+        expectToEqual(searchResult?.hardSkillLabels, [
+          "Savoir-faire de test A",
+          "Savoir-faire de test B",
+        ]);
+        expectToEqual(searchResult?.softSkillLabels, ["Savoir-être de test"]);
+      });
+    });
+
     it("Returns first reconstructed SearchImmersionResultDto for given siret, appellationCode but no location id", async () => {
       expectToEqual(
         await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(

@@ -1,0 +1,25 @@
+.im-search-result-job-skills {
+  &__tags > li {
+    line-height: 1.5rem;
+  }
+
+  &__tag {
+    &--hard-skill {
+      background-color: var(--background-contrast-info);
+    }
+
+    &--soft-skill {
+      background-color: var(--background-contrast-purple-glycine);
+    }
+  }
+
+  &__legend-icon {
+    &--hard-skill {
+      color: var(--text-default-info);
+    }
+
+    &--soft-skill {
+      color: var(--text-label-purple-glycine);
+    }
+  }
+}
