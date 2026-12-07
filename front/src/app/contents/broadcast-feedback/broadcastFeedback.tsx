@@ -263,26 +263,29 @@ export const broadcastFeedbackErrorMessageMap: Record<
     solution: () => (
       <>
         <p>
-          Cette erreur survient généralement lorsqu'il existe une discordance
-          sur la date de naissance du bénéficiaire. Vérification préalable :
-          Assurez-vous que le jeune est correctement inscrit au sein de votre
-          Mission Locale.
+          Vérifiez que le jeune dispose bien d'un dossier dans votre Mission
+          Locale et que son nom, son prénom et sa date de naissance
+          correspondent aux informations enregistrées dans I-Milo.
         </p>
         <p>
-          {"->"} Si le bilan a déjà été saisi, la convention est ancienne et/ou
-          vous n'êtes plus en contact avec l'entreprise accueillante : <br />
-          Contactez le support Immersion Facilitée en précisant l'ID de la
-          convention et la date de naissance. Nos équipes corrigeront la donnée
-          et diffuseront la convention dans vos applicatifs."
+          {"->"} Si la date de naissance est incorrecte, cliquez sur "Modifier
+          la convention", puis :
         </p>
-        {"->"} L'immersion n'a pas encore eu lieu, vous êtes en contact avec
-        l'entreprise et le bilan n'a pas encore été saisi :
         <ol>
-          <li>Dupliquez la convention.</li>
-          <li>Corrigez la date de naissance du bénéficiaire.</li>
-          <li>Renvoyez la nouvelle convention en signature.</li>
-          <li>Annulez l'ancienne convention.</li>
+          <li>
+            Avant validation : sélectionnez « Modifier une autre information »,
+            corrigez la date de naissance, puis vérifiez et envoyez la
+            convention.
+          </li>
+          <li>
+            Après validation : corrigez la date de naissance et cliquez sur «
+            Sauvegarder les modifications ».
+          </li>
         </ol>
+        <p>
+          {"->"} Si le nom ou le prénom est incorrect : contactez le support
+          d'Immersion Facilitée en précisant les informations à corriger.
+        </p>
       </>
     ),
   },
