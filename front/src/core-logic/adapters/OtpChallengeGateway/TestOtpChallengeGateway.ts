@@ -1,7 +1,9 @@
 import { type Observable, Subject } from "rxjs";
 import type {
   ActiveOtpSession,
+  ConnectedUserJwt,
   GetOtpSessionQueryParams,
+  IsConnectedUserOtpRecipientQueryParams,
   MaskedOtpRecipients,
   OtpJwt,
   RequestOtpChallengeDto,
@@ -14,6 +16,7 @@ export class TestOtpChallengeGateway implements OtpChallengeGateway {
   public requestOtpChallengeResponse$ = new Subject<void>();
   public verifyOtpChallengeResponse$ = new Subject<ActiveOtpSession>();
   public otpSessionResponse$ = new Subject<ActiveOtpSession | null>();
+  public isConnectedUserOtpRecipientResponse$ = new Subject<boolean>();
 
   public getMaskedOtpRecipient$(_jwt: OtpJwt): Observable<MaskedOtpRecipients> {
     return this.maskedOtpRecipientResponse$;
@@ -37,5 +40,12 @@ export class TestOtpChallengeGateway implements OtpChallengeGateway {
     _params: GetOtpSessionQueryParams,
   ): Observable<ActiveOtpSession | null> {
     return this.otpSessionResponse$;
+  }
+
+  public isConnectedUserOtpRecipient$(
+    _params: IsConnectedUserOtpRecipientQueryParams,
+    _connectedUserJwt: ConnectedUserJwt,
+  ): Observable<boolean> {
+    return this.isConnectedUserOtpRecipientResponse$;
   }
 }

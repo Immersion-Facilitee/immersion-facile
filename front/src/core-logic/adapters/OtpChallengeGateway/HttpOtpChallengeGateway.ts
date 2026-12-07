@@ -1,8 +1,10 @@
 import { from, type Observable } from "rxjs";
 import type {
   ActiveOtpSession,
+  ConnectedUserJwt,
   GetOtpSessionQueryParams,
   HttpErrorBody,
+  IsConnectedUserOtpRecipientQueryParams,
   MaskedOtpRecipients,
   OtpChallengeRoutes,
   OtpJwt,
@@ -95,6 +97,26 @@ export class HttpOtpChallengeGateway implements OtpChallengeGateway {
           .with({ status: 403 }, throwWithBackMessage)
           .otherwise(otherwiseThrow),
       ),
+    );
+  }
+
+  public isConnectedUserOtpRecipient$(
+    params: IsConnectedUserOtpRecipientQueryParams,
+    connectedUserJwt: ConnectedUserJwt,
+  ): Observable<boolean> {
+    return from(
+      this.httpClient
+        .isConnectedUserOtpRecipient({
+          headers: { authorization: connectedUserJwt },
+          queryParams: params,
+        })
+        .then((response) =>
+          match(response)
+            .with({ status: 200 }, ({ body }) => body.isRecipient)
+            .with({ status: 400 }, throwBadRequestWithExplicitMessage)
+            .with({ status: 401 }, throwWithBackMessage)
+            .otherwise(otherwiseThrow),
+        ),
     );
   }
 }

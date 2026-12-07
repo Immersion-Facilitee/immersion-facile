@@ -1,19 +1,24 @@
 import { type ReactNode, useEffect } from "react";
-import { Loader } from "react-design-system";
+import { Loader, MainWrapper } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
   type ActiveOtpSession,
+  type ConnectedUserJwt,
+  type ConventionId,
   decodeMagicLinkJwtWithoutSignatureCheck,
-  type frontRoutes,
+  frontRoutes,
   type GetOtpSessionQueryParams,
   type OtpDomainJwtPayload,
+  type OtpJwt,
   type OtpJwtPayload,
 } from "shared";
+import { HeaderFooterLayout } from "src/app/components/layout/HeaderFooterLayout";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { isOtpJwt } from "src/app/hooks/jwt.hooks";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
 import { OtpChallengePage } from "src/app/pages/auth/OtpChallengePage";
 import { frontErrors } from "src/app/pages/error/front-errors";
+import { authSelectors } from "src/core-logic/domain/auth/auth.selectors";
 import type { FeedbackTopic } from "src/core-logic/domain/feedback/feedback.content";
 import {
   type Feedback,
@@ -45,60 +50,130 @@ export const OtpPrivateRoute = ({
 }: OtpPrivateRouteProps): JSX.Element => {
   const dispatch = useDispatch();
   const activeSession = useAppSelector(otpSessionSelectors.activeSession);
-  const isLoading = useAppSelector(otpSessionSelectors.isLoading);
+  const isOtpSessionLoading = useAppSelector(otpSessionSelectors.isLoading);
+  const isConnectedUserRecipient = useAppSelector(
+    otpSessionSelectors.isConnectedUserRecipient,
+  );
   const otpSessionFeedback = useFeedbackTopic(otpSessionFeedbackTopic);
+  const isAuthLoading = useAppSelector(authSelectors.isLoading);
+  const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
 
   const jwt = route.params.jwt;
   const otpJwt = jwt && isOtpJwt(jwt) ? jwt : undefined;
+  const isOtpFlowRequired =
+    !isAuthLoading && (!connectedUserJwt || isConnectedUserRecipient === false);
 
   useEffect(() => {
-    if (!otpJwt) return;
+    if (!otpJwt || isAuthLoading) return;
 
-    const otpSessionQueryParams: GetOtpSessionQueryParams = match(
-      decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt),
-    )
-      .with(
-        { purpose: "manageConvention" },
-        { purpose: "accessAssessment" },
-        { purpose: "fillAssessment" },
-        ({ purpose, subject }): GetOtpSessionQueryParams => ({
-          purpose,
-          conventionId: subject.conventionId,
+    if (connectedUserJwt)
+      dispatch(
+        otpSessionSlice.actions.connectedUserRecipientCheckRequested({
+          emailHash:
+            decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt)
+              .subject.emailHash,
+          connectedUserJwt,
         }),
-      )
-      .exhaustive();
+      );
 
-    dispatch(
-      otpSessionSlice.actions.otpSessionRequested({
-        ...otpSessionQueryParams,
-        feedbackTopic: otpSessionFeedbackTopic,
-      }),
-    );
     return () => {
       dispatch(otpSessionSlice.actions.resetOtpSessionRequested());
       dispatch(
         feedbackSlice.actions.clearFeedbackTopics([otpSessionFeedbackTopic]),
       );
     };
-  }, [dispatch, otpJwt]);
+  }, [dispatch, otpJwt, isAuthLoading, connectedUserJwt]);
 
-  if (!otpJwt) return <>{children}</>;
+  useEffect(() => {
+    if (!otpJwt || !isOtpFlowRequired) return;
 
-  const otpJwtPayload =
-    decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt);
+    dispatch(
+      otpSessionSlice.actions.otpSessionRequested({
+        ...makeOtpSessionQueryParams(otpJwt),
+        feedbackTopic: otpSessionFeedbackTopic,
+      }),
+    );
+  }, [dispatch, otpJwt, isOtpFlowRequired]);
 
-  throwIfOtpSessionRefused({ otpJwtPayload, otpSessionFeedback });
+  useEffect(() => {
+    if (!otpJwt || !connectedUserJwt || !isConnectedUserRecipient) return;
 
-  if (isLoading) return <Loader />;
+    makeConnectedUserRoute({
+      route,
+      conventionId:
+        decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt).subject
+          .conventionId,
+      connectedUserJwt,
+    }).replace();
+  }, [route, otpJwt, connectedUserJwt, isConnectedUserRecipient]);
 
-  if (
-    activeSession &&
-    isActiveSessionMatchingOtpJwtPayload({ activeSession, otpJwtPayload })
-  )
-    return <>{children}</>;
+  if (otpJwt) {
+    const otpJwtPayload =
+      decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt);
 
-  return <OtpChallengePage jwt={otpJwt} />;
+    throwIfOtpSessionRefused({ otpJwtPayload, otpSessionFeedback });
+
+    if (!isOtpFlowRequired || isOtpSessionLoading)
+      return (
+        <HeaderFooterLayout>
+          <MainWrapper layout="boxed" vSpacing={8}>
+            <Loader />
+          </MainWrapper>
+        </HeaderFooterLayout>
+      );
+
+    if (
+      !activeSession ||
+      !isActiveSessionMatchingOtpJwtPayload({ activeSession, otpJwtPayload })
+    )
+      return <OtpChallengePage jwt={otpJwt} />;
+  }
+
+  return <>{children}</>;
 };
+
+const makeOtpSessionQueryParams = (otpJwt: OtpJwt): GetOtpSessionQueryParams =>
+  match(decodeMagicLinkJwtWithoutSignatureCheck<OtpJwtPayload>(otpJwt))
+    .with(
+      { purpose: "manageConvention" },
+      { purpose: "accessAssessment" },
+      { purpose: "fillAssessment" },
+      ({ purpose, subject }): GetOtpSessionQueryParams => ({
+        purpose,
+        conventionId: subject.conventionId,
+      }),
+    )
+    .exhaustive();
+
+const makeConnectedUserRoute = ({
+  route,
+  conventionId,
+  connectedUserJwt,
+}: {
+  route: OtpProtectedRoute;
+  conventionId: ConventionId;
+  connectedUserJwt: ConnectedUserJwt;
+}): Route<typeof frontRoutes> =>
+  match(route)
+    .with({ name: "manageConvention" }, () =>
+      frontRoutes.manageConventionConnectedUser({ conventionId }),
+    )
+    .with({ name: "assessmentDocument" }, () =>
+      frontRoutes.assessmentDocument({ conventionId }),
+    )
+    .with({ name: "conventionDocument" }, () =>
+      frontRoutes.conventionDocument({ conventionId }),
+    )
+    .with({ name: "assessment" }, () =>
+      frontRoutes.assessment({ jwt: connectedUserJwt, conventionId }),
+    )
+    .with({ name: "conventionImmersion" }, ({ params }) =>
+      frontRoutes.conventionImmersion({ ...params, jwt: connectedUserJwt }),
+    )
+    .with({ name: "conventionMiniStage" }, ({ params }) =>
+      frontRoutes.conventionMiniStage({ ...params, jwt: connectedUserJwt }),
+    )
+    .exhaustive();
 
 const isActiveSessionMatchingOtpJwtPayload = ({
   activeSession,

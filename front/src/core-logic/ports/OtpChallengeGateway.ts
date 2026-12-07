@@ -1,7 +1,9 @@
 import type { Observable } from "rxjs";
 import type {
   ActiveOtpSession,
+  ConnectedUserJwt,
   GetOtpSessionQueryParams,
+  IsConnectedUserOtpRecipientQueryParams,
   MaskedOtpRecipients,
   OtpJwt,
   RequestOtpChallengeDto,
@@ -21,4 +23,8 @@ export interface OtpChallengeGateway {
   getOtpSession$(
     params: GetOtpSessionQueryParams,
   ): Observable<ActiveOtpSession | null>;
+  isConnectedUserOtpRecipient$(
+    params: IsConnectedUserOtpRecipientQueryParams,
+    connectedUserJwt: ConnectedUserJwt,
+  ): Observable<boolean>;
 }
