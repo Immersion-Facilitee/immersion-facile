@@ -2686,6 +2686,22 @@ describe("Pg implementation of ConventionQueries", () => {
             expectToEqual(byBusinessName.data, [conventionD]);
           });
 
+          it("should find conventions by business name customized contains", async () => {
+            const conventionWithCustomizedName = new ConventionDtoBuilder(
+              conventionA,
+            )
+              .withBusinessNameCustomized("Le Fournil")
+              .build();
+            await conventionRepository.update(
+              conventionWithCustomizedName,
+              anyConventionUpdatedAt,
+            );
+
+            const result = await searchConventions("fournil");
+
+            expectToEqual(result.data, [conventionWithCustomizedName]);
+          });
+
           it("should find conventions by agency referent name contains", async () => {
             const byAgencyReferentLastName = await searchConventions("martin");
             const byAgencyReferentLastNameThenFirstName =
