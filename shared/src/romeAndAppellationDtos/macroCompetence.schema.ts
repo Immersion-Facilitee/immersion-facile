@@ -4,6 +4,7 @@ import type { ZodSchemaWithInputMatchingOutput } from "../zodUtils";
 import {
   type GetMacroCompetencesOfRomeParams,
   type MacroCompetenceDto,
+  type MacroCompetenceLabel,
   macroCompetenceTypes,
 } from "./macroCompetence.dto";
 import { codeRomeSchema } from "./romeAndAppellation.schema";
@@ -14,6 +15,10 @@ export const macroCompetenceDtoSchema: ZodSchemaWithInputMatchingOutput<MacroCom
     label: zStringMinLength1Max1024,
     type: z.enum(macroCompetenceTypes),
   });
+
+export const macroCompetenceLabelsSchema: ZodSchemaWithInputMatchingOutput<
+  MacroCompetenceLabel[]
+> = z.array(zStringMinLength1Max1024);
 
 export const macroCompetencesSchema: ZodSchemaWithInputMatchingOutput<
   MacroCompetenceDto[]
