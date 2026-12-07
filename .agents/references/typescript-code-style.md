@@ -7,6 +7,7 @@ Prefer functional code and follow the surrounding module's established style.
 - Prefer `const`; avoid `let`.
 - Prefer explicit function return types, including for concise implicit-return arrow functions; keep type inference when an explicit type would be impractical or disproportionately complex, such as for some builders.
 - For a single statement, prefer `if` without braces.
+- Do not wrap a single call in a helper function, especially in tests (dispatch, gateway feed, assertion); extract only functions with logic of their own, and constants for repeated data.
 - Do not add comments that explain code behavior or new `TODO` comments. Make names and structure express the intent.
 - Keep comments for linter directives and technical adapter documentation links or non-obvious integration warnings.
 - When an existing `TODO` appears in touched code, implement it when in scope. Otherwise remove it only once a corresponding TECH issue exists; if creating that issue is not authorized, report the `TODO` and proposed issue.
