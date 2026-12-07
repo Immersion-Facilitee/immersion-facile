@@ -1,3 +1,4 @@
+export * from "./accordion-label";
 export * from "./bordered-section";
 export * from "./button-with-submenu";
 export * from "./content-card";

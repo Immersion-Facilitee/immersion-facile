@@ -5,6 +5,7 @@ import Badge from "@codegouvfr/react-dsfr/Badge";
 import Input from "@codegouvfr/react-dsfr/Input";
 import RadioButtons from "@codegouvfr/react-dsfr/RadioButtons";
 import { type ReactNode, useEffect, useRef } from "react";
+import { AccordionLabel } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
   domElementIds,
@@ -69,26 +70,6 @@ const OfferSectionStatusBadge = ({
   );
 };
 
-const OfferSectionLabel = ({
-  title,
-  isRequired,
-  isCompleted,
-}: {
-  title: string;
-  isRequired: boolean;
-  isCompleted: boolean;
-}): ReactNode => (
-  <span className={fr.cx("fr-grid-row", "fr-grid-row--middle", "fr-col")}>
-    <span className={fr.cx("fr-col")}>{title}</span>
-    <span className={fr.cx("fr-mr-2w")}>
-      <OfferSectionStatusBadge
-        isRequired={isRequired}
-        isCompleted={isCompleted}
-      />
-    </span>
-  </span>
-);
-
 export const OfferFields = <T extends CurrentOffer>({
   mode,
   offer,
@@ -137,12 +118,16 @@ export const OfferFields = <T extends CurrentOffer>({
         <Accordion
           id={ids.offerJobAccordion}
           label={
-            <OfferSectionLabel
+            <AccordionLabel
               title="1. Le métier"
-              isRequired
-              isCompleted={
-                offer.appellationCode !== "" &&
-                offer.remoteWorkMode !== undefined
+              badge={
+                <OfferSectionStatusBadge
+                  isRequired
+                  isCompleted={
+                    offer.appellationCode !== "" &&
+                    offer.remoteWorkMode !== undefined
+                  }
+                />
               }
             />
           }
@@ -214,10 +199,14 @@ export const OfferFields = <T extends CurrentOffer>({
         <Accordion
           id={ids.offerImmersionActivitiesAccordion}
           label={
-            <OfferSectionLabel
+            <AccordionLabel
               title="2. Activités pendant l'immersion"
-              isRequired={false}
-              isCompleted={!!offer.immersionActivities?.trim()}
+              badge={
+                <OfferSectionStatusBadge
+                  isRequired={false}
+                  isCompleted={!!offer.immersionActivities?.trim()}
+                />
+              }
             />
           }
         >
