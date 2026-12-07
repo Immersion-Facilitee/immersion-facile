@@ -2731,7 +2731,6 @@ describe("PgEstablishmentAggregateRepository", () => {
         );
 
         const updatedEstablishment = establishmentBuilder
-          .withEstablishmentUpdatedAt(updatedAt)
           .withOffers([
             {
               ...offer,
