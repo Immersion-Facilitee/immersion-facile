@@ -9,6 +9,7 @@ import {
   type FormEstablishmentSource,
   type ImmersionActivities,
   type Location,
+  type MacroCompetenceCode,
   type NafDto,
   type NumberEmployeesRange,
   type RemoteWorkMode,
@@ -544,6 +545,20 @@ export class OfferEntityBuilder implements Builder<OfferEntity> {
     return new OfferEntityBuilder({
       ...this.entity,
       createdAt,
+    });
+  }
+
+  public withHardSkills(hardSkills: MacroCompetenceCode[]) {
+    return new OfferEntityBuilder({
+      ...this.entity,
+      hardSkills,
+    });
+  }
+
+  public withSoftSkills(softSkills: MacroCompetenceCode[]) {
+    return new OfferEntityBuilder({
+      ...this.entity,
+      softSkills,
     });
   }
 

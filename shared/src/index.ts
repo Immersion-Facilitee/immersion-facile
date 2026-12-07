@@ -167,6 +167,7 @@ export * from "./search/ContactEstablishmentPublicV3.dto";
 export * from "./search/ContactEstablishmentPublicV3.schema";
 export * from "./search/GetOffersPublicV3.dto";
 export * from "./search/GetOffersPublicV3.schema";
+export * from "./search/InternalOfferDtoBuilder";
 export * from "./search/Offer.dto";
 export * from "./search/Offer.schema";
 export * from "./search/publicApiV3.routes";

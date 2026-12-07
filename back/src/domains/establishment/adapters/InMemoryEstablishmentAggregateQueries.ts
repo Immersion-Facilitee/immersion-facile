@@ -4,8 +4,13 @@ import {
   calculatePaginationResult,
   type DataWithPagination,
   type LocationId,
+  type MacroCompetenceCode,
+  type MacroCompetenceLabel,
+  type MacroCompetenceType,
+  type OfferSkillLabels,
   type SiretDto,
 } from "shared";
+import type { InMemoryRomeRepository } from "../../core/rome/adapters/InMemoryRomeRepository";
 import type {
   EstablishmentAggregateQueries,
   GetEstablishmentsForAdminQueryParams,
@@ -21,6 +26,7 @@ export class InMemoryEstablishmentAggregateQueries
 {
   constructor(
     private readonly establishmentAggregateRepository: InMemoryEstablishmentAggregateRepository,
+    private readonly romeRepository: InMemoryRomeRepository,
   ) {}
 
   public async getSearchResultBySearchQuery(
@@ -53,7 +59,33 @@ export class InMemoryEstablishmentAggregateQueries
         remoteWorkMode: offer.remoteWorkMode,
       });
 
-    return searchResult;
+    return {
+      ...searchResult,
+      ...this.#toOfferSkillLabels([
+        ...(offer.hardSkills ?? []),
+        ...(offer.softSkills ?? []),
+      ]),
+    };
+  }
+
+  #toOfferSkillLabels(codes: MacroCompetenceCode[]): OfferSkillLabels {
+    const labelsOfType = (type: MacroCompetenceType): MacroCompetenceLabel[] =>
+      this.romeRepository.macroCompetencesReferential
+        .filter(
+          (macroCompetence) =>
+            macroCompetence.type === type &&
+            codes.includes(macroCompetence.code),
+        )
+        .map(({ label }) => label)
+        .sort();
+
+    const hardSkillLabels = labelsOfType("MACRO-SAVOIR-FAIRE");
+    const softSkillLabels = labelsOfType("MACRO-SAVOIR-ETRE-PROFESSIONNEL");
+
+    return {
+      ...(hardSkillLabels.length > 0 ? { hardSkillLabels } : {}),
+      ...(softSkillLabels.length > 0 ? { softSkillLabels } : {}),
+    };
   }
 
   public establishmentsForAdmin: AdminEstablishmentListItemDto[] = [];

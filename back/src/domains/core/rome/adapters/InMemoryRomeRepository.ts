@@ -95,6 +95,8 @@ export class InMemoryRomeRepository implements RomeRepository {
 
   public macroCompetencesOfRome: MacroCompetenceDto[] = [];
 
+  public macroCompetencesReferential: MacroCompetenceDto[] = [];
+
   public requestedMacroCompetencesRomeCodes: RomeCode[] = [];
 
   public async getMacroCompetencesOfRome(

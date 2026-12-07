@@ -6,7 +6,7 @@ import { contactEstablishmentPublicV3Schema } from "./ContactEstablishmentPublic
 import { getOffersFlatParamsSchemaPublicV3Schema } from "./GetOffersPublicV3.schema";
 import {
   paginatedSearchResultsPublicV3Schema,
-  searchImmersionResultPublicV3Schema,
+  searchImmersionResultWithSkillsPublicV3Schema,
 } from "./SearchImmersionResultPublicV3.schema";
 
 export type PublicApiV3SearchEstablishmentRoutes =
@@ -32,7 +32,7 @@ export const publicApiV3SearchEstablishmentRoutes = defineRoutes({
     url: "/v3/offers/:siret/:appellationCode/:locationId?",
     ...withAuthorizationHeaders,
     responses: {
-      200: searchImmersionResultPublicV3Schema,
+      200: searchImmersionResultWithSkillsPublicV3Schema,
       400: httpErrorSchema,
       401: httpErrorSchema,
       403: httpErrorSchema,
