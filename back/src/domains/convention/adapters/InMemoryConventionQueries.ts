@@ -796,6 +796,7 @@ const matchesIdentifierOrNameSearch = (
     id,
     siret,
     businessName,
+    businessNameCustomized,
     signatories,
     establishmentTutor,
     agencyReferent,
@@ -816,6 +817,8 @@ const matchesIdentifierOrNameSearch = (
       establishmentTutor.email,
     ].includes(email) ||
     includesIgnoringCase(businessName, identifierOrNameSearch) ||
+    (businessNameCustomized &&
+      includesIgnoringCase(businessNameCustomized, identifierOrNameSearch)) ||
     includesIgnoringCase(
       `${beneficiary.firstName} ${beneficiary.lastName} ${beneficiary.firstName}`,
       identifierOrNameSearch,

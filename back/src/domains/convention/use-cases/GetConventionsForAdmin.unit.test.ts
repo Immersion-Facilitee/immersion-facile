@@ -198,6 +198,18 @@ describe("GetConventionsForAdmin", () => {
     );
   });
 
+  it("filters conventions by business name customized", async () => {
+    const result = await getConventionsForAdmin.execute(
+      { search: "fournil" },
+      admin,
+    );
+
+    expectToEqual(
+      result.data.map(({ id }) => id),
+      [recentConvention.id],
+    );
+  });
+
   it("filters conventions by agency ids", async () => {
     const result = await getConventionsForAdmin.execute(
       { agencyIds: [otherAgency.id] },

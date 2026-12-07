@@ -716,7 +716,16 @@ const filterByIdentifierOrNameSearch =
       const idsMatchingBusinessName = eb
         .selectFrom("conventions")
         .select("conventions.id")
-        .where("conventions.business_name", "ilike", namePattern);
+        .where((whereEb) =>
+          whereEb.or([
+            whereEb("conventions.business_name", "ilike", namePattern),
+            whereEb(
+              "conventions.business_name_customized",
+              "ilike",
+              namePattern,
+            ),
+          ]),
+        );
 
       const idsMatchingBeneficiaryName = eb
         .selectFrom("conventions")
