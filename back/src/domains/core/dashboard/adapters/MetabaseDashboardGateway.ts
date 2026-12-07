@@ -57,6 +57,8 @@ type MetabasePayload = {
   exp: number; // number of milliseconds before expiration
 };
 
+const metabaseTokenValidityInSeconds = 2 * 60 * 60;
+
 export class MetabaseDashboardGateway implements DashboardGateway {
   constructor(private metabaseConfig: MetabaseConfig) {}
 
@@ -171,7 +173,7 @@ export class MetabaseDashboardGateway implements DashboardGateway {
     const payload: MetabasePayload = {
       resource: { [dashboard.kind]: dashboard.id },
       params: lockedParams ?? {},
-      exp: Math.round(now.getTime() / 1000) + 60 * 60 * 8, // 8 hours expiration
+      exp: Math.round(now.getTime() / 1000) + metabaseTokenValidityInSeconds,
     };
 
     return jwt.sign(payload, this.metabaseConfig[dashboard.endpoint].apiKey);
