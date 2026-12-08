@@ -97,6 +97,7 @@ export const EstablishmentConventionList = ({
           label={"Listing des conventions"}
           hasViewSwitch={true}
           gridData={toEstablishmentConventionGridData(conventions)}
+          resetFiltersButtonLabel="Afficher toutes les conventions"
           emptyStateMessage={getEstablishmentNoConventionFoundMessage(
             filters.search,
           )}

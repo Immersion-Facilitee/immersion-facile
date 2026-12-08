@@ -98,6 +98,7 @@ export const EstablishmentsList = ({
           placeholder: "Nom d’enseigne, raison sociale ou SIRET",
           onSubmit: setSearchQuery,
         }}
+        resetFiltersButtonLabel="Afficher toutes les entreprises"
         emptyStateMessage={{
           title: `Aucune entreprise trouvée pour la recherche « ${searchQuery} »`,
           description: "Vous pouvez modifier votre recherche pour l'élargir.",
