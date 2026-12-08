@@ -11,6 +11,7 @@ import { useDispatch } from "react-redux";
 import {
   activeAgencyStatuses,
   agencyRoleIsNotToReview,
+  domElementIds,
   NUMBER_ITEM_TO_DISPLAY_IN_PAGINATED_PAGE,
 } from "shared";
 import { AgencyAdminUsersToReview } from "src/app/components/agency/agency-dashboard/AgencyAdminUsersToReview";
@@ -272,6 +273,8 @@ export const AgencyTasks = ({
                 {...(usersToReviewFetch.canManageUsersToReview
                   ? {
                       buttonProps: {
+                        id: domElementIds.agencyDashboard.dashboard
+                          .usersToReviewButton,
                         children: "Traiter cette liste",
                         onClick: () =>
                           onSeeAllConventionsClick(

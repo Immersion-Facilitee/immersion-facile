@@ -1097,6 +1097,7 @@ export const domElementIds = {
       goToConventionButton: "im-agency-dashboard__go-to-convention-button",
       unarchiveConventionButton:
         "im-agency-dashboard__unarchive-convention-button",
+      usersToReviewButton: "im-agency-dashboard__users-to-review-button",
     },
     initiateConvention: {
       button: "im-agency-dashboard__initiate-convention-button",
@@ -1125,6 +1126,8 @@ export const domElementIds = {
         "im-agency-dashboard__agency-tab-edit-user-is-notified-by-email-toggle",
       editAgencyUserRoleSubmitButton:
         "im-agency-dashboard__agency-tab-edit-user-submit-button",
+      usersToReviewButton:
+        "im-agency-dashboard__agency-tab-users-to-review-button",
     },
     agencyDetails: {
       editAgencyForm: "im-agency-dashboard-form-edit-agency",
