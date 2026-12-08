@@ -3,7 +3,7 @@ import {
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { makeEmailHash } from "../../../../utils/jwt";
 import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
@@ -96,13 +96,13 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           params: {
             recipientEmail: establishmentRepresentative.email,
             recipientPhoneNumber: establishmentRepresentative.phone,
-            beneficiaryFullName: getFormattedFirstnameAndLastname({
-              firstname: beneficiary.firstName,
-              lastname: beneficiary.lastName,
+            beneficiaryFullName: getFormattedFirstNameAndLastName({
+              firstName: beneficiary.firstName,
+              lastName: beneficiary.lastName,
             }),
-            recipientFullName: getFormattedFirstnameAndLastname({
-              firstname: establishmentRepresentative.firstName,
-              lastname: establishmentRepresentative.lastName,
+            recipientFullName: getFormattedFirstNameAndLastName({
+              firstName: establishmentRepresentative.firstName,
+              lastName: establishmentRepresentative.lastName,
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,
@@ -125,13 +125,13 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           params: {
             recipientEmail: establishmentTutor.email,
             recipientPhoneNumber: establishmentTutor.phone,
-            beneficiaryFullName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryFullName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
+              lastName: convention.signatories.beneficiary.lastName,
             }),
-            recipientFullName: getFormattedFirstnameAndLastname({
-              firstname: establishmentTutor.firstName,
-              lastname: establishmentTutor.lastName,
+            recipientFullName: getFormattedFirstNameAndLastName({
+              firstName: establishmentTutor.firstName,
+              lastName: establishmentTutor.lastName,
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,
@@ -178,13 +178,13 @@ describe("NotifyEstablishmentThatAssessmentWasCreated", () => {
           params: {
             recipientEmail: establishmentRepresentative.email,
             recipientPhoneNumber: establishmentRepresentative.phone,
-            beneficiaryFullName: getFormattedFirstnameAndLastname({
-              firstname: beneficiary.firstName,
-              lastname: beneficiary.lastName,
+            beneficiaryFullName: getFormattedFirstNameAndLastName({
+              firstName: beneficiary.firstName,
+              lastName: beneficiary.lastName,
             }),
-            recipientFullName: getFormattedFirstnameAndLastname({
-              firstname: establishmentRepresentative.firstName,
-              lastname: establishmentRepresentative.lastName,
+            recipientFullName: getFormattedFirstNameAndLastName({
+              firstName: establishmentRepresentative.firstName,
+              lastName: establishmentRepresentative.lastName,
             }),
             internshipKind: convention.internshipKind,
             businessName: convention.businessName,

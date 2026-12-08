@@ -31,7 +31,7 @@ import {
   isBeneficiary,
   isBeneficiaryStudent,
   type Renewed,
-  type WithOptionalFirstnameAndLastname,
+  type WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
 import type { ConventionDraftId } from "./conventionDraftId";
 
@@ -770,7 +770,7 @@ export class ConventionDtoBuilder implements Builder<ConventionDto> {
   }
 
   public withValidator(
-    agencyValidator: WithOptionalFirstnameAndLastname,
+    agencyValidator: WithOptionalFirstNameAndLastName,
   ): ConventionDtoBuilder {
     return new ConventionDtoBuilder({
       ...this.dto,
@@ -782,7 +782,7 @@ export class ConventionDtoBuilder implements Builder<ConventionDto> {
   }
 
   public withCounsellor(
-    agencyCounsellor: WithOptionalFirstnameAndLastname,
+    agencyCounsellor: WithOptionalFirstNameAndLastName,
   ): ConventionDtoBuilder {
     return new ConventionDtoBuilder({
       ...this.dto,
@@ -794,7 +794,7 @@ export class ConventionDtoBuilder implements Builder<ConventionDto> {
   }
 
   public withAgencyReferent(
-    agencyReferent: WithOptionalFirstnameAndLastname,
+    agencyReferent: WithOptionalFirstNameAndLastName,
   ): ConventionDtoBuilder {
     return new ConventionDtoBuilder({
       ...this.dto,

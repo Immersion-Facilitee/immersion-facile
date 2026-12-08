@@ -97,8 +97,8 @@ export class PgConventionDraftRepository implements ConventionDraftRepository {
       agencyReferent:
         row.agency_referent_first_name || row.agency_referent_last_name
           ? {
-              firstname: row.agency_referent_first_name ?? undefined,
-              lastname: row.agency_referent_last_name ?? undefined,
+              firstName: row.agency_referent_first_name ?? undefined,
+              lastName: row.agency_referent_last_name ?? undefined,
             }
           : undefined,
       fromFtConnectedUser: row.ft_connect_id ? true : undefined,
@@ -255,8 +255,8 @@ const mapConventionDraftToEntity = (
     acquisition_keyword: acquisitionKeyword,
     acquisition_medium: acquisitionMedium,
     establishment_number_employees: establishmentNumberEmployeesRange,
-    agency_referent_first_name: agencyReferent?.firstname,
-    agency_referent_last_name: agencyReferent?.lastname,
+    agency_referent_first_name: agencyReferent?.firstName,
+    agency_referent_last_name: agencyReferent?.lastName,
     ft_connect_id:
       signatories?.beneficiary?.federatedIdentity?.provider === "ftConnect"
         ? signatories?.beneficiary?.federatedIdentity?.token

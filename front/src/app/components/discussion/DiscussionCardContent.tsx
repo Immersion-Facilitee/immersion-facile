@@ -2,7 +2,7 @@ import { fr } from "@codegouvfr/react-dsfr";
 import {
   type DiscussionInList,
   type ExchangeRole,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { match } from "ts-pattern";
 
@@ -19,9 +19,9 @@ export const DiscussionCardContent = ({
         <dl className={fr.cx("fr-raw-list", "fr-mt-1w")}>
           <dt className={fr.cx("fr-text--xs", "fr-mb-0")}>Candidat</dt>
           <dd className={fr.cx("fr-text--sm", "fr-text--bold", "fr-mb-1w")}>
-            {getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
-              lastname: discussion.potentialBeneficiary.lastName,
+            {getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
+              lastName: discussion.potentialBeneficiary.lastName,
             })}
           </dd>
           <dt className={fr.cx("fr-text--xs", "fr-mb-0")}>Objectif</dt>

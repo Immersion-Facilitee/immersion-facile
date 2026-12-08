@@ -1,14 +1,14 @@
 import { createOpaqueEmail } from "./inboundEmailParsing.utils";
 
 describe("inboundEmailParsing", () => {
-  it("should create opaque email with long fullname truncated and keep firstname and lastname part", () => {
+  it("should create opaque email with long fullname truncated and keep firstName and lastName part", () => {
     const opaqueEmail = createOpaqueEmail({
       discussionId: "ab5ca3ad-d348-43b7-bdd6-5eddbbb0a274",
       replyDomain: "reply.immersion-facile.beta.gouv.fr",
       recipient: {
         kind: "establishment",
-        firstname: "Fulgence Antoinette",
-        lastname: "Pourroy de L'Auberivière de Quinsonas-Oudinot de Reggio",
+        firstName: "Fulgence Antoinette",
+        lastName: "Pourroy de L'Auberivière de Quinsonas-Oudinot de Reggio",
       },
     });
 
@@ -25,8 +25,8 @@ describe("inboundEmailParsing", () => {
       replyDomain: "reply.immersion-facile.beta.gouv.fr",
       recipient: {
         kind: "establishment",
-        firstname: "Philippe",
-        lastname: "Didier",
+        firstName: "Philippe",
+        lastName: "Didier",
       },
     });
 

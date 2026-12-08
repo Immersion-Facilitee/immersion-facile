@@ -20,7 +20,7 @@ import {
   type EstablishmentSearchableBy,
   type FormEstablishmentDto,
   type FormEstablishmentUserRight,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileContactEmail,
   onlyUserRightWithStatusAccepted,
   toDateUTCString,
@@ -735,9 +735,9 @@ const UserToContact = ({ mode }: { mode: Mode }): React.ReactNode => {
           toDisplayedPhoneNumber(defaultUserToContact.phone)}{" "}
         {federatedIdentity?.provider === "proConnect" &&
           currentUser &&
-          `(${getFormattedFirstnameAndLastname({
-            firstname: currentUser.firstName,
-            lastname: currentUser.lastName,
+          `(${getFormattedFirstNameAndLastName({
+            firstName: currentUser.firstName,
+            lastName: currentUser.lastName,
           })})`}
       </div>
     ))

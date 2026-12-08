@@ -62,7 +62,7 @@ import {
   isInRange,
   type OptionalDateRange,
 } from "../utils/date";
-import type { WithFirstnameAndLastname } from "./convention.schema";
+import type { WithFirstNameAndLastName } from "./convention.schema";
 import type { ConventionDraftId } from "./conventionDraftId";
 
 export type ConventionStatus = (typeof conventionStatuses)[number];
@@ -355,7 +355,7 @@ export type ConventionCommon = {
   establishmentNumberEmployeesRange?: NumberEmployeesRange;
   establishmentTutor: EstablishmentTutor;
   validators?: ConventionValidatorInputNames;
-  agencyReferent?: WithOptionalFirstnameAndLastname;
+  agencyReferent?: WithOptionalFirstNameAndLastName;
   sourceConventionDraftId?: ConventionDraftId;
 } & Partial<WithRenewed> &
   WithAcquisition;
@@ -372,13 +372,13 @@ export type WithRenewed = {
 };
 
 export type ConventionValidatorInputNames = {
-  agencyCounsellor?: WithOptionalFirstnameAndLastname;
-  agencyValidator?: WithOptionalFirstnameAndLastname;
+  agencyCounsellor?: WithOptionalFirstNameAndLastName;
+  agencyValidator?: WithOptionalFirstNameAndLastName;
 };
 
-export type WithOptionalFirstnameAndLastname = {
-  firstname?: Firstname;
-  lastname?: Lastname;
+export type WithOptionalFirstNameAndLastName = {
+  firstName?: Firstname;
+  lastName?: Lastname;
 };
 
 export type ConventionInternshipKindSpecific<T extends InternshipKind> = {
@@ -579,17 +579,17 @@ export type TransferConventionToAgencyRequestDto = WithConventionId & {
 };
 
 export type EditConventionCounsellorNameRequestDto = WithConventionId &
-  WithOptionalFirstnameAndLastname;
+  WithOptionalFirstNameAndLastName;
 
 export type EditConventionWithFinalStatusEstablishmentTutorUpdate =
-  WithOptionalFirstnameAndLastname & {
+  WithOptionalFirstNameAndLastName & {
     job?: string;
     email?: Email;
     phone?: PhoneNumber;
   };
 
 export type EditConventionWithFinalStatusBeneficiaryUpdate =
-  WithOptionalFirstnameAndLastname & {
+  WithOptionalFirstNameAndLastName & {
     updatedBeneficiaryBirthDate?: DateString;
   };
 
@@ -599,13 +599,13 @@ export type EditConventionWithFinalStatusRequestDto = WithConventionId & {
 };
 
 export type EditConventionWithFinalStatusFormValues = WithConventionId & {
-  establishmentTutor?: WithFirstnameAndLastname & {
+  establishmentTutor?: WithFirstNameAndLastName & {
     job: string;
     email: Email;
     phone: PhoneNumber;
   };
   beneficiary?: Partial<
-    WithFirstnameAndLastname & {
+    WithFirstNameAndLastName & {
       updatedBeneficiaryBirthDate: DateString;
     }
   >;
@@ -618,8 +618,8 @@ export type UpdateConventionRequestDto = {
 export type UpdateConventionStatusWithValidator = {
   status: ConventionStatusWithValidator;
   conventionId: ConventionId;
-  lastname: Lastname;
-  firstname: Firstname;
+  lastName: Lastname;
+  firstName: Firstname;
   isAlsoAgencyReferent?: boolean;
 };
 

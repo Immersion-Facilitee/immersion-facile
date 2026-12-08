@@ -10,12 +10,12 @@ import {
   type ConventionReadDto,
   type ConventionStatusWithValidator,
   domElementIds,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   hasCompleteAgencyReferent,
   localization,
   type UpdateConventionStatusRequestDto,
-  type WithFirstnameAndLastname,
-  withFirstnameAndLastnameSchema,
+  type WithFirstNameAndLastName,
+  withFirstNameAndLastNameSchema,
 } from "shared";
 import { booleanSelectOptions } from "src/app/contents/forms/common/values";
 import { makeFieldError } from "src/app/hooks/formContents.hooks";
@@ -24,20 +24,20 @@ import { useFormModal } from "src/app/utils/createFormModal";
 import { connectedUserSelectors } from "src/core-logic/domain/connected-user/connectedUser.selectors";
 import { z } from "zod";
 
-type ValidatorModalFormValues = WithFirstnameAndLastname & {
+type ValidatorModalFormValues = WithFirstNameAndLastName & {
   isAlsoAgencyReferent?: boolean;
 };
 
 const makeValidatorModalFormSchema = (showAgencyReferentQuestion: boolean) =>
   showAgencyReferentQuestion
-    ? withFirstnameAndLastnameSchema.and(
+    ? withFirstNameAndLastNameSchema.and(
         z.object({
           isAlsoAgencyReferent: z.boolean({
             error: localization.expectedBoolean,
           }),
         }),
       )
-    : withFirstnameAndLastnameSchema;
+    : withFirstNameAndLastNameSchema;
 
 export const ValidatorModalContent = ({
   onSubmit,
@@ -62,9 +62,9 @@ export const ValidatorModalContent = ({
   const { modalOnCancelCallback, formId } = useFormModal();
   const currentUserName =
     currentUser?.firstName && currentUser?.lastName
-      ? pick(["firstname", "lastname"], {
-          firstname: currentUser.firstName,
-          lastname: currentUser.lastName,
+      ? pick(["firstName", "lastName"], {
+          firstName: currentUser.firstName,
+          lastName: currentUser.lastName,
         })
       : undefined;
   const showAgencyReferentQuestion = !hasCompleteAgencyReferent(
@@ -80,15 +80,15 @@ export const ValidatorModalContent = ({
       defaultValues: currentUserName,
     });
   const onFormSubmit: SubmitHandler<ValidatorModalFormValues> = ({
-    firstname,
-    lastname,
+    firstName,
+    lastName,
     isAlsoAgencyReferent,
   }) => {
     onSubmit({
       status: newStatus,
       conventionId: convention.id,
-      firstname,
-      lastname,
+      firstName,
+      lastName,
       ...(showAgencyReferentQuestion ? { isAlsoAgencyReferent } : {}),
     });
     closeModal();
@@ -160,27 +160,27 @@ export const ValidatorModalContent = ({
       <Input
         label={"Prénom *"}
         nativeInputProps={{
-          ...register("firstname"),
+          ...register("firstName"),
           required: true,
           id: domElementIds.manageConvention.validatorModalFirstNameInput,
         }}
-        {...getFieldError("firstname")}
+        {...getFieldError("firstName")}
       />
       <Input
         label={"Nom *"}
         nativeInputProps={{
-          ...register("lastname"),
+          ...register("lastName"),
           required: true,
           id: domElementIds.manageConvention.validatorModalLastNameInput,
         }}
-        {...getFieldError("lastname")}
+        {...getFieldError("lastName")}
       />
       {showAgencyReferentQuestion && (
         <RadioButtons
-          legend={`Est-elle également le conseiller pour le suivi de ${getFormattedFirstnameAndLastname(
+          legend={`Est-elle également le conseiller pour le suivi de ${getFormattedFirstNameAndLastName(
             {
-              firstname: convention.signatories.beneficiary.firstName,
-              lastname: convention.signatories.beneficiary.lastName,
+              firstName: convention.signatories.beneficiary.firstName,
+              lastName: convention.signatories.beneficiary.lastName,
             },
           )} ? *`}
           name="isAlsoAgencyReferent"

@@ -159,7 +159,7 @@ describe("Get Convention", () => {
     })
     .withStatus("ACCEPTED_BY_VALIDATOR")
     .withEstablishmentRepresentativeEmail(establishmentRep.email)
-    .withAgencyReferent({ firstname: "Fredy", lastname: "L'ACCOMPAGNATEUR" })
+    .withAgencyReferent({ firstName: "Fredy", lastName: "L'ACCOMPAGNATEUR" })
     .build();
 
   const archivedDateEnd = subMonths(

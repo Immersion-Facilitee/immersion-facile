@@ -2,7 +2,7 @@ import {
   type DeleteAssessmentRequestDto,
   deleteAssessmentRequestDtoSchema,
   errors,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   triggeredBySchema,
   type WithTriggeredBy,
 } from "shared";
@@ -53,13 +53,13 @@ export const makeNotifyActorsThatAssessmentDeleted = useCaseBuilder(
       now: deps.timeGateway.now(),
     });
 
-    const beneficiaryName = getFormattedFirstnameAndLastname({
-      firstname: convention.signatories.beneficiary.firstName,
-      lastname: convention.signatories.beneficiary.lastName,
+    const beneficiaryName = getFormattedFirstNameAndLastName({
+      firstName: convention.signatories.beneficiary.firstName,
+      lastName: convention.signatories.beneficiary.lastName,
     });
-    const establishmentTutorName = getFormattedFirstnameAndLastname({
-      firstname: convention.establishmentTutor.firstName,
-      lastname: convention.establishmentTutor.lastName,
+    const establishmentTutorName = getFormattedFirstNameAndLastName({
+      firstName: convention.establishmentTutor.firstName,
+      lastName: convention.establishmentTutor.lastName,
     });
 
     await Promise.all([

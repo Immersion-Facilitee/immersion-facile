@@ -2,7 +2,7 @@ import {
   type ConventionActorRole,
   type Email,
   errors,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type WithAssessmentDto,
   withAssessmentSchema,
 } from "shared";
@@ -67,11 +67,11 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
         params: {
           internshipKind: convention.internshipKind,
           conventionId: convention.id,
-          beneficiaryLastName: getFormattedFirstnameAndLastname({
-            lastname: convention.signatories.beneficiary.lastName,
+          beneficiaryLastName: getFormattedFirstNameAndLastName({
+            lastName: convention.signatories.beneficiary.lastName,
           }),
-          beneficiaryFirstName: getFormattedFirstnameAndLastname({
-            firstname: convention.signatories.beneficiary.firstName,
+          beneficiaryFirstName: getFormattedFirstNameAndLastName({
+            firstName: convention.signatories.beneficiary.firstName,
           }),
           assessmentDocumentLink: makeAssessmentDocumentLink({
             role: "beneficiary",
@@ -96,11 +96,11 @@ export const makeNotifyBeneficiaryThatAssessmentIsCreated = useCaseBuilder(
           params: {
             internshipKind: convention.internshipKind,
             conventionId: convention.id,
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
             assessmentDocumentLink: makeAssessmentDocumentLink({
               role: "beneficiary-representative",

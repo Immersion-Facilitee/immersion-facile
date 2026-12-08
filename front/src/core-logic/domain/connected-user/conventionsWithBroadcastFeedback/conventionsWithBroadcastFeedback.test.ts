@@ -30,8 +30,8 @@ describe("ConnectedUserConventionsWithBroadcastFeedback", () => {
           id: "1",
           status: "IN_REVIEW",
           beneficiary: {
-            firstname: "John",
-            lastname: "Doe",
+            firstName: "John",
+            lastName: "Doe",
           },
           lastBroadcastFeedback: {
             serviceName: "any-service-name",
@@ -159,8 +159,8 @@ describe("ConnectedUserConventionsWithBroadcastFeedback", () => {
           id: "1",
           status: "IN_REVIEW",
           beneficiary: {
-            firstname: "John",
-            lastname: "Doe",
+            firstName: "John",
+            lastName: "Doe",
           },
           lastBroadcastFeedback: {
             serviceName: "any-service-name",

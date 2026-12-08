@@ -113,8 +113,8 @@ export const archivedConventionRequestToReviewListDtoSchema: ZodSchemaWithInputM
           id: zUuidLike,
           createdAt: makeDateStringSchema(),
           requester: z.object({
-            firstname: firstnameSchema,
-            lastname: lastnameSchema,
+            firstName: firstnameSchema,
+            lastName: lastnameSchema,
             email: emailSchema,
           }),
           conventionSearchMethod: z.literal("withConventionId"),
@@ -124,8 +124,8 @@ export const archivedConventionRequestToReviewListDtoSchema: ZodSchemaWithInputM
           id: zUuidLike,
           createdAt: makeDateStringSchema(),
           requester: z.object({
-            firstname: firstnameSchema,
-            lastname: lastnameSchema,
+            firstName: firstnameSchema,
+            lastName: lastnameSchema,
             email: emailSchema,
           }),
           conventionSearchMethod: z.literal("withConventionDetails"),

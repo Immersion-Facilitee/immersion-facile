@@ -114,16 +114,16 @@ describe("UpdateConventionStatus", () => {
       updateStatusParams: {
         status: "ACCEPTED_BY_COUNSELLOR",
         conventionId: conventionWithAgencyTwoStepsValidationId,
-        firstname: "Counsellor Firstname",
-        lastname: "Counsellor Lastname",
+        firstName: "Counsellor Firstname",
+        lastName: "Counsellor Lastname",
         isAlsoAgencyReferent: false,
       },
       updatedFields: {
         dateApproval: dateApproval.toISOString(),
         validators: {
           agencyCounsellor: {
-            firstname: "Counsellor Firstname",
-            lastname: "Counsellor Lastname",
+            firstName: "Counsellor Firstname",
+            lastName: "Counsellor Lastname",
           },
         },
       },
@@ -136,8 +136,8 @@ describe("UpdateConventionStatus", () => {
       updateStatusParams: {
         status: "ACCEPTED_BY_COUNSELLOR",
         conventionId: conventionWithAgencyTwoStepsValidationId,
-        firstname: "Counsellor Firstname",
-        lastname: "Counsellor Lastname",
+        firstName: "Counsellor Firstname",
+        lastName: "Counsellor Lastname",
         isAlsoAgencyReferent: false,
       },
       allowedMagicLinkRoles: [],
@@ -152,8 +152,8 @@ describe("UpdateConventionStatus", () => {
       updateStatusParams: {
         status: "ACCEPTED_BY_VALIDATOR",
         conventionId: conventionWithAgencyOneStepValidationId,
-        firstname: "Validator Firstname",
-        lastname: "Validator Lastname",
+        firstName: "Validator Firstname",
+        lastName: "Validator Lastname",
         isAlsoAgencyReferent: false,
       },
       expectedDomainTopic: "ConventionAcceptedByValidator",
@@ -167,8 +167,8 @@ describe("UpdateConventionStatus", () => {
         dateValidation: validationDate.toISOString(),
         validators: {
           agencyValidator: {
-            firstname: "Validator Firstname",
-            lastname: "Validator Lastname",
+            firstName: "Validator Firstname",
+            lastName: "Validator Lastname",
           },
         },
       },
@@ -178,8 +178,8 @@ describe("UpdateConventionStatus", () => {
       updateStatusParams: {
         status: "ACCEPTED_BY_VALIDATOR",
         conventionId: conventionWithAgencyOneStepValidationId,
-        firstname: "Validator Firstname",
-        lastname: "Validator Lastname",
+        firstName: "Validator Firstname",
+        lastName: "Validator Lastname",
         isAlsoAgencyReferent: false,
       },
       allowedMagicLinkRoles: [],
@@ -195,8 +195,8 @@ describe("UpdateConventionStatus", () => {
         updateStatusParams: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: conventionWithAgencyTwoStepsValidationId,
-          firstname: "Validator Firstname",
-          lastname: "Validator Lastname",
+          firstName: "Validator Firstname",
+          lastName: "Validator Lastname",
           isAlsoAgencyReferent: false,
         },
         expectedDomainTopic: "ConventionAcceptedByValidator",
@@ -210,8 +210,8 @@ describe("UpdateConventionStatus", () => {
           dateValidation: validationDate.toISOString(),
           validators: {
             agencyValidator: {
-              firstname: "Validator Firstname",
-              lastname: "Validator Lastname",
+              firstName: "Validator Firstname",
+              lastName: "Validator Lastname",
             },
           },
         },
@@ -231,8 +231,8 @@ describe("UpdateConventionStatus", () => {
             updateStatusParams: {
               status: "ACCEPTED_BY_VALIDATOR",
               conventionId: conventionWithAgencyTwoStepsValidationId,
-              firstname: "Validator Firstname",
-              lastname: "Validator Lastname",
+              firstName: "Validator Firstname",
+              lastName: "Validator Lastname",
               isAlsoAgencyReferent: false,
             },
             updateConventionStatusUseCase,
@@ -269,8 +269,8 @@ describe("UpdateConventionStatus", () => {
           {
             status: "ACCEPTED_BY_VALIDATOR",
             conventionId: convention.id,
-            firstname: "Joe",
-            lastname: "Validator",
+            firstName: "Joe",
+            lastName: "Validator",
             isAlsoAgencyReferent: false,
           },
           { userId: user.id },
@@ -468,8 +468,8 @@ describe("UpdateConventionStatus", () => {
       });
 
       expectToEqual(storedConvention.agencyReferent, {
-        firstname: "Actor Firstname",
-        lastname: "Actor Lastname",
+        firstName: "Actor Firstname",
+        lastName: "Actor Lastname",
       });
     });
 
@@ -482,8 +482,8 @@ describe("UpdateConventionStatus", () => {
       });
 
       expectToEqual(storedConvention.agencyReferent, {
-        firstname: "Actor Firstname",
-        lastname: "Actor Lastname",
+        firstName: "Actor Firstname",
+        lastName: "Actor Lastname",
       });
     });
 
@@ -514,8 +514,8 @@ describe("UpdateConventionStatus", () => {
           {
             status: "ACCEPTED_BY_VALIDATOR",
             conventionId: originalConvention.id,
-            firstname: "Actor Firstname",
-            lastname: "Actor Lastname",
+            firstName: "Actor Firstname",
+            lastName: "Actor Lastname",
           },
           { userId: userWithRoleValidator.id },
         ),
@@ -531,8 +531,8 @@ describe("UpdateConventionStatus", () => {
 
     it("keeps the existing agencyReferent when it is already complete", async () => {
       const existingAgencyReferent = {
-        firstname: "Existing Firstname",
-        lastname: "Existing Lastname",
+        firstName: "Existing Firstname",
+        lastName: "Existing Lastname",
       };
       const storedConvention = await updateConventionStatusWithValidator({
         conventionId: conventionWithAgencyOneStepValidationId,
@@ -562,8 +562,8 @@ describe("UpdateConventionStatus", () => {
         updateStatusParams: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: missingConventionId,
-          firstname: "Validator Firstname",
-          lastname: "Validator Lastname",
+          firstName: "Validator Firstname",
+          lastName: "Validator Lastname",
           isAlsoAgencyReferent: false,
         },
         updateConventionStatusUseCase,
@@ -593,8 +593,8 @@ describe("UpdateConventionStatus", () => {
         updateStatusParams: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: fakeConventionId,
-          firstname: "Validator Firstname",
-          lastname: "Validator Lastname",
+          firstName: "Validator Firstname",
+          lastName: "Validator Lastname",
           isAlsoAgencyReferent: false,
         },
         updateConventionStatusUseCase,
@@ -678,7 +678,7 @@ const updateConventionStatusWithValidator = async ({
   status: "ACCEPTED_BY_COUNSELLOR" | "ACCEPTED_BY_VALIDATOR";
   userId: UserId;
   isAlsoAgencyReferent: boolean;
-  agencyReferent?: { firstname: string; lastname: string };
+  agencyReferent?: { firstName: string; lastName: string };
 }): Promise<ConventionDto> => {
   const {
     originalConvention,
@@ -701,8 +701,8 @@ const updateConventionStatusWithValidator = async ({
     updateStatusParams: {
       status,
       conventionId: originalConvention.id,
-      firstname: "Actor Firstname",
-      lastname: "Actor Lastname",
+      firstName: "Actor Firstname",
+      lastName: "Actor Lastname",
       isAlsoAgencyReferent,
     },
     updateConventionStatusUseCase,

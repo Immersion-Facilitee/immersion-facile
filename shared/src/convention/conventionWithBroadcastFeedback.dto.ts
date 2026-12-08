@@ -9,16 +9,16 @@ import {
   type ConventionId,
   type ConventionStatus,
   conventionStatusesAllowedForModification,
-  type WithOptionalFirstnameAndLastname,
+  type WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
-import type { WithFirstnameAndLastname } from "./convention.schema";
+import type { WithFirstNameAndLastName } from "./convention.schema";
 
 export type ConventionWithBroadcastFeedback = {
   id: ConventionId;
   status: ConventionStatus;
-  beneficiary: WithFirstnameAndLastname;
+  beneficiary: WithFirstNameAndLastName;
   lastBroadcastFeedback: BroadcastFeedback | null;
-  agencyReferent: WithOptionalFirstnameAndLastname | null;
+  agencyReferent: WithOptionalFirstNameAndLastName | null;
   agencyId: AgencyId;
 };
 

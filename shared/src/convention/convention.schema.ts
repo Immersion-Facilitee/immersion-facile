@@ -136,7 +136,7 @@ import {
   type WithConventionDto,
   type WithConventionId,
   type WithConventionIdLegacy,
-  type WithOptionalFirstnameAndLastname,
+  type WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
 import { conventionDraftIdSchema } from "./conventionDraftId";
 import {
@@ -240,35 +240,35 @@ export const immersionObjectiveSchema: ZodSchemaWithInputMatchingOutput<Immersio
     localization.invalidImmersionObjective,
   );
 
-export const withOptionalFirstnameAndLastnameSchema: ZodSchemaWithInputMatchingOutput<WithOptionalFirstnameAndLastname> =
+export const withOptionalFirstNameAndLastNameSchema: ZodSchemaWithInputMatchingOutput<WithOptionalFirstNameAndLastName> =
   z.object({
-    firstname: firstnameSchema.optional(),
-    lastname: lastnameSchema.optional(),
+    firstName: firstnameSchema.optional(),
+    lastName: lastnameSchema.optional(),
   });
 
 //todo: to remove that when data in db is cleaned up and put a more strict schema (personNameSchema)
-const conventionValidatorFirstnameAndLastnameSchema: ZodSchemaWithInputMatchingOutput<WithOptionalFirstnameAndLastname> =
+const conventionValidatorFirstNameAndLastNameSchema: ZodSchemaWithInputMatchingOutput<WithOptionalFirstNameAndLastName> =
   z.object({
-    firstname: z.string().optional(),
-    lastname: z.string().optional(),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
   });
 
 export const conventionValidatorsSchema: ZodSchemaWithInputMatchingOutput<ConventionValidatorInputNames> =
   z.object({
-    agencyCounsellor: conventionValidatorFirstnameAndLastnameSchema.optional(),
-    agencyValidator: conventionValidatorFirstnameAndLastnameSchema.optional(),
+    agencyCounsellor: conventionValidatorFirstNameAndLastNameSchema.optional(),
+    agencyValidator: conventionValidatorFirstNameAndLastNameSchema.optional(),
   });
 
 export const editConventionCounsellorNameRequestSchema: ZodSchemaWithInputMatchingOutput<EditConventionCounsellorNameRequestDto> =
-  withOptionalFirstnameAndLastnameSchema.and(
+  withOptionalFirstNameAndLastNameSchema.and(
     z.object({
       conventionId: conventionIdSchema,
     }),
   );
 
 const editConventionWithFinalStatusEstablishmentTutorUpdateSchema = z.object({
-  firstname: firstnameMandatorySchema.optional(),
-  lastname: lastnameMandatorySchema.optional(),
+  firstName: firstnameMandatorySchema.optional(),
+  lastName: lastnameMandatorySchema.optional(),
   job: stringWithMaxLength255.optional(),
   email: emailSchema.optional(),
   phone: phoneNumberSchema.optional(),
@@ -276,8 +276,8 @@ const editConventionWithFinalStatusEstablishmentTutorUpdateSchema = z.object({
 
 const editConventionWithFinalStatusBeneficiaryUpdateSchema = z.object({
   updatedBeneficiaryBirthDate: makeDateStringSchema().optional(),
-  firstname: firstnameMandatorySchema.optional(),
-  lastname: lastnameMandatorySchema.optional(),
+  firstName: firstnameMandatorySchema.optional(),
+  lastName: lastnameMandatorySchema.optional(),
 });
 
 export const editConventionWithFinalStatusRequestSchema: ZodSchemaWithInputMatchingOutput<EditConventionWithFinalStatusRequestDto> =
@@ -290,8 +290,8 @@ export const editConventionWithFinalStatusRequestSchema: ZodSchemaWithInputMatch
   });
 
 const editConventionWithFinalStatusFormEstablishmentTutorSchema = z.object({
-  firstname: firstnameMandatorySchema,
-  lastname: lastnameMandatorySchema,
+  firstName: firstnameMandatorySchema,
+  lastName: lastnameMandatorySchema,
   job: stringWithMaxLength255,
   email: emailSchema,
   phone: phoneNumberSchema,
@@ -299,8 +299,8 @@ const editConventionWithFinalStatusFormEstablishmentTutorSchema = z.object({
 
 const editConventionWithFinalStatusFormBeneficiarySchema = z.object({
   updatedBeneficiaryBirthDate: makeDateStringSchema().optional(),
-  firstname: firstnameMandatorySchema.optional(),
-  lastname: lastnameMandatorySchema.optional(),
+  firstName: firstnameMandatorySchema.optional(),
+  lastName: lastnameMandatorySchema.optional(),
 });
 
 export const editConventionWithFinalStatusFormSchema: ZodSchemaWithInputMatchingOutput<EditConventionWithFinalStatusFormValues> =
@@ -360,7 +360,7 @@ export const conventionCommonSchema = z
     immersionSkills: zStringPossiblyEmptyWithMax(2000),
     establishmentTutor: establishmentTutorSchema,
     validators: conventionValidatorsSchema.optional(),
-    agencyReferent: withOptionalFirstnameAndLastnameSchema.optional(),
+    agencyReferent: withOptionalFirstNameAndLastNameSchema.optional(),
     renewed: renewedSchema.optional(),
     establishmentNumberEmployeesRange: numberOfEmployeesRangeSchema.optional(),
     sourceConventionDraftId: conventionDraftIdSchema.optional(),
@@ -684,15 +684,15 @@ export const updateConventionStatusWithJustificationSchema: ZodSchemaWithInputMa
     conventionId: conventionIdSchema,
   });
 
-export type WithFirstnameAndLastname = OmitFromExistingKeys<
+export type WithFirstNameAndLastName = OmitFromExistingKeys<
   UpdateConventionStatusWithValidator,
   "conventionId" | "status" | "isAlsoAgencyReferent"
 >;
 
-export const withFirstnameAndLastnameSchema: ZodSchemaWithInputMatchingOutput<WithFirstnameAndLastname> =
+export const withFirstNameAndLastNameSchema: ZodSchemaWithInputMatchingOutput<WithFirstNameAndLastName> =
   z.object({
-    firstname: firstnameSchema,
-    lastname: lastnameSchema,
+    firstName: firstnameSchema,
+    lastName: lastnameSchema,
   });
 
 const updateConventionStatusWithValidatorSchema: ZodSchemaWithInputMatchingOutput<UpdateConventionStatusWithValidator> =
@@ -704,7 +704,7 @@ const updateConventionStatusWithValidatorSchema: ZodSchemaWithInputMatchingOutpu
       conventionId: conventionIdSchema,
       isAlsoAgencyReferent: z.boolean().optional(),
     })
-    .and(withFirstnameAndLastnameSchema);
+    .and(withFirstNameAndLastNameSchema);
 
 export const updateConventionStatusRequestSchema: ZodSchemaWithInputMatchingOutput<UpdateConventionStatusRequestDto> =
   z.union([

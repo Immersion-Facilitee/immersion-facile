@@ -75,7 +75,7 @@ describe("GetConventionsForAdmin", () => {
     .withBusinessName("Boulangerie")
     .withBusinessNameCustomized("Le Fournil")
     .withDateSubmission(subDays(now, 5).toISOString())
-    .withAgencyReferent({ firstname: "Martine", lastname: "Référente" })
+    .withAgencyReferent({ firstName: "Martine", lastName: "Référente" })
     .withFederatedIdentity({
       provider: "ftConnect",
       token: "ft-token",

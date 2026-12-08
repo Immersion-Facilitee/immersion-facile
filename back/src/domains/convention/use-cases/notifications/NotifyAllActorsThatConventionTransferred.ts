@@ -7,7 +7,7 @@ import {
   errors,
   frontRoutes,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
@@ -146,11 +146,11 @@ const sendAgencyEmails = async ({
         params: {
           internshipKind: convention.internshipKind,
           beneficiaryEmail: convention.signatories.beneficiary.email,
-          beneficiaryFirstName: getFormattedFirstnameAndLastname({
-            firstname: convention.signatories.beneficiary.firstName,
+          beneficiaryFirstName: getFormattedFirstNameAndLastName({
+            firstName: convention.signatories.beneficiary.firstName,
           }),
-          beneficiaryLastName: getFormattedFirstnameAndLastname({
-            lastname: convention.signatories.beneficiary.lastName,
+          beneficiaryLastName: getFormattedFirstNameAndLastName({
+            lastName: convention.signatories.beneficiary.lastName,
           }),
           beneficiaryPhone: convention.signatories.beneficiary.phone,
           previousAgencyName,

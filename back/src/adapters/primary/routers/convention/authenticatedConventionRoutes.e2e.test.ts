@@ -867,7 +867,7 @@ describe("authenticatedConventionRoutes", () => {
       .withDateEnd(new Date("2026-06-10").toISOString())
       .withBeneficiaryFirstName("Alice")
       .withBeneficiaryLastName("Dupont")
-      .withAgencyReferent({ firstname: "Marie", lastname: "Curie" })
+      .withAgencyReferent({ firstName: "Marie", lastName: "Curie" })
       .build();
 
     const convention2 = new ConventionDtoBuilder()
@@ -951,8 +951,8 @@ describe("authenticatedConventionRoutes", () => {
               id: convention2.id,
               dateEnd: convention2.dateEnd,
               beneficiary: {
-                firstname: convention2.signatories.beneficiary.firstName,
-                lastname: convention2.signatories.beneficiary.lastName,
+                firstName: convention2.signatories.beneficiary.firstName,
+                lastName: convention2.signatories.beneficiary.lastName,
               },
               assessment: {
                 status: "COMPLETED",
@@ -968,8 +968,8 @@ describe("authenticatedConventionRoutes", () => {
               id: convention1.id,
               dateEnd: convention1.dateEnd,
               beneficiary: {
-                firstname: convention1.signatories.beneficiary.firstName,
-                lastname: convention1.signatories.beneficiary.lastName,
+                firstName: convention1.signatories.beneficiary.firstName,
+                lastName: convention1.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: ftAgency.id,
@@ -1012,8 +1012,8 @@ describe("authenticatedConventionRoutes", () => {
               id: convention1.id,
               dateEnd: convention1.dateEnd,
               beneficiary: {
-                firstname: convention1.signatories.beneficiary.firstName,
-                lastname: convention1.signatories.beneficiary.lastName,
+                firstName: convention1.signatories.beneficiary.firstName,
+                lastName: convention1.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: ftAgency.id,
@@ -1056,8 +1056,8 @@ describe("authenticatedConventionRoutes", () => {
               id: convention2.id,
               dateEnd: convention2.dateEnd,
               beneficiary: {
-                firstname: convention2.signatories.beneficiary.firstName,
-                lastname: convention2.signatories.beneficiary.lastName,
+                firstName: convention2.signatories.beneficiary.firstName,
+                lastName: convention2.signatories.beneficiary.lastName,
               },
               assessment: {
                 status: "COMPLETED",
@@ -1105,8 +1105,8 @@ describe("authenticatedConventionRoutes", () => {
               id: convention1.id,
               dateEnd: convention1.dateEnd,
               beneficiary: {
-                firstname: convention1.signatories.beneficiary.firstName,
-                lastname: convention1.signatories.beneficiary.lastName,
+                firstName: convention1.signatories.beneficiary.firstName,
+                lastName: convention1.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: ftAgency.id,
@@ -1675,8 +1675,8 @@ describe("authenticatedConventionRoutes", () => {
               archivedConventionRequestWithConventionId.conventionId,
             requester: {
               email: requesterUser.email,
-              firstname: requesterUser.firstName,
-              lastname: requesterUser.lastName,
+              firstName: requesterUser.firstName,
+              lastName: requesterUser.lastName,
             },
           },
           {
@@ -1694,8 +1694,8 @@ describe("authenticatedConventionRoutes", () => {
               archivedConventionRequestWithConventionDetails.immersionDate,
             requester: {
               email: requesterUser.email,
-              firstname: requesterUser.firstName,
-              lastname: requesterUser.lastName,
+              firstName: requesterUser.firstName,
+              lastName: requesterUser.lastName,
             },
           },
         ],

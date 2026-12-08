@@ -364,8 +364,8 @@ describe("NotifyThatReferencedEstablishmentIsBanned", () => {
         validators: {
           ...validatedConvention.validators,
           agencyCounsellor: {
-            firstname: ftConnectImmersionAdvisor.firstName,
-            lastname: ftConnectImmersionAdvisor.lastName,
+            firstName: ftConnectImmersionAdvisor.firstName,
+            lastName: ftConnectImmersionAdvisor.lastName,
           },
         },
       };

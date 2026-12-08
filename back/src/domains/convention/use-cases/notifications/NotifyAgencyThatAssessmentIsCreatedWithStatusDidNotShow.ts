@@ -2,7 +2,7 @@ import { uniq } from "ramda";
 import {
   type Email,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   withAssessmentSchema,
 } from "shared";
 import { agencyWithRightToAgencyDto } from "../../../../utils/agency";
@@ -46,14 +46,14 @@ export const makeNotifyAgencyThatAssessmentIsCreatedWithStatusDidNotShow =
           kind: "ASSESSMENT_CREATED_WITH_STATUS_DID_NOT_SHOW_AGENCY_NOTIFICATION",
           recipients: agencyEmails,
           params: {
-            agencyReferentName: getFormattedFirstnameAndLastname(
+            agencyReferentName: getFormattedFirstNameAndLastName(
               convention.agencyReferent ?? {},
             ),
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: getDisplayedBusinessName(convention),
             conventionId: convention.id,

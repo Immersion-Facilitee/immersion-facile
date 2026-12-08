@@ -1535,16 +1535,16 @@ describe("editConventionWithFinalStatusFormSchema", () => {
   const validFormValues: EditConventionWithFinalStatusFormValues = {
     conventionId,
     establishmentTutor: {
-      firstname: "Marie",
-      lastname: "Tutor",
+      firstName: "Marie",
+      lastName: "Tutor",
       job: "Responsable RH",
       email: "tutor@mail.com",
       phone: "+33601020304",
     },
     beneficiary: {
       updatedBeneficiaryBirthDate: "2008-06-01",
-      firstname: "Jean",
-      lastname: "Dupont",
+      firstName: "Jean",
+      lastName: "Dupont",
     },
   };
 
@@ -1569,25 +1569,25 @@ describe("editConventionWithFinalStatusFormSchema", () => {
     });
   });
 
-  it("rejects empty establishment tutor lastname", () => {
+  it("rejects empty establishment tutor lastName", () => {
     expect(() =>
       editConventionWithFinalStatusFormSchema.parse({
         ...validFormValues,
         establishmentTutor: {
           ...validFormValues.establishmentTutor,
-          lastname: "",
+          lastName: "",
         },
       }),
     ).toThrow();
   });
 
-  it("rejects empty beneficiary firstname", () => {
+  it("rejects empty beneficiary firstName", () => {
     expect(() =>
       editConventionWithFinalStatusFormSchema.parse({
         ...validFormValues,
         beneficiary: {
           ...validFormValues.beneficiary,
-          firstname: "",
+          firstName: "",
         },
       }),
     ).toThrow();
@@ -1598,8 +1598,8 @@ describe("editConventionWithFinalStatusRequestSchema", () => {
   const conventionId = "add5c20e-6dd2-45af-affe-927358005251";
 
   const establishmentTutor = {
-    firstname: "Marie",
-    lastname: "Tutor",
+    firstName: "Marie",
+    lastName: "Tutor",
     job: "Responsable RH",
     email: "tutor@mail.com",
     phone: "+33601020304",
@@ -1636,8 +1636,8 @@ describe("editConventionWithFinalStatusRequestSchema", () => {
       establishmentTutor,
       beneficiary: {
         updatedBeneficiaryBirthDate: "2008-06-01",
-        firstname: "Jean",
-        lastname: "Dupont",
+        firstName: "Jean",
+        lastName: "Dupont",
       },
     });
   });
@@ -1655,23 +1655,23 @@ describe("editConventionWithFinalStatusRequestSchema", () => {
     });
   });
 
-  it("rejects empty string for establishment tutor lastname", () => {
+  it("rejects empty string for establishment tutor lastName", () => {
     expect(() =>
       editConventionWithFinalStatusRequestSchema.parse({
         conventionId,
         establishmentTutor: {
-          lastname: "",
+          lastName: "",
         },
       }),
     ).toThrow();
   });
 
-  it("rejects empty string for beneficiary lastname", () => {
+  it("rejects empty string for beneficiary lastName", () => {
     expect(() =>
       editConventionWithFinalStatusRequestSchema.parse({
         conventionId,
         beneficiary: {
-          lastname: "",
+          lastName: "",
         },
       }),
     ).toThrow();
@@ -1713,8 +1713,8 @@ describe("updateConventionStatusRequestSchema", () => {
         updateConventionStatusRequestSchema.parse({
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId,
-          firstname: "Jeanne",
-          lastname: "Validateur",
+          firstName: "Jeanne",
+          lastName: "Validateur",
           ...isAlsoAgencyReferentField,
         }),
       ).not.toThrow();

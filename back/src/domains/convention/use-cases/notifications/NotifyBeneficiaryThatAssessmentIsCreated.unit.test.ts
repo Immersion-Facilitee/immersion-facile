@@ -7,7 +7,7 @@ import {
   type ExtractFromExisting,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   reasonableSchedule,
   type Signatory,
 } from "shared";
@@ -119,11 +119,11 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
             params: {
               internshipKind: convention.internshipKind,
               conventionId: convention.id,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               assessmentDocumentLink: makeAssessmentDocumentLink({
                 conventionId: convention.id,
@@ -172,12 +172,12 @@ describe("NotifyBeneficiaryThatAssessmentIsCreated", () => {
       const emailParams = {
         internshipKind: cciConventionWithRepresentative.internshipKind,
         conventionId: cciConventionWithRepresentative.id,
-        beneficiaryFirstName: getFormattedFirstnameAndLastname({
-          firstname:
+        beneficiaryFirstName: getFormattedFirstNameAndLastName({
+          firstName:
             cciConventionWithRepresentative.signatories.beneficiary.firstName,
         }),
-        beneficiaryLastName: getFormattedFirstnameAndLastname({
-          lastname:
+        beneficiaryLastName: getFormattedFirstNameAndLastName({
+          lastName:
             cciConventionWithRepresentative.signatories.beneficiary.lastName,
         }),
       };

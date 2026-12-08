@@ -23,7 +23,7 @@ import {
   domElementIds,
   type ExchangeRole,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   toDisplayedDate,
   toDisplayedPhoneNumber,
 } from "shared";
@@ -313,9 +313,9 @@ const EstablishmentDiscussionTable = ({
         </Fragment>,
         <Fragment key={discussion.id}>
           <strong>
-            {getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
-              lastname: discussion.potentialBeneficiary.lastName,
+            {getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
+              lastName: discussion.potentialBeneficiary.lastName,
             })}
           </strong>
           <br />

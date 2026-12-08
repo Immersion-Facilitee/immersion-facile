@@ -8,6 +8,10 @@ import {
 } from "shared";
 import type { KyselyDb } from "../../../../config/pg/kysely/kyselyUtils";
 import { createLogger } from "../../../../utils/logger";
+import {
+  fromPersistedPersonNames,
+  toPersistedPersonNames,
+} from "../../../../utils/persistedPersonName";
 import type {
   DomainEvent,
   EventFailure,
@@ -147,7 +151,7 @@ export class PgOutboxRepository implements OutboxRepository {
             occurred_at: event.occurredAt,
             was_quarantined: event.wasQuarantined,
             topic: event.topic,
-            payload: JSON.stringify(event.payload),
+            payload: JSON.stringify(toPersistedPersonNames(event.payload)),
             status: event.status,
             priority: event.priority,
           })),
@@ -203,7 +207,7 @@ export class PgOutboxRepository implements OutboxRepository {
       occurred_at: occurredAt,
       was_quarantined: wasQuarantined,
       topic,
-      payload: JSON.stringify(payload),
+      payload: JSON.stringify(toPersistedPersonNames(payload)),
       status,
       priority,
     });
@@ -344,7 +348,7 @@ const storedEventOutboxToDomainEvent = (row: StoredEventRow): DomainEvent => ({
   id: row.id,
   topic: row.topic as any, //this is to avoid the error due to : https://github.com/microsoft/TypeScript/issues/42518
   occurredAt: row.occurred_at.toISOString(),
-  payload: row.payload,
+  payload: fromPersistedPersonNames(row.payload),
   wasQuarantined: row.was_quarantined ?? false,
   publications: [],
   status: row.status,

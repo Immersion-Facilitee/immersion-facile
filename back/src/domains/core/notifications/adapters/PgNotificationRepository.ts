@@ -24,6 +24,10 @@ import {
   jsonStripNulls,
   type KyselyDb,
 } from "../../../../config/pg/kysely/kyselyUtils";
+import {
+  fromPersistedPersonNames,
+  toPersistedPersonNames,
+} from "../../../../utils/persistedPersonName";
 import type {
   DeleteNotificationsParams,
   EmailNotificationFilters,
@@ -50,6 +54,9 @@ const stripNullsFromNotification = <T>(value: T): T => {
   ) as T;
 };
 
+const toDomainNotification = <T>(notification: T): T =>
+  fromPersistedPersonNames(stripNullsFromNotification(notification));
+
 export class PgNotificationRepository implements NotificationRepository {
   constructor(
     private transaction: KyselyDb,
@@ -60,7 +67,7 @@ export class PgNotificationRepository implements NotificationRepository {
     return [
       ...(await getSmsNotificationBuilder(this.transaction).execute()),
       ...(await getEmailsNotificationBuilder(this.transaction).execute()),
-    ].map(({ notif }) => notif);
+    ].map(({ notif }) => fromPersistedPersonNames(notif));
   }
 
   public async deleteOldestNotifications({
@@ -154,7 +161,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("created_at", "desc")
       .executeTakeFirst();
 
-    return result ? stripNullsFromNotification(result.notif) : undefined;
+    return result ? toDomainNotification(result.notif) : undefined;
   }
 
   public async getLastEmailNotificationByFilter(
@@ -167,7 +174,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("e.created_at", "desc")
       .executeTakeFirst();
 
-    return result ? stripNullsFromNotification(result.notif) : undefined;
+    return result ? toDomainNotification(result.notif) : undefined;
   }
 
   public async deleteAllEmailAttachements(): Promise<number> {
@@ -204,7 +211,7 @@ export class PgNotificationRepository implements NotificationRepository {
     return getSmsNotificationBuilder(this.transaction)
       .where("id", "in", ids)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainNotification(row.notif)));
   }
 
   async getEmailsByIds(ids: NotificationId[]): Promise<EmailNotification[]> {
@@ -212,7 +219,7 @@ export class PgNotificationRepository implements NotificationRepository {
     return getEmailsNotificationBuilder(this.transaction)
       .where("e.id", "in", ids)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainNotification(row.notif)));
   }
 
   public async getEmailsByFilters(
@@ -255,7 +262,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .limit(filters.limit ?? this.maxRetrievedNotifications)
       .offset(filters.offset ?? 0)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainNotification(row.notif)));
   }
 
   public async getLastNotifications(): Promise<NotificationsByKind> {
@@ -265,7 +272,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .execute()
       .then(async (rows) => ({
         emails: await this.#getLastEmails(),
-        sms: rows.map((row) => stripNullsFromNotification(row.notif)),
+        sms: rows.map((row) => toDomainNotification(row.notif)),
       }));
   }
 
@@ -275,7 +282,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("e.created_at", "desc")
       .limit(this.maxRetrievedNotifications)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainNotification(row.notif)));
   }
 
   public async save(notification: Notification): Promise<void> {
@@ -461,7 +468,9 @@ export class PgNotificationRepository implements NotificationRepository {
             user_id: followedIds.userId,
             establishment_siret: followedIds.establishmentSiret,
             agency_id: followedIds.agencyId,
-            params: JSON.stringify(templatedContent.params),
+            params: JSON.stringify(
+              toPersistedPersonNames(templatedContent.params),
+            ),
             reply_to_name: templatedContent.replyTo?.name,
             reply_to_email: templatedContent.replyTo?.email,
             sender_email: templatedContent.sender?.email,

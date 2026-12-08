@@ -40,8 +40,8 @@ export const toConventionTemplate = ({
   agencyDepartment: convention.agencyDepartment ?? "",
   workConditions: undefinedIfEmptyString(convention.workConditions),
   agencyReferent: {
-    firstname: undefinedIfEmptyString(convention.agencyReferent?.firstname),
-    lastname: undefinedIfEmptyString(convention.agencyReferent?.lastname),
+    firstName: undefinedIfEmptyString(convention.agencyReferent?.firstName),
+    lastName: undefinedIfEmptyString(convention.agencyReferent?.lastName),
   },
   establishmentNumberEmployeesRange:
     establishmentNumberEmployeesRange === ""

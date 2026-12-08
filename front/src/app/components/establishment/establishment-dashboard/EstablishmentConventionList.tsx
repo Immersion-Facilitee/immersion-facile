@@ -11,7 +11,7 @@ import {
   type AbsoluteUrl,
   domElementIds,
   type EstablishmentUserConventionListDto,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isConventionArchived,
   isConventionEndingInOneDayOrMore,
   isConventionValidated,
@@ -181,9 +181,9 @@ const toEstablishmentConventionGridData = (
     });
     return {
       id: convention.id,
-      title: getFormattedFirstnameAndLastname({
-        firstname: convention.beneficiary.firstName,
-        lastname: convention.beneficiary.lastName,
+      title: getFormattedFirstNameAndLastName({
+        firstName: convention.beneficiary.firstName,
+        lastName: convention.beneficiary.lastName,
       }),
       subTitle: `${convention.immersionAppellation.appellationLabel} - ${convention.businessName}`,
       badge: (
@@ -241,9 +241,9 @@ const toEstablishmentConventionTableData = (
     <Fragment key={`${convention.id}-beneficiary`}>
       <p>
         <strong>
-          {getFormattedFirstnameAndLastname({
-            firstname: convention.beneficiary.firstName,
-            lastname: convention.beneficiary.lastName,
+          {getFormattedFirstNameAndLastName({
+            firstName: convention.beneficiary.firstName,
+            lastName: convention.beneficiary.lastName,
           })}
         </strong>
       </p>

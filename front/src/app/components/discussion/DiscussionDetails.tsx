@@ -27,7 +27,7 @@ import {
   frontRoutes,
   getDiscussionDisplayStatus,
   getDiscussionFollowUp,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   getLastExchange,
   isNotEmptyArray,
   makeEmptyConventionInitialValues,
@@ -566,11 +566,11 @@ export const DiscussionDetails = (
                           .lastName) && (
                         <li>
                           <strong>
-                            {getFormattedFirstnameAndLastname({
-                              firstname:
+                            {getFormattedFirstNameAndLastName({
+                              firstName:
                                 discussionEstablishmentContactInfo.mainContact
                                   .firstName,
-                              lastname:
+                              lastName:
                                 discussionEstablishmentContactInfo.mainContact
                                   .lastName,
                             })}

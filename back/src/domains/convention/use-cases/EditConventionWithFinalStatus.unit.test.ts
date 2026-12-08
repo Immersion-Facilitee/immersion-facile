@@ -51,8 +51,8 @@ describe("EditConventionWithFinalStatus", () => {
     .build();
 
   const establishmentTutorRequest = {
-    firstname: "Marie",
-    lastname: "Curie",
+    firstName: "Marie",
+    lastName: "Curie",
     job: "Tuteur",
     email: newTutorEmail,
     phone: "+33601020304",
@@ -63,8 +63,8 @@ describe("EditConventionWithFinalStatus", () => {
     establishmentTutor: establishmentTutorRequest,
     beneficiary: {
       updatedBeneficiaryBirthDate: newBirthdate,
-      firstname: newFirstName,
-      lastname: newLastName,
+      firstName: newFirstName,
+      lastName: newLastName,
     },
   };
 
@@ -201,8 +201,8 @@ describe("EditConventionWithFinalStatus", () => {
             ...baseRequest,
             beneficiary: {
               updatedBeneficiaryBirthDate: minorAbove16YearsOldBirthdate,
-              firstname: newFirstName,
-              lastname: newLastName,
+              firstName: newFirstName,
+              lastName: newLastName,
             },
           },
           adminJwtPayload,
@@ -235,8 +235,8 @@ describe("EditConventionWithFinalStatus", () => {
             ...tutorOnlyRequest,
             beneficiary: {
               updatedBeneficiaryBirthDate: "2009-06-01",
-              firstname: newFirstName,
-              lastname: newLastName,
+              firstName: newFirstName,
+              lastName: newLastName,
             },
           },
           adminJwtPayload,
@@ -252,17 +252,17 @@ describe("EditConventionWithFinalStatus", () => {
       {
         role: "counsellor",
         beneficiary: {
-          firstname: "updated firstname",
-          lastname: "updated lastname",
+          firstName: "updated firstName",
+          lastName: "updated lastName",
         },
       },
       {
         role: "validator",
-        beneficiary: { lastname: "updated lastname" },
+        beneficiary: { lastName: "updated lastName" },
       },
       {
         role: "agency-admin",
-        beneficiary: { firstname: "updated firstname" },
+        beneficiary: { firstName: "updated firstName" },
       },
     ] satisfies {
       role: AgencyRole;
@@ -316,8 +316,8 @@ describe("EditConventionWithFinalStatus", () => {
           {
             conventionId,
             beneficiary: {
-              firstname: "updated firstname",
-              lastname: "updated lastname",
+              firstName: "updated firstName",
+              lastName: "updated lastName",
             },
           },
           { userId: user.id },
@@ -522,8 +522,8 @@ describe("EditConventionWithFinalStatus", () => {
         .withBeneficiaryFirstName(newFirstName)
         .withBeneficiaryLastName(newLastName)
         .withEstablishmentTutorEmail(newTutorEmail)
-        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstname)
-        .withEstablishmentTutorLastName(establishmentTutorRequest.lastname)
+        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstName)
+        .withEstablishmentTutorLastName(establishmentTutorRequest.lastName)
         .withEstablishmentTutorJob(establishmentTutorRequest.job)
         .withEstablishmentTutorPhone(establishmentTutorRequest.phone)
         .withStatus("ACCEPTED_BY_VALIDATOR")
@@ -604,8 +604,8 @@ describe("EditConventionWithFinalStatus", () => {
 
       const expectedConvention = new ConventionDtoBuilder(convention)
         .withEstablishmentTutorEmail(newTutorEmail)
-        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstname)
-        .withEstablishmentTutorLastName(establishmentTutorRequest.lastname)
+        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstName)
+        .withEstablishmentTutorLastName(establishmentTutorRequest.lastName)
         .withEstablishmentTutorJob(establishmentTutorRequest.job)
         .withEstablishmentTutorPhone(establishmentTutorRequest.phone)
         .build();
@@ -631,8 +631,8 @@ describe("EditConventionWithFinalStatus", () => {
 
       const expectedConvention = new ConventionDtoBuilder(convention)
         .withEstablishmentTutorEmail(newTutorEmail)
-        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstname)
-        .withEstablishmentTutorLastName(establishmentTutorRequest.lastname)
+        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstName)
+        .withEstablishmentTutorLastName(establishmentTutorRequest.lastName)
         .withEstablishmentTutorJob(establishmentTutorRequest.job)
         .withEstablishmentTutorPhone(establishmentTutorRequest.phone)
         .build();
@@ -668,8 +668,8 @@ describe("EditConventionWithFinalStatus", () => {
 
       const expectedConvention = new ConventionDtoBuilder(convention)
         .withEstablishmentTutorEmail(newTutorEmail)
-        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstname)
-        .withEstablishmentTutorLastName(establishmentTutorRequest.lastname)
+        .withEstablishmentTutorFirstName(establishmentTutorRequest.firstName)
+        .withEstablishmentTutorLastName(establishmentTutorRequest.lastName)
         .withEstablishmentTutorJob(establishmentTutorRequest.job)
         .withEstablishmentTutorPhone(establishmentTutorRequest.phone)
         .build();

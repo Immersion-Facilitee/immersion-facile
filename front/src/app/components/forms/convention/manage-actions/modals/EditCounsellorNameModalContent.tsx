@@ -5,8 +5,8 @@ import {
   type ConventionId,
   domElementIds,
   type EditConventionCounsellorNameRequestDto,
-  type WithOptionalFirstnameAndLastname,
-  withOptionalFirstnameAndLastnameSchema,
+  type WithOptionalFirstNameAndLastName,
+  withOptionalFirstNameAndLastNameSchema,
 } from "shared";
 import { makeFieldError } from "src/app/hooks/formContents.hooks";
 
@@ -20,15 +20,15 @@ export const EditCounsellorNameModalContent = ({
   conventionId: ConventionId;
 }) => {
   const { register, handleSubmit, formState } =
-    useForm<WithOptionalFirstnameAndLastname>({
-      resolver: zodResolver(withOptionalFirstnameAndLastnameSchema),
+    useForm<WithOptionalFirstNameAndLastName>({
+      resolver: zodResolver(withOptionalFirstNameAndLastNameSchema),
       mode: "onTouched",
     });
-  const onFormSubmit: SubmitHandler<WithOptionalFirstnameAndLastname> = ({
-    firstname,
-    lastname,
+  const onFormSubmit: SubmitHandler<WithOptionalFirstNameAndLastName> = ({
+    firstName,
+    lastName,
   }) => {
-    onSubmit({ conventionId, firstname, lastname });
+    onSubmit({ conventionId, firstName, lastName });
     closeModal();
   };
   const getFieldError = makeFieldError(formState);
@@ -45,22 +45,22 @@ export const EditCounsellorNameModalContent = ({
       <Input
         label={"Prénom"}
         nativeInputProps={{
-          ...register("firstname"),
+          ...register("firstName"),
           required: true,
           id: domElementIds.manageConvention
             .editCounsellorNameModalFirstNameInput,
         }}
-        {...getFieldError("firstname")}
+        {...getFieldError("firstName")}
       />
       <Input
         label={"Nom"}
         nativeInputProps={{
-          ...register("lastname"),
+          ...register("lastName"),
           required: true,
           id: domElementIds.manageConvention
             .editCounsellorNameModalLastNameInput,
         }}
-        {...getFieldError("lastname")}
+        {...getFieldError("lastName")}
       />
     </form>
   );

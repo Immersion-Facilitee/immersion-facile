@@ -1,6 +1,6 @@
 import {
   type ConventionReadDto,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   toDisplayedDate,
 } from "shared";
 
@@ -10,9 +10,9 @@ export const ImmersionDescription = ({
   convention: ConventionReadDto;
 }): JSX.Element => {
   const beneficiary = convention.signatories.beneficiary;
-  const beneficiaryName = getFormattedFirstnameAndLastname({
-    firstname: beneficiary.firstName,
-    lastname: beneficiary.lastName,
+  const beneficiaryName = getFormattedFirstNameAndLastName({
+    firstName: beneficiary.firstName,
+    lastName: beneficiary.lastName,
   });
   const dateStart = toDisplayedDate({ date: new Date(convention.dateStart) });
   const dateEnd = toDisplayedDate({ date: new Date(convention.dateEnd) });

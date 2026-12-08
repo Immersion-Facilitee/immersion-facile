@@ -933,8 +933,8 @@ describe("Update Convention", () => {
       const storedConvention = new ConventionDtoBuilder(
         acceptedByCounsellorConvention,
       )
-        .withCounsellor({ firstname: "Billy", lastname: "Idol" })
-        .withValidator({ firstname: "John", lastname: "Doe" })
+        .withCounsellor({ firstName: "Billy", lastName: "Idol" })
+        .withValidator({ firstName: "John", lastName: "Doe" })
         .build();
 
       uow.conventionRepository.setConventions([storedConvention]);

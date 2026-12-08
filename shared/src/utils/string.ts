@@ -90,20 +90,20 @@ export const doesObjectContainsHTML = (obj: object): boolean => {
   return values(obj).reduce(browseObjectProps, false);
 };
 
-export const getFormattedFirstnameAndLastname = ({
-  firstname,
-  lastname,
+export const getFormattedFirstNameAndLastName = ({
+  firstName,
+  lastName,
 }: {
-  firstname?: string;
-  lastname?: string;
+  firstName?: string;
+  lastName?: string;
 }): string => {
-  const formattedFirstName = firstname
+  const formattedFirstName = firstName
     ?.toLowerCase()
     .split(/([\s-])/g)
     .map((word) => capitalize(word))
     .join("");
 
-  return [formattedFirstName, lastname?.toUpperCase()]
+  return [formattedFirstName, lastName?.toUpperCase()]
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();

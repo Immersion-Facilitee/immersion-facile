@@ -64,7 +64,7 @@ import {
   toConventionTemplate,
   type UserWithRights,
   undefinedIfEmptyString,
-  type WithFirstnameAndLastname,
+  type WithFirstNameAndLastName,
 } from "shared";
 import { AddressAutocompleteWithCountrySelect } from "src/app/components/forms/autocomplete/AddressAutocompleteWithCountrySelect";
 import {
@@ -183,12 +183,12 @@ export const ConventionForm = ({
   const currentUserAgencyReferentName =
     currentUser && isAgencyUser(currentUser)
       ? {
-          firstname: currentUser.firstName,
-          lastname: currentUser.lastName,
+          firstName: currentUser.firstName,
+          lastName: currentUser.lastName,
         }
       : {
-          firstname: "",
-          lastname: "",
+          firstName: "",
+          lastName: "",
         };
 
   const agencyReferentName = getAgencyReferentName(
@@ -300,16 +300,16 @@ export const ConventionForm = ({
       status: "READY_TO_SIGN",
       agencyReferent: isCreationMode
         ? {
-            firstname:
-              convention.agencyReferent?.firstname ??
-              initialValues.agencyReferent?.firstname,
-            lastname:
-              convention.agencyReferent?.lastname ??
-              initialValues.agencyReferent?.lastname,
+            firstName:
+              convention.agencyReferent?.firstName ??
+              initialValues.agencyReferent?.firstName,
+            lastName:
+              convention.agencyReferent?.lastName ??
+              initialValues.agencyReferent?.lastName,
           }
         : {
-            firstname: convention.agencyReferent?.firstname ?? "",
-            lastname: convention.agencyReferent?.lastname ?? "",
+            firstName: convention.agencyReferent?.firstName ?? "",
+            lastName: convention.agencyReferent?.lastName ?? "",
           },
       agencyId: pickConventionValueFromRouteParams("agencyId"),
       agencyDepartment: pickConventionValueFromRouteParams("agencyDepartment"),
@@ -483,8 +483,8 @@ const ConventionFormContent = ({
       agencyDepartment: convention.agencyDepartment ?? "",
       workConditions: undefinedIfEmptyString(convention.workConditions),
       agencyReferent: {
-        firstname: undefinedIfEmptyString(convention.agencyReferent?.firstname),
-        lastname: undefinedIfEmptyString(convention.agencyReferent?.lastname),
+        firstName: undefinedIfEmptyString(convention.agencyReferent?.firstName),
+        lastName: undefinedIfEmptyString(convention.agencyReferent?.lastName),
       },
       establishmentNumberEmployeesRange:
         establishmentNumberEmployeesRange === ""
@@ -883,22 +883,22 @@ const ConventionFormContent = ({
                     }
                   />
                   <Input
-                    label={formContents["agencyReferent.firstname"].label}
-                    hintText={formContents["agencyReferent.firstname"].hintText}
+                    label={formContents["agencyReferent.firstName"].label}
+                    hintText={formContents["agencyReferent.firstName"].hintText}
                     nativeInputProps={{
-                      ...formContents["agencyReferent.firstname"],
-                      ...register("agencyReferent.firstname"),
+                      ...formContents["agencyReferent.firstName"],
+                      ...register("agencyReferent.firstName"),
                     }}
-                    {...getFieldError("agencyReferent.firstname")}
+                    {...getFieldError("agencyReferent.firstName")}
                   />
                   <Input
-                    label={formContents["agencyReferent.lastname"].label}
-                    hintText={formContents["agencyReferent.lastname"].hintText}
+                    label={formContents["agencyReferent.lastName"].label}
+                    hintText={formContents["agencyReferent.lastName"].hintText}
                     nativeInputProps={{
-                      ...formContents["agencyReferent.lastname"],
-                      ...register("agencyReferent.lastname"),
+                      ...formContents["agencyReferent.lastName"],
+                      ...register("agencyReferent.lastName"),
                     }}
-                    {...getFieldError("agencyReferent.lastname")}
+                    {...getFieldError("agencyReferent.lastName")}
                   />
                 </Accordion>
 
@@ -1192,16 +1192,16 @@ const SectionTitle = ({
 
 const getAgencyReferentName = (
   fetchedConvention: ConventionReadDto | null,
-  currentUserAgencyReferentName: { firstname: string; lastname: string },
-): WithFirstnameAndLastname =>
+  currentUserAgencyReferentName: { firstName: string; lastName: string },
+): WithFirstNameAndLastName =>
   !fetchedConvention?.signatories.beneficiary.federatedIdentity?.payload
     ?.advisor
     ? currentUserAgencyReferentName
     : {
-        firstname:
+        firstName:
           fetchedConvention.signatories.beneficiary.federatedIdentity.payload
             .advisor.firstName,
-        lastname:
+        lastName:
           fetchedConvention.signatories.beneficiary.federatedIdentity.payload
             .advisor.lastName,
       };

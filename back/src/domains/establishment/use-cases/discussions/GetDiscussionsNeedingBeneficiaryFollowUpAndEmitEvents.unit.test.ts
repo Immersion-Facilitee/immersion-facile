@@ -160,8 +160,8 @@ describe("GetDiscussionsNeedingBeneficiaryFollowUpAndEmitEvents", () => {
             sentAt: createdAt.toISOString(),
             sender: "establishment",
             email: "contact@establishment.com",
-            firstname: "John",
-            lastname: "Doe",
+            firstName: "John",
+            lastName: "Doe",
             attachments: [],
           },
         ])

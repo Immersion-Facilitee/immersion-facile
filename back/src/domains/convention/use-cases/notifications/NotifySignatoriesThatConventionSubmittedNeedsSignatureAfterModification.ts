@@ -6,7 +6,7 @@ import {
   executeInSequence,
   filterNotFalsy,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type Signatory,
   type TemplatedEmail,
   withConventionSchema,
@@ -86,21 +86,21 @@ const makeEmail = ({
   recipients: [signatory.email],
   params: {
     agencyLogoUrl: agency.logoUrl ?? undefined,
-    beneficiaryFirstName: getFormattedFirstnameAndLastname({
-      firstname: convention.signatories.beneficiary.firstName,
+    beneficiaryFirstName: getFormattedFirstNameAndLastName({
+      firstName: convention.signatories.beneficiary.firstName,
     }),
-    beneficiaryLastName: getFormattedFirstnameAndLastname({
-      lastname: convention.signatories.beneficiary.lastName,
+    beneficiaryLastName: getFormattedFirstNameAndLastName({
+      lastName: convention.signatories.beneficiary.lastName,
     }),
     businessName: getDisplayedBusinessName(convention),
     conventionId: convention.id,
     conventionSignatureLink,
     justification: convention.statusJustification ?? NO_JUSTIFICATION,
-    signatoryFirstName: getFormattedFirstnameAndLastname({
-      firstname: signatory.firstName,
+    signatoryFirstName: getFormattedFirstNameAndLastName({
+      firstName: signatory.firstName,
     }),
-    signatoryLastName: getFormattedFirstnameAndLastname({
-      lastname: signatory.lastName,
+    signatoryLastName: getFormattedFirstNameAndLastName({
+      lastName: signatory.lastName,
     }),
     internshipKind: convention.internshipKind,
   },

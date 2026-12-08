@@ -4,7 +4,7 @@ import {
   adminPlaywrightEmail,
   ConventionDtoBuilder,
   conventionSchema,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   reasonableSchedule,
   SEED_ACCEPTED_BY_VALIDATOR_CONVENTION_1_ID,
@@ -70,7 +70,7 @@ export const conventionSeed = async (
     .withStatus("READY_TO_SIGN")
     .withAgencyId(getRandomAgencyId({ kind: "cci", agencyIds }))
     .withSchedule(reasonableSchedule)
-    .withAgencyReferent({ firstname: "Camille", lastname: "Conseillère" })
+    .withAgencyReferent({ firstName: "Camille", lastName: "Conseillère" })
     .build();
 
   const conventionWithAssessmentReadyToFill = new ConventionDtoBuilder()
@@ -115,13 +115,13 @@ export const conventionSeed = async (
       sender: immersionFacileNoReplyEmailSender,
       params: {
         agencyLogoUrl: undefined,
-        beneficiaryFirstName: getFormattedFirstnameAndLastname({
-          firstname:
+        beneficiaryFirstName: getFormattedFirstNameAndLastName({
+          firstName:
             conventionWithAssessmentReadyToFill.signatories.beneficiary
               .firstName,
         }),
-        beneficiaryLastName: getFormattedFirstnameAndLastname({
-          lastname:
+        beneficiaryLastName: getFormattedFirstNameAndLastName({
+          lastName:
             conventionWithAssessmentReadyToFill.signatories.beneficiary
               .lastName,
         }),

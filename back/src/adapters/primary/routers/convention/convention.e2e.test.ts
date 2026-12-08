@@ -1474,8 +1474,8 @@ describe("convention e2e", () => {
         body: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: convention.id,
-          firstname: "John",
-          lastname: "Doe",
+          firstName: "John",
+          lastName: "Doe",
           isAlsoAgencyReferent: false,
         },
       });
@@ -1505,8 +1505,8 @@ describe("convention e2e", () => {
         body: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: convention.id,
-          firstname: "John",
-          lastname: "Doe",
+          firstName: "John",
+          lastName: "Doe",
           isAlsoAgencyReferent: false,
         },
         headers: {},
@@ -1526,8 +1526,8 @@ describe("convention e2e", () => {
         body: {
           status: "ACCEPTED_BY_VALIDATOR",
           conventionId: convention.id,
-          firstname: "John",
-          lastname: "Doe",
+          firstName: "John",
+          lastName: "Doe",
           isAlsoAgencyReferent: false,
         },
         headers: {
@@ -1595,8 +1595,8 @@ describe("convention e2e", () => {
         body: {
           status: "ACCEPTED_BY_COUNSELLOR",
           conventionId: unknownId,
-          firstname: "John",
-          lastname: "Doe",
+          firstName: "John",
+          lastName: "Doe",
           isAlsoAgencyReferent: false,
         },
         headers: {

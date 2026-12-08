@@ -84,8 +84,8 @@ describe("FetchArchivedConventionRequestToReviewList", () => {
           conventionSearchMethod: "withConventionId",
           conventionId: requestWithConventionId.conventionId,
           requester: {
-            firstname: user1.firstName,
-            lastname: user1.lastName,
+            firstName: user1.firstName,
+            lastName: user1.lastName,
             email: user1.email,
           },
         },
@@ -110,8 +110,8 @@ describe("FetchArchivedConventionRequestToReviewList", () => {
           siret: requestWithConventionDetails.siret,
           immersionDate: requestWithConventionDetails.immersionDate,
           requester: {
-            firstname: user2.firstName,
-            lastname: user2.lastName,
+            firstName: user2.firstName,
+            lastName: user2.lastName,
             email: user2.email,
           },
         },

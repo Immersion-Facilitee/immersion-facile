@@ -30,7 +30,7 @@ import type {
   InternshipKind,
   Signatories,
   Signatory,
-  WithOptionalFirstnameAndLastname,
+  WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
 
 export const allSignatoriesSigned = (signatories: Signatories) =>
@@ -360,6 +360,6 @@ export const isConventionArchived = ({
   subMonths(now, defaultMonthsThresholdForConventionsListing);
 
 export const hasCompleteAgencyReferent = (
-  agencyReferent?: WithOptionalFirstnameAndLastname,
+  agencyReferent?: WithOptionalFirstNameAndLastName,
 ): boolean =>
-  !!agencyReferent?.firstname?.trim() && !!agencyReferent?.lastname?.trim();
+  !!agencyReferent?.firstName?.trim() && !!agencyReferent?.lastName?.trim();

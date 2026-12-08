@@ -53,8 +53,8 @@ export const makeEmptyConventionInitialValues = ({
     agencyKind: agencyKind,
     agencyId: agencyId,
     agencyReferent: {
-      firstname: agencyReferentFirstName,
-      lastname: agencyReferentLastName,
+      firstName: agencyReferentFirstName,
+      lastName: agencyReferentLastName,
     },
     dateStart: dateStart.toISOString(),
     dateEnd: dateEnd.toISOString(),
@@ -253,8 +253,8 @@ export const conventionPresentationFromConventionDraft = (
   agencyDepartment: conventionDraft.agencyDepartment ?? "",
   agencyKind: conventionDraft.agencyKind as AgencyKind | undefined,
   agencyReferent: {
-    firstname: conventionDraft.agencyReferent?.firstname ?? "",
-    lastname: conventionDraft.agencyReferent?.lastname ?? "",
+    firstName: conventionDraft.agencyReferent?.firstName ?? "",
+    lastName: conventionDraft.agencyReferent?.lastName ?? "",
   },
 
   //Actors

@@ -316,8 +316,8 @@ export type SpecificExchangeSender<S extends ExchangeRole> =
   S extends "establishment"
     ? {
         sender: S;
-        firstname: Firstname;
-        lastname: Lastname;
+        firstName: Firstname;
+        lastName: Lastname;
         email: Email;
       }
     : {
