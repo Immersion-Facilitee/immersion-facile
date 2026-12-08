@@ -1,5 +1,6 @@
 import type { HttpClientOptions } from "shared-routes/validations";
 import { createLogger } from "../../utils/logger";
+import { redactSecrets } from "../../utils/redactSecrets";
 
 const logger = createLogger(__filename);
 
@@ -47,7 +48,11 @@ export const logPartnerResponses: LogPartnerResponses =
           response: {
             kind: "failure",
             status: response.status,
-            input,
+            input: {
+              body: redactSecrets(input.body),
+              queryParams: redactSecrets(input.queryParams),
+              urlParams: redactSecrets(input.urlParams),
+            },
             headers: response.headers,
             body:
               typeof response.body === "string"
