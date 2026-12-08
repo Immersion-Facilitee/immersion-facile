@@ -13,18 +13,15 @@ import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import {
   agencyModifierRoles,
-  type ConventionActorRole,
   type ConventionDraftId,
-  type ConventionDto,
   type ConventionId,
-  conventionSignatoryRoleBySignatoryKey,
   conventionStatusesAllowedForModification,
   type DiscussionId,
   domElementIds,
   errors,
   frontRoutes,
-  getConventionManageAllowedRoles,
-  getConventionRolesByEmail,
+  getConventionManageAllowedRolesForConnectedUser,
+  getRolesOnUpdatedConventionByInitialRole,
   hasAllowedRolesToEditConvention,
   hasEstablishmentRoleButNotSignatory,
   type InternshipKind,
@@ -214,8 +211,11 @@ export const ConventionFormWrapper = ({
     mode,
     userRolesOnUpdatedConvention:
       fetchedConvention && currentUser
-        ? getConventionManageAllowedRoles(fetchedConvention, currentUser)
-        : rolesOnUpdatedConvention({
+        ? getConventionManageAllowedRolesForConnectedUser(
+            fetchedConvention,
+            currentUser,
+          )
+        : getRolesOnUpdatedConventionByInitialRole({
             role: roleFromJwt,
             initialConvention: initialFetchedConvention,
             updatedConvention: fetchedConvention,
@@ -677,28 +677,6 @@ const DuplicateConventionAlert = (props: {
       }
     />
   );
-};
-
-const rolesOnUpdatedConvention = ({
-  role,
-  initialConvention,
-  updatedConvention,
-}: {
-  role: ConventionActorRole | undefined;
-  initialConvention: ConventionDto | null;
-  updatedConvention: ConventionDto | null;
-}): Role[] => {
-  if (!role || !initialConvention || !updatedConvention) return [];
-
-  const email =
-    role === "establishment-tutor"
-      ? initialConvention.establishmentTutor.email
-      : initialConvention.signatories[
-          conventionSignatoryRoleBySignatoryKey[role]
-        ]?.email;
-  if (!email) return [];
-
-  return getConventionRolesByEmail(updatedConvention, email);
 };
 
 const getRouteToRedirectAfterSubmit = ({

@@ -16,6 +16,7 @@ import {
   type Role,
   type SignatoryRole,
 } from "../role/role.dto";
+import { conventionSignatoryRoleBySignatoryKey } from "../role/role.utils";
 import type { UserWithRights } from "../user/user.dto";
 import type {
   DotNestedKeys,
@@ -334,7 +335,29 @@ export const getConventionRolesByEmail = (
   return roles;
 };
 
-export const getConventionManageAllowedRoles = (
+export const getRolesOnUpdatedConventionByInitialRole = ({
+  role,
+  initialConvention,
+  updatedConvention,
+}: {
+  role: ConventionActorRole | undefined;
+  initialConvention: ConventionDto | null;
+  updatedConvention: ConventionDto | null;
+}): ConventionActorRole[] => {
+  if (!role || !initialConvention || !updatedConvention) return [];
+
+  const email =
+    role === "establishment-tutor"
+      ? initialConvention.establishmentTutor.email
+      : initialConvention.signatories[
+          conventionSignatoryRoleBySignatoryKey[role]
+        ]?.email;
+  if (!email) return [];
+
+  return getConventionRolesByEmail(updatedConvention, email);
+};
+
+export const getConventionManageAllowedRolesForConnectedUser = (
   convention: ConventionDto,
   user: UserWithRights,
 ): ConnectedUserConventionManageAllowedRole[] => {

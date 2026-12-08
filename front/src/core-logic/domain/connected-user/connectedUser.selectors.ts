@@ -1,5 +1,5 @@
 import { createSelector } from "@reduxjs/toolkit";
-import { getConventionManageAllowedRoles } from "shared";
+import { getConventionManageAllowedRolesForConnectedUser } from "shared";
 import { conventionSelectors } from "src/core-logic/domain/convention/convention.selectors";
 import { createRootSelector } from "src/core-logic/storeConfig/store";
 
@@ -20,7 +20,7 @@ const userRolesForFetchedConvention = createSelector(
   conventionSelectors.initialFetchedConvention,
   (icUser, convention) =>
     convention && icUser
-      ? getConventionManageAllowedRoles(convention, icUser)
+      ? getConventionManageAllowedRolesForConnectedUser(convention, icUser)
       : [],
 );
 

@@ -14,7 +14,7 @@ import {
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   splitCasesBetweenPassingAndFailing,
   type TriggeredBy,
   toAgencyDtoForAgencyUsersAndAdmins,
@@ -640,7 +640,7 @@ export const rejectStatusTransitionTests = ({
       it.each(notAllowedConnectedUsersToUpdate.map((userId) => ({ userId })))(
         "Rejected from userId '$userId'",
         ({ userId }) => {
-          const roles = getConventionManageAllowedRoles(
+          const roles = getConventionManageAllowedRolesForConnectedUser(
             conventionForRoles,
             makeUserWithRights(userId),
           );

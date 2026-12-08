@@ -10,7 +10,7 @@ import {
   type ConventionRelatedJwtPayload,
   closedOrRejectedAgencyStatuses,
   errors,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   type Role,
   type UserWithAdminRights,
 } from "shared";
@@ -188,7 +188,10 @@ const onConnectedUser = async ({
     }
   }
 
-  const roles = getConventionManageAllowedRoles(convention, userWithRights);
+  const roles = getConventionManageAllowedRolesForConnectedUser(
+    convention,
+    userWithRights,
+  );
   if (roles.some((role) => authorizedRoles.includes(role))) return;
   throw errorToThrow;
 };

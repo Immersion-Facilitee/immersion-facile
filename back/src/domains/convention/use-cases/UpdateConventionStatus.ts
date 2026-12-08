@@ -4,7 +4,7 @@ import {
   type ConventionStatus,
   type DateString,
   errors,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   hasCompleteAgencyReferent,
   type Role,
   reviewedConventionStatuses,
@@ -84,7 +84,7 @@ export const makeUpdateConventionStatus = useCaseBuilder(
     const roles =
       "roleInPayload" in roleOrUser
         ? [roleOrUser.roleInPayload]
-        : getConventionManageAllowedRoles(
+        : getConventionManageAllowedRolesForConnectedUser(
             convention,
             roleOrUser.userWithRights,
           );

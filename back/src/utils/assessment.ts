@@ -6,7 +6,7 @@ import {
   type ConventionDto,
   type ConventionRelatedJwtPayload,
   errors,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   hasAllowedRoleOnAssessment,
   isEstablishmentTutorIsEstablishmentRepresentative,
   legacyAssessmentDtoSchema,
@@ -44,10 +44,8 @@ export const throwForbiddenIfNotAllowedForAssessments = async ({
   if ("userId" in jwtPayload) {
     const user = await getUserWithRights(uow, jwtPayload.userId);
     if (user.isBackofficeAdmin && mode === "GetAssessment") return;
-    const userRolesOnConvention = getConventionManageAllowedRoles(
-      convention,
-      user,
-    );
+    const userRolesOnConvention =
+      getConventionManageAllowedRolesForConnectedUser(convention, user);
     if (!hasAllowedRoleOnAssessment(userRolesOnConvention, mode, convention))
       throw errors.assessment.forbidden(mode);
   }
