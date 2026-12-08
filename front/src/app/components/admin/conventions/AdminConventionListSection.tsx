@@ -331,8 +331,13 @@ export const AdminConventionListSection = ({
               : {
                   items: dropdownFilters,
                   onSubmit: () => applyFilters(tempFilters, filters.search),
+                  onReset: () => {
+                    setTempFilters({});
+                    applyFilters({}, undefined);
+                  },
                 }
           }
+          resetFiltersButtonLabel="Afficher toutes les conventions"
           emptyStateMessage={content.emptyResultMessage}
           headers={[
             { content: "Conseiller" },

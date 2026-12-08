@@ -223,6 +223,7 @@ export const ConventionList = () => {
               headers={agencyConventionTableHeaders}
               isLoading={isLoading}
               label={"Listing des conventions"}
+              resetFiltersButtonLabel="Afficher toutes les conventions"
               emptyStateMessage={
                 filtersAreEmpty
                   ? { title: "Nous n'avons pas trouvé de convention" }
@@ -419,6 +420,19 @@ export const ConventionList = () => {
                     : []),
                 ],
                 onSubmit: () => onSubmit(),
+                onReset: () => {
+                  const newFilters = {
+                    statuses: undefined,
+                    assessmentCompletionStatus: undefined,
+                    dateStartFrom: undefined,
+                    dateStartTo: undefined,
+                    dateEndFrom: undefined,
+                    dateEndTo: undefined,
+                    agencyIds: undefined,
+                  };
+                  setTempFilters(newFilters);
+                  onSubmit(newFilters, "");
+                },
               }}
               searchBar={{
                 clearSearchButtonId:

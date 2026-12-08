@@ -144,7 +144,12 @@ export const AdminAgencyListSection = (): React.ReactNode => {
           dropdownFilters={{
             items: dropdownFilters,
             onSubmit: () => applyFilters(tempFilters, filters.search),
+            onReset: () => {
+              setTempFilters({});
+              applyFilters({}, undefined);
+            },
           }}
+          resetFiltersButtonLabel="Afficher toutes les agences"
           emptyStateMessage={{
             title: "Aucune agence trouvée avec ces filtres",
             description:

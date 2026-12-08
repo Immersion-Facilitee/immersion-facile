@@ -269,6 +269,7 @@ const EstablishmentDiscussionTable = ({
   return (
     <RichTable
       headers={establishmentDiscussionTableHeaders}
+      resetFiltersButtonLabel="Afficher toutes les candidatures"
       emptyStateMessage={
         filtersAreEmpty
           ? {
@@ -473,6 +474,7 @@ const BeneficiaryDiscussionTable = ({
   return (
     <RichTable
       headers={beneficiaryDiscussionTableHeaders}
+      resetFiltersButtonLabel="Afficher toutes les candidatures"
       emptyStateMessage={
         filtersAreEmpty
           ? {

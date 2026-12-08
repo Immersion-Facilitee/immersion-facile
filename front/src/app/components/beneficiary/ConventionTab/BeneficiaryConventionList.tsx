@@ -98,6 +98,7 @@ export const BeneficiaryConventionList = (): React.ReactNode => {
             conventions,
             enableBeneficiaryManageConvention.isActive,
           )}
+          resetFiltersButtonLabel="Afficher toutes les conventions"
           emptyStateMessage={noConventionFoundWithFiltersMessage}
           searchBar={{
             clearSearchButtonId:

@@ -58,6 +58,7 @@ export type RichTableProps = {
   dropdownFilters?: {
     items: RichDropdownProps[];
     onSubmit: () => void;
+    onReset?: () => void;
   };
   searchBar?: {
     label: string;
@@ -70,6 +71,7 @@ export type RichTableProps = {
   isLoading: boolean;
   label: string;
   emptyStateMessage: EmptyStateMessage;
+  resetFiltersButtonLabel: string;
   className?: string;
 } & (
   | {
@@ -87,6 +89,7 @@ export const RichTable = ({
   tableData,
   gridData,
   emptyStateMessage,
+  resetFiltersButtonLabel,
   dropdownFilters,
   searchBar,
   pagination,
@@ -127,16 +130,18 @@ export const RichTable = ({
   const isEmptyStateDisplayed = !isLoading && displayedItemsCount === 0;
   const emptyState: EmptyStateProps = {
     ...emptyStateMessage,
-    button: debouncedSearchValue
-      ? {
-          id: searchBar?.clearSearchButtonId,
-          iconId: "fr-icon-refresh-line",
-          children: "Effacer la recherche",
-          onClick: () => {
-            setSearchValue("");
-          },
-        }
-      : undefined,
+    button:
+      debouncedSearchValue || dropdownFilters?.onReset
+        ? {
+            id: searchBar?.clearSearchButtonId,
+            iconId: "fr-icon-refresh-line",
+            children: resetFiltersButtonLabel,
+            onClick: () => {
+              setSearchValue("");
+              dropdownFilters?.onReset?.();
+            },
+          }
+        : undefined,
   };
 
   const rootId = useId();

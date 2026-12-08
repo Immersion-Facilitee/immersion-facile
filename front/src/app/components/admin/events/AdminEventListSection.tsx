@@ -123,6 +123,7 @@ export const AdminEventListSection = (): React.ReactNode => {
               "La valeur doit être complète : identifiant de convention, d'agence ou de l'objet porté par l'événement (notification…), ou SIRET.",
             onSubmit: searchEvents,
           }}
+          resetFiltersButtonLabel="Afficher tous les événements"
           emptyStateMessage={
             hasSearch
               ? { title: `Aucun événement trouvé pour « ${filters.search} »` }
