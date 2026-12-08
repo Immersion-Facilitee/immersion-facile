@@ -577,6 +577,11 @@ const defaultEmailValueByEmailKind: {
     firstName: "USER_FIRST_NAME",
     lastName: "USER_LAST_NAME",
   },
+  MAGIC_LINK_RENEWAL: {
+    conventionId: "CONVENTION_ID",
+    internshipKind: "immersion",
+    link: "LINK",
+  },
   LINK_RENEWAL: {
     conventionId: "CONVENTION_ID",
     internshipKind: "immersion",
