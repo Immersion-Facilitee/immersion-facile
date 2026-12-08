@@ -459,6 +459,7 @@ export type EmailParamsByEmailType = {
     loginLink: AbsoluteUrl;
   };
   LINK_RENEWAL: LinkRenewalParams;
+  MAGIC_LINK_RENEWAL: LinkRenewalParams;
   NEW_CONVENTION_CONFIRMATION_REQUEST_SIGNATURE: {
     agencyLogoUrl: AbsoluteUrl | undefined;
     beneficiaryName: string;

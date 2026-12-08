@@ -3356,6 +3356,39 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         signature: defaultSignature(internshipKind),
       }),
     },
+    MAGIC_LINK_RENEWAL: {
+      niceName: "Renouvellement de lien",
+      tags: ["template:renouvellement de lien", "role:utilisateurInitiateur"],
+      createEmailVariables: ({ conventionId, internshipKind, link }) => ({
+        subject: "Voici votre nouveau lien",
+
+        greetings: conventionId
+          ? greetingsWithConventionId(conventionId)
+          : "Bonjour,",
+        blocks: [
+          {
+            kind: "paragraph",
+            content: `
+      Vous venez de demander le renouvellement d'un lien sur Immersion Facilitée. 
+      Veuillez le trouver ci-dessous :
+      `,
+            marginBottom: "lg",
+          },
+          {
+            kind: "button",
+            url: link,
+            label: "Mon lien renouvelé",
+            marginBottom: "lg",
+          },
+          {
+            kind: "highlight",
+            content:
+              "Si vous n'êtes pas à l'origine de cette demande, veuillez contacter notre équipe.",
+          },
+        ],
+        signature: defaultSignature(internshipKind),
+      }),
+    },
     NEW_CONVENTION_CONFIRMATION_REQUEST_SIGNATURE: {
       niceName: "Convention - Demande de signature",
       tags: [
