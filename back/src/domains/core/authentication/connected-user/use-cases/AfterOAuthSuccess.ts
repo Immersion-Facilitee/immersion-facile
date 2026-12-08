@@ -241,8 +241,8 @@ const saveFTConnectAuthenticationDataAndReturnRedirectURI = async ({
     validators: validAdvisor
       ? {
           agencyCounsellor: {
-            firstname: validAdvisor.firstName,
-            lastname: validAdvisor.lastName,
+            firstName: validAdvisor.firstName,
+            lastName: validAdvisor.lastName,
           },
         }
       : undefined,

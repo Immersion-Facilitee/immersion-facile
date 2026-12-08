@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { useDispatch } from "react-redux";
 import {
   domElementIds,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type UserParamsForAgency,
 } from "shared";
 import { AgencyUserModificationForm } from "src/app/components/agency/AgencyUserModificationForm";
@@ -52,9 +52,9 @@ const getDisplayedUsername = ({
 }): string => {
   if (firstName.length === 0 && lastName.length === 0) return "L'utilisateur";
 
-  return getFormattedFirstnameAndLastname({
-    firstname: firstName,
-    lastname: lastName,
+  return getFormattedFirstNameAndLastName({
+    firstName: firstName,
+    lastName: lastName,
   });
 };
 
@@ -220,9 +220,9 @@ const TableLine = ({
   userToReview: UserToReview;
   onActionClick: (param: ReviewActionProps) => void;
 }) => {
-  const userFullname = getFormattedFirstnameAndLastname({
-    firstname: userToReview.firstName,
-    lastname: userToReview.lastName,
+  const userFullname = getFormattedFirstNameAndLastName({
+    firstName: userToReview.firstName,
+    lastName: userToReview.lastName,
   });
 
   const userNameAndEmail = (

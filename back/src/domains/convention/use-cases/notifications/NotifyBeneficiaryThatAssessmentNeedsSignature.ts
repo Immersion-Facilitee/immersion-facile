@@ -1,7 +1,7 @@
 import {
   errors,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type WithAssessmentDto,
   type WithConventionDto,
   withAssessmentSchema,
@@ -62,11 +62,11 @@ export const makeNotifyBeneficiaryThatAssessmentNeedsSignature = useCaseBuilder(
         recipients: [beneficiary.email],
         params: {
           conventionId: convention.id,
-          beneficiaryFirstName: getFormattedFirstnameAndLastname({
-            firstname: beneficiary.firstName,
+          beneficiaryFirstName: getFormattedFirstNameAndLastName({
+            firstName: beneficiary.firstName,
           }),
-          beneficiaryLastName: getFormattedFirstnameAndLastname({
-            lastname: beneficiary.lastName,
+          beneficiaryLastName: getFormattedFirstNameAndLastName({
+            lastName: beneficiary.lastName,
           }),
           businessName: getDisplayedBusinessName(convention),
           internshipKind: convention.internshipKind,

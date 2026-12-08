@@ -2,7 +2,7 @@ import {
   type ConventionEstablishmentRole,
   errors,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type WithAssessmentDto,
   withAssessmentSchema,
 } from "shared";
@@ -58,13 +58,13 @@ export const makeNotifyEstablishmentThatAssessmentWasCreated = useCaseBuilder(
             params: {
               recipientEmail: recipient.email,
               recipientPhoneNumber: recipient.phone,
-              beneficiaryFullName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryFullName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
+                lastName: convention.signatories.beneficiary.lastName,
               }),
-              recipientFullName: getFormattedFirstnameAndLastname({
-                firstname: recipient.firstName,
-                lastname: recipient.lastName,
+              recipientFullName: getFormattedFirstNameAndLastName({
+                firstName: recipient.firstName,
+                lastName: recipient.lastName,
               }),
               internshipKind: convention.internshipKind,
               businessName: getDisplayedBusinessName(convention),

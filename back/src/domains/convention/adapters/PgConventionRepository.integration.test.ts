@@ -57,8 +57,8 @@ describe("PgConventionRepository", () => {
     .withImmersionAppellation(styliste)
     .withUpdatedAt(anyConventionUpdatedAt)
     .withAgencyReferent({
-      firstname: "Fredy",
-      lastname: "L'ACCOMPAGNATEUR",
+      firstName: "Fredy",
+      lastName: "L'ACCOMPAGNATEUR",
     })
     .withAgencyId(agency.id);
 
@@ -167,7 +167,7 @@ describe("PgConventionRepository", () => {
       .withDateStart(new Date("2023-01-02").toISOString())
       .withDateEnd(new Date("2023-01-06").toISOString())
       .withSchedule(reasonableSchedule)
-      .withAgencyReferent({ firstname: "Fredy", lastname: "L'ACCOMPAGNATEUR" })
+      .withAgencyReferent({ firstName: "Fredy", lastName: "L'ACCOMPAGNATEUR" })
       .build();
 
     await conventionRepository.save(convention);
@@ -743,8 +743,8 @@ describe("PgConventionRepository", () => {
       const updatedConvention = conventionStylisteBuilder
         .withId(conventionId)
         .withStatus("ACCEPTED_BY_COUNSELLOR")
-        .withValidator({ firstname: "John", lastname: "Doe" })
-        .withCounsellor({ firstname: "Billy", lastname: "Idol" })
+        .withValidator({ firstName: "John", lastName: "Doe" })
+        .withCounsellor({ firstName: "Billy", lastName: "Idol" })
         .withBeneficiaryEmail("some.updated@email.com")
         .withStatusJustification("some justification")
         .withDateStart(new Date("2024-10-20").toISOString())
@@ -948,7 +948,7 @@ describe("PgConventionRepository", () => {
       );
     });
 
-    it("Updates the agency referent firstname and lastname of an already saved immersion", async () => {
+    it("Updates the agency referent firstName and lastName of an already saved immersion", async () => {
       const idA: ConventionId = "aaaaac99-9c0b-1aaa-aa6d-6bb9bd38aaaa";
       const convention = conventionStylisteBuilder
         .withId(idA)
@@ -958,7 +958,7 @@ describe("PgConventionRepository", () => {
 
       const updatedConvention = conventionStylisteBuilder
         .withId(idA)
-        .withAgencyReferent({ firstname: "New", lastname: "REFERENT" })
+        .withAgencyReferent({ firstName: "New", lastName: "REFERENT" })
         .build();
 
       await conventionRepository.update(
@@ -971,7 +971,7 @@ describe("PgConventionRepository", () => {
       );
     });
 
-    it("Clears the agency referent firstname and lastname of an already saved immersion", async () => {
+    it("Clears the agency referent firstName and lastName of an already saved immersion", async () => {
       const idA: ConventionId = "aaaaac99-9c0b-1aaa-aa6d-6bb9bd38aaaa";
       const convention = conventionStylisteBuilder
         .withId(idA)
@@ -1069,8 +1069,8 @@ describe("PgConventionRepository", () => {
       const updatedConvention = conventionStylisteBuilder
         .withId(conventionId)
         .withStatus("ACCEPTED_BY_COUNSELLOR")
-        .withCounsellor({ firstname: "Billy", lastname: "Idol" })
-        .withValidator({ firstname: "John", lastname: "Doe" })
+        .withCounsellor({ firstName: "Billy", lastName: "Idol" })
+        .withValidator({ firstName: "John", lastName: "Doe" })
         .withDateStart(new Date("2024-10-20").toISOString())
         .withDateEnd(new Date("2024-10-24").toISOString())
         .build();
@@ -1084,6 +1084,19 @@ describe("PgConventionRepository", () => {
         await conventionRepository.getById(conventionId),
         updatedConvention,
       );
+
+      expect(
+        await db
+          .selectFrom("conventions")
+          .select("validators")
+          .where("id", "=", conventionId)
+          .executeTakeFirstOrThrow(),
+      ).toEqual({
+        validators: {
+          agencyCounsellor: { firstname: "Billy", lastname: "Idol" },
+          agencyValidator: { firstname: "John", lastname: "Doe" },
+        },
+      });
 
       const conventionWithoutValidators: ConventionDto = {
         ...updatedConvention,

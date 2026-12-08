@@ -20,7 +20,7 @@ import {
   type ConventionWithUnfinalizedAssessmentReadDto,
   domElementIds,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   NUMBER_ITEM_TO_DISPLAY_IN_PAGINATED_PAGE,
   toDisplayedDate,
 } from "shared";
@@ -317,8 +317,8 @@ const AssessmentToCompleteTaskItem = ({
   const title = (
     <>
       <span className={fr.cx("fr-pr-2v")}>
-        {convention.beneficiary.firstname} {
-          convention.beneficiary.lastname
+        {convention.beneficiary.firstName} {
+          convention.beneficiary.lastName
         }{" "}
       </span>
       <Badge
@@ -334,7 +334,7 @@ const AssessmentToCompleteTaskItem = ({
       </Badge>
     </>
   );
-  const formattedAgencyReferent = getFormattedFirstnameAndLastname(
+  const formattedAgencyReferent = getFormattedFirstNameAndLastName(
     convention.agencyReferent ?? {},
   );
   const agencyLine = formattedAgencyReferent

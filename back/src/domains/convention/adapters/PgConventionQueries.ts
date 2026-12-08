@@ -42,6 +42,7 @@ import {
 } from "../../../config/pg/kysely/kyselyUtils";
 import type { Database } from "../../../config/pg/kysely/model/database";
 import { createLogger } from "../../../utils/logger";
+import { fromPersistedPersonNames } from "../../../utils/persistedPersonName";
 import {
   broadcastToFtConsumerName,
   broadcastToPartnersServiceName,
@@ -496,8 +497,8 @@ export class PgConventionQueries implements ConventionQueries {
           id: row.id,
           dateEnd: row.dateEnd,
           beneficiary: {
-            firstname: row.firstname,
-            lastname: row.lastname,
+            firstName: row.firstName,
+            lastName: row.lastName,
           },
           assessment:
             row.assessmentStatus === null || row.assessmentCreatedAt === null
@@ -512,8 +513,8 @@ export class PgConventionQueries implements ConventionQueries {
           agencyReferent:
             row.agencyReferentFirstName && row.agencyReferentLastName
               ? {
-                  firstname: row.agencyReferentFirstName,
-                  lastname: row.agencyReferentLastName,
+                  firstName: row.agencyReferentFirstName,
+                  lastName: row.agencyReferentLastName,
                 }
               : null,
         },
@@ -607,8 +608,8 @@ export class PgConventionQueries implements ConventionQueries {
             id: row.conventionId,
             status: row.status,
             beneficiary: {
-              firstname: row.bFirstName,
-              lastname: row.bLastName,
+              firstName: row.bFirstName,
+              lastName: row.bLastName,
             },
             lastBroadcastFeedback: {
               consumerId: row.consumerId,
@@ -627,8 +628,8 @@ export class PgConventionQueries implements ConventionQueries {
             agencyReferent:
               row.agencyReferentFirstName && row.agencyReferentLastName
                 ? {
-                    firstname: row.agencyReferentFirstName,
-                    lastname: row.agencyReferentLastName,
+                    firstName: row.agencyReferentFirstName,
+                    lastName: row.agencyReferentLastName,
                   }
                 : null,
             agencyId: row.agencyId,
@@ -1298,7 +1299,7 @@ export const validateConventionResults = (
     validateAndParseZodSchema({
       schemaName: "conventionSchema",
       inputSchema: conventionSchema,
-      schemaParsingInput: pgResult.dto,
+      schemaParsingInput: fromPersistedPersonNames(pgResult.dto),
       id:
         pgResult.dto && typeof pgResult.dto === "object" && "id" in pgResult.dto
           ? (pgResult.dto.id as string)
@@ -1322,8 +1323,8 @@ const selectUnfinalizedAssessmentFields = <
     eb.ref("conventions.id").as("id"),
     sql<DateString>`date_to_iso(conventions.date_end)`.as("dateEnd"),
     eb.ref("conventions.date_end").as("dateEndRaw"),
-    eb.ref("b.first_name").as("firstname"),
-    eb.ref("b.last_name").as("lastname"),
+    eb.ref("b.first_name").as("firstName"),
+    eb.ref("b.last_name").as("lastName"),
     eb.ref("conventions.agency_id").as("agencyId"),
     eb
       .ref("conventions.agency_referent_first_name")

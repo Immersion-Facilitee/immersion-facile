@@ -6,7 +6,7 @@ import type {
   ConventionAssessmentFields,
   ConventionId,
   ConventionStatus,
-  WithOptionalFirstnameAndLastname,
+  WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
 
 export type AgencyUserConventionListDto = {
@@ -16,7 +16,7 @@ export type AgencyUserConventionListDto = {
   dateEnd: DateString;
   businessName: BusinessName;
   agencyName: string;
-  agencyReferent?: WithOptionalFirstnameAndLastname;
+  agencyReferent?: WithOptionalFirstNameAndLastName;
   assessment: ConventionAssessmentFields["assessment"];
   beneficiary: {
     firstName: Firstname;

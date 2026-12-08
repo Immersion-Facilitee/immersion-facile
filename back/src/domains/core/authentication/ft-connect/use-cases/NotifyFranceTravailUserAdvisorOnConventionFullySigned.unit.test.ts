@@ -4,7 +4,7 @@ import {
   ConventionDtoBuilder,
   type FtConnectImmersionAdvisorDto,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
   reasonableSchedule,
 } from "shared";
@@ -118,19 +118,19 @@ describe("NotifyFranceTravailUserAdvisorOnConventionFullySigned", () => {
           recipients: [advisor.email],
           params: {
             conventionId,
-            advisorFirstName: getFormattedFirstnameAndLastname({
-              firstname: advisor.firstName,
+            advisorFirstName: getFormattedFirstNameAndLastName({
+              firstName: advisor.firstName,
             }),
-            advisorLastName: getFormattedFirstnameAndLastname({
-              lastname: advisor.lastName,
+            advisorLastName: getFormattedFirstNameAndLastName({
+              lastName: advisor.lastName,
             }),
             immersionAddress: conventionDtoFromEvent.immersionAddress,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname:
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName:
                 conventionDtoFromEvent.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: conventionDtoFromEvent.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: conventionDtoFromEvent.signatories.beneficiary.lastName,
             }),
             beneficiaryEmail:
               conventionDtoFromEvent.signatories.beneficiary.email,

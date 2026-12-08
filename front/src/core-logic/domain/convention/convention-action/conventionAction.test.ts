@@ -381,8 +381,8 @@ describe("convention action slice", () => {
             updateStatusParams: {
               conventionId: "fake-convention-id",
               status: "ACCEPTED_BY_VALIDATOR",
-              firstname: "jean",
-              lastname: "pierre",
+              firstName: "jean",
+              lastName: "pierre",
             },
             jwt: "fake-jwt",
             feedbackTopic: "convention-action-accept-by-validator",
@@ -437,8 +437,8 @@ describe("convention action slice", () => {
             updateStatusParams: {
               conventionId: "fake-convention-id",
               status: "ACCEPTED_BY_VALIDATOR",
-              firstname: "jean",
-              lastname: "pierre",
+              firstName: "jean",
+              lastName: "pierre",
             },
             jwt: "fake-jwt",
             feedbackTopic: "convention-action-accept-by-validator",
@@ -484,8 +484,8 @@ describe("convention action slice", () => {
             updateStatusParams: {
               conventionId: "fake-convention-id",
               status: "ACCEPTED_BY_COUNSELLOR",
-              firstname: "jean",
-              lastname: "pierre",
+              firstName: "jean",
+              lastName: "pierre",
             },
             jwt: "fake-jwt",
             feedbackTopic: "convention-action-accept-by-counsellor",
@@ -540,8 +540,8 @@ describe("convention action slice", () => {
             updateStatusParams: {
               conventionId: "fake-convention-id",
               status: "ACCEPTED_BY_COUNSELLOR",
-              firstname: "jean",
-              lastname: "pierre",
+              firstName: "jean",
+              lastName: "pierre",
             },
             jwt: "fake-jwt",
             feedbackTopic: "convention-action-accept-by-counsellor",
@@ -709,8 +709,8 @@ describe("convention action slice", () => {
         conventionActionSlice.actions.editCounsellorNameRequested({
           editCounsellorNameParams: {
             conventionId: "fake-convention-id",
-            firstname: "jean",
-            lastname: "pierre",
+            firstName: "jean",
+            lastName: "pierre",
           },
           jwt: "fake-jwt",
           feedbackTopic: "convention-action-edit-counsellor-name",
@@ -740,7 +740,7 @@ describe("convention action slice", () => {
       const conventionWithCounsellorNameChanged: ConventionReadDto = {
         ...agencyFields,
         ...new ConventionDtoBuilder(convention)
-          .withAgencyReferent({ firstname: "jean", lastname: "pierre" })
+          .withAgencyReferent({ firstName: "jean", lastName: "pierre" })
           .build(),
         assessment: null,
         lastReminders: makeEmptyLastReminders(),
@@ -765,8 +765,8 @@ describe("convention action slice", () => {
         conventionActionSlice.actions.editCounsellorNameRequested({
           editCounsellorNameParams: {
             conventionId: "fake-convention-id",
-            firstname: "jean",
-            lastname: "pierre",
+            firstName: "jean",
+            lastName: "pierre",
           },
           jwt: "fake-jwt",
           feedbackTopic: "convention-action-edit-counsellor-name",

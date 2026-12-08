@@ -26,7 +26,7 @@ import type {
   WithConventionIdLegacy,
   WithDiscussionDto,
   WithDiscussionId,
-  WithOptionalFirstnameAndLastname,
+  WithOptionalFirstNameAndLastName,
   WithSiretDto,
   WithTriggeredBy,
   WithUserId,
@@ -101,7 +101,7 @@ export type DomainEvent =
   | GenericEvent<"ConventionWithAssessmentBroadcastRequested", WithConventionId & WithAssessmentDto & WithTriggeredBy>
   | GenericEvent<"ConventionBroadcastRequested", WithConventionId & WithTriggeredBy>
   | GenericEvent<"ConventionTransferredToAgency", WithConventionDto & TransferConventionToAgencyPayload & WithTriggeredBy>
-  | GenericEvent<"ConventionCounsellorNameEdited", WithConventionId & WithOptionalFirstnameAndLastname & WithTriggeredBy>
+  | GenericEvent<"ConventionCounsellorNameEdited", WithConventionId & WithOptionalFirstNameAndLastName & WithTriggeredBy>
   | GenericEvent<"ConventionWithFinalStatusEdited", WithConventionDto & WithTriggeredBy>
   | GenericEvent<"ConventionSignatureLinkManuallySent", WithConventionDto & { recipientRole: SignatoryRole, transport: NotificationKind } & WithTriggeredBy>
   | GenericEvent<"AssessmentReminderManuallySent", WithConventionDto & { transport: NotificationKind } & WithTriggeredBy>

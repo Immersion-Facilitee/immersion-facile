@@ -1206,8 +1206,8 @@ describe("Pg implementation of ConventionQueries", () => {
         .withBeneficiaryLastName("Doe")
         .withBusinessName("Business A")
         .withAgencyReferent({
-          firstname: "Marie",
-          lastname: "Dupont",
+          firstName: "Marie",
+          lastName: "Dupont",
         })
         .withSourceConventionDraftId(conventionASourceDraftId)
         .withUpdatedAt(anyConventionUpdatedAt)
@@ -1224,8 +1224,8 @@ describe("Pg implementation of ConventionQueries", () => {
         .withBeneficiaryLastName("Smith")
         .withBusinessName("Business B")
         .withAgencyReferent({
-          firstname: "Pierre",
-          lastname: "Martin",
+          firstName: "Pierre",
+          lastName: "Martin",
         })
         .withUpdatedAt(anyConventionUpdatedAt)
         .build();
@@ -2890,8 +2890,8 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: convention.id,
                 status: "READY_TO_SIGN",
                 beneficiary: {
-                  firstname: convention.signatories.beneficiary.firstName,
-                  lastname: convention.signatories.beneficiary.lastName,
+                  firstName: convention.signatories.beneficiary.firstName,
+                  lastName: convention.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
                   toExpectedLastBroadcastFeedback(lastBroadcast),
@@ -3051,8 +3051,8 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: convention.id,
                 status: "READY_TO_SIGN",
                 beneficiary: {
-                  firstname: convention.signatories.beneficiary.firstName,
-                  lastname: convention.signatories.beneficiary.lastName,
+                  firstName: convention.signatories.beneficiary.firstName,
+                  lastName: convention.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
                   toExpectedLastBroadcastFeedback(lastSavedBroadcast),
@@ -3153,9 +3153,9 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: cancelledConvention.id,
                 status: "CANCELLED",
                 beneficiary: {
-                  firstname:
+                  firstName:
                     cancelledConvention.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     cancelledConvention.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -3300,9 +3300,9 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: cancelledConvention.id,
                 status: "CANCELLED",
                 beneficiary: {
-                  firstname:
+                  firstName:
                     cancelledConvention.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     cancelledConvention.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback: toExpectedLastBroadcastFeedback(
@@ -3412,8 +3412,8 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionB.id,
                 status: conventionB.status,
                 beneficiary: {
-                  firstname: conventionB.signatories.beneficiary.firstName,
-                  lastname: conventionB.signatories.beneficiary.lastName,
+                  firstName: conventionB.signatories.beneficiary.firstName,
+                  lastName: conventionB.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback: toExpectedLastBroadcastFeedback(
                   unhandledErrorFeedback,
@@ -3580,8 +3580,8 @@ describe("Pg implementation of ConventionQueries", () => {
                   id: convention1.id,
                   status: convention1.status,
                   beneficiary: {
-                    firstname: convention1.signatories.beneficiary.firstName,
-                    lastname: convention1.signatories.beneficiary.lastName,
+                    firstName: convention1.signatories.beneficiary.firstName,
+                    lastName: convention1.signatories.beneficiary.lastName,
                   },
                   lastBroadcastFeedback:
                     toExpectedLastBroadcastFeedback(broadcast1),
@@ -3605,8 +3605,8 @@ describe("Pg implementation of ConventionQueries", () => {
                   id: convention3.id,
                   status: convention3.status,
                   beneficiary: {
-                    firstname: convention3.signatories.beneficiary.firstName,
-                    lastname: convention3.signatories.beneficiary.lastName,
+                    firstName: convention3.signatories.beneficiary.firstName,
+                    lastName: convention3.signatories.beneficiary.lastName,
                   },
                   lastBroadcastFeedback:
                     toExpectedLastBroadcastFeedback(broadcast3),
@@ -3617,8 +3617,8 @@ describe("Pg implementation of ConventionQueries", () => {
                   id: convention2.id,
                   status: convention2.status,
                   beneficiary: {
-                    firstname: convention2.signatories.beneficiary.firstName,
-                    lastname: convention2.signatories.beneficiary.lastName,
+                    firstName: convention2.signatories.beneficiary.firstName,
+                    lastName: convention2.signatories.beneficiary.lastName,
                   },
                   lastBroadcastFeedback:
                     toExpectedLastBroadcastFeedback(broadcast2),
@@ -3629,8 +3629,8 @@ describe("Pg implementation of ConventionQueries", () => {
                   id: convention1.id,
                   status: convention1.status,
                   beneficiary: {
-                    firstname: convention1.signatories.beneficiary.firstName,
-                    lastname: convention1.signatories.beneficiary.lastName,
+                    firstName: convention1.signatories.beneficiary.firstName,
+                    lastName: convention1.signatories.beneficiary.lastName,
                   },
                   lastBroadcastFeedback:
                     toExpectedLastBroadcastFeedback(broadcast1),
@@ -3654,8 +3654,8 @@ describe("Pg implementation of ConventionQueries", () => {
                   id: convention1.id,
                   status: convention1.status,
                   beneficiary: {
-                    firstname: convention1.signatories.beneficiary.firstName,
-                    lastname: convention1.signatories.beneficiary.lastName,
+                    firstName: convention1.signatories.beneficiary.firstName,
+                    lastName: convention1.signatories.beneficiary.lastName,
                   },
                   lastBroadcastFeedback:
                     toExpectedLastBroadcastFeedback(broadcast1),
@@ -3719,8 +3719,8 @@ describe("Pg implementation of ConventionQueries", () => {
             businessAddress: "123 Rue de la Paix, 75000 Paris, France",
           })
           .withAgencyReferent({
-            firstname: "John",
-            lastname: "Doe",
+            firstName: "John",
+            lastName: "Doe",
           })
           .withSourceConventionDraftId("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee")
           .withAgencyId(agencyIdA)
@@ -3829,10 +3829,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionInReviewWithManagedError.id,
                 status: conventionInReviewWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .lastName,
                 },
@@ -3846,10 +3846,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithManagedError.id,
                 status: conventionWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithManagedError.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -3886,10 +3886,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithUnmanagedError.id,
                 status: conventionWithUnmanagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithUnmanagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithUnmanagedError.signatories.beneficiary
                       .lastName,
                 },
@@ -3927,10 +3927,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionInReviewWithManagedError.id,
                 status: conventionInReviewWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .lastName,
                 },
@@ -3971,10 +3971,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithManagedError.id,
                 status: conventionWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithManagedError.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -4002,8 +4002,8 @@ describe("Pg implementation of ConventionQueries", () => {
             searchLabel: "source convention draft ID",
             searchFilter: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
           },
-          { searchLabel: "beneficiary firstname", searchFilter: "cam" },
-          { searchLabel: "beneficiary lastname", searchFilter: "moulins" },
+          { searchLabel: "beneficiary firstName", searchFilter: "cam" },
+          { searchLabel: "beneficiary lastName", searchFilter: "moulins" },
           { searchLabel: "fullname", searchFilter: "camille desmoulins" },
           {
             searchLabel: "beneficiary email",
@@ -4031,11 +4031,11 @@ describe("Pg implementation of ConventionQueries", () => {
             searchFilter: "establishment.tutor",
           },
           {
-            searchLabel: "agency referent firstname",
+            searchLabel: "agency referent firstName",
             searchFilter: "john",
           },
           {
-            searchLabel: "agency referent lastname",
+            searchLabel: "agency referent lastName",
             searchFilter: "do",
           },
           {
@@ -4062,10 +4062,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithManagedError.id,
                 status: conventionWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithManagedError.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -4130,10 +4130,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithManagedError.id,
                 status: conventionWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithManagedError.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -4230,9 +4230,9 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionAfter2025.id,
                 status: conventionAfter2025.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionAfter2025.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     conventionAfter2025.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback: toExpectedLastBroadcastFeedback(
@@ -4245,10 +4245,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionInReviewWithManagedError.id,
                 status: conventionInReviewWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionInReviewWithManagedError.signatories.beneficiary
                       .lastName,
                 },
@@ -4262,10 +4262,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithUnmanagedError.id,
                 status: conventionWithUnmanagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithUnmanagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithUnmanagedError.signatories.beneficiary
                       .lastName,
                 },
@@ -4279,10 +4279,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: conventionWithManagedError.id,
                 status: conventionWithManagedError.status,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     conventionWithManagedError.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     conventionWithManagedError.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback:
@@ -4406,8 +4406,8 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: convention.id,
                 status: "READY_TO_SIGN",
                 beneficiary: {
-                  firstname: convention.signatories.beneficiary.firstName,
-                  lastname: convention.signatories.beneficiary.lastName,
+                  firstName: convention.signatories.beneficiary.firstName,
+                  lastName: convention.signatories.beneficiary.lastName,
                 },
                 lastBroadcastFeedback: toExpectedLastBroadcastFeedback(
                   partnerErrorBroadcast,
@@ -4521,10 +4521,10 @@ describe("Pg implementation of ConventionQueries", () => {
             id: validatedConventionEnded5DaysAgo.id,
             dateEnd: validatedConventionEnded5DaysAgo.dateEnd,
             beneficiary: {
-              firstname:
+              firstName:
                 validatedConventionEnded5DaysAgo.signatories.beneficiary
                   .firstName,
-              lastname:
+              lastName:
                 validatedConventionEnded5DaysAgo.signatories.beneficiary
                   .lastName,
             },
@@ -4620,10 +4620,10 @@ describe("Pg implementation of ConventionQueries", () => {
             id: validatedConventionEndedMoreThanThreeMonthsAgo.id,
             dateEnd: validatedConventionEndedMoreThanThreeMonthsAgo.dateEnd,
             beneficiary: {
-              firstname:
+              firstName:
                 validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                   .beneficiary.firstName,
-              lastname:
+              lastName:
                 validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                   .beneficiary.lastName,
             },
@@ -4756,10 +4756,10 @@ describe("Pg implementation of ConventionQueries", () => {
             status: assessment.status,
           },
           beneficiary: {
-            firstname:
+            firstName:
               validatedConventionEnded5DaysAgo.signatories.beneficiary
                 .firstName,
-            lastname:
+            lastName:
               validatedConventionEnded5DaysAgo.signatories.beneficiary.lastName,
           },
           dateEnd: validatedConventionEnded5DaysAgo.dateEnd,
@@ -4908,8 +4908,8 @@ describe("Pg implementation of ConventionQueries", () => {
             id: conventionEarliest.id,
             dateEnd: conventionEarliest.dateEnd,
             beneficiary: {
-              firstname: conventionEarliest.signatories.beneficiary.firstName,
-              lastname: conventionEarliest.signatories.beneficiary.lastName,
+              firstName: conventionEarliest.signatories.beneficiary.firstName,
+              lastName: conventionEarliest.signatories.beneficiary.lastName,
             },
             assessment: null,
             agencyId: agencyIdA,
@@ -4919,8 +4919,8 @@ describe("Pg implementation of ConventionQueries", () => {
             id: conventionMiddle.id,
             dateEnd: conventionMiddle.dateEnd,
             beneficiary: {
-              firstname: conventionMiddle.signatories.beneficiary.firstName,
-              lastname: conventionMiddle.signatories.beneficiary.lastName,
+              firstName: conventionMiddle.signatories.beneficiary.firstName,
+              lastName: conventionMiddle.signatories.beneficiary.lastName,
             },
             assessment: null,
             agencyId: agencyIdA,
@@ -4941,8 +4941,8 @@ describe("Pg implementation of ConventionQueries", () => {
             id: conventionLatest.id,
             dateEnd: conventionLatest.dateEnd,
             beneficiary: {
-              firstname: conventionLatest.signatories.beneficiary.firstName,
-              lastname: conventionLatest.signatories.beneficiary.lastName,
+              firstName: conventionLatest.signatories.beneficiary.firstName,
+              lastName: conventionLatest.signatories.beneficiary.lastName,
             },
             assessment: null,
             agencyId: agencyIdA,
@@ -4991,10 +4991,10 @@ describe("Pg implementation of ConventionQueries", () => {
               id: validatedConventionEnded5DaysAgo.id,
               dateEnd: validatedConventionEnded5DaysAgo.dateEnd,
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConventionEnded5DaysAgo.signatories.beneficiary
                     .firstName,
-                lastname:
+                lastName:
                   validatedConventionEnded5DaysAgo.signatories.beneficiary
                     .lastName,
               },
@@ -5044,10 +5044,10 @@ describe("Pg implementation of ConventionQueries", () => {
               id: validatedConventionEndedMoreThanThreeMonthsAgo.id,
               dateEnd: validatedConventionEndedMoreThanThreeMonthsAgo.dateEnd,
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                     .beneficiary.firstName,
-                lastname:
+                lastName:
                   validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                     .beneficiary.lastName,
               },
@@ -5102,10 +5102,10 @@ describe("Pg implementation of ConventionQueries", () => {
               id: validatedConventionEndedMoreThanThreeMonthsAgo.id,
               dateEnd: validatedConventionEndedMoreThanThreeMonthsAgo.dateEnd,
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                     .beneficiary.firstName,
-                lastname:
+                lastName:
                   validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                     .beneficiary.lastName,
               },
@@ -5122,10 +5122,10 @@ describe("Pg implementation of ConventionQueries", () => {
               id: validatedConventionEnded5DaysAgo.id,
               dateEnd: validatedConventionEnded5DaysAgo.dateEnd,
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConventionEnded5DaysAgo.signatories.beneficiary
                     .firstName,
-                lastname:
+                lastName:
                   validatedConventionEnded5DaysAgo.signatories.beneficiary
                     .lastName,
               },
@@ -5201,10 +5201,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: validatedConventionEndedMoreThanThreeMonthsAgo.id,
                 dateEnd: validatedConventionEndedMoreThanThreeMonthsAgo.dateEnd,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                       .beneficiary.firstName,
-                  lastname:
+                  lastName:
                     validatedConventionEndedMoreThanThreeMonthsAgo.signatories
                       .beneficiary.lastName,
                 },
@@ -5221,10 +5221,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: validatedConventionEnded5DaysAgo.id,
                 dateEnd: validatedConventionEnded5DaysAgo.dateEnd,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConventionEnded5DaysAgo.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     validatedConventionEnded5DaysAgo.signatories.beneficiary
                       .lastName,
                 },
@@ -5262,10 +5262,10 @@ describe("Pg implementation of ConventionQueries", () => {
                 id: validatedConventionEndedInTheFuture.id,
                 dateEnd: validatedConventionEndedInTheFuture.dateEnd,
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConventionEndedInTheFuture.signatories.beneficiary
                       .firstName,
-                  lastname:
+                  lastName:
                     validatedConventionEndedInTheFuture.signatories.beneficiary
                       .lastName,
                 },
@@ -5298,7 +5298,7 @@ describe("Pg implementation of ConventionQueries", () => {
           .withDateEnd(subDays(now, 5).toISOString())
           .withBeneficiaryFirstName("John")
           .withBeneficiaryLastName("Doe")
-          .withAgencyReferent({ firstname: "Marie", lastname: "Curie" })
+          .withAgencyReferent({ firstName: "Marie", lastName: "Curie" })
           .withSiret("11111111111111")
           .withBusinessName("Alpha Corp")
           .withSourceConventionDraftId("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee")
@@ -5324,7 +5324,7 @@ describe("Pg implementation of ConventionQueries", () => {
           .withDateEnd(subDays(now, 20).toISOString())
           .withBeneficiaryFirstName("Jane")
           .withBeneficiaryLastName("Smith")
-          .withAgencyReferent({ firstname: "Pierre", lastname: "Martin" })
+          .withAgencyReferent({ firstName: "Pierre", lastName: "Martin" })
           .withSiret("22222222222222")
           .withBusinessName("Beta Corp")
           .build();
@@ -5336,7 +5336,7 @@ describe("Pg implementation of ConventionQueries", () => {
           .withDateEnd(moreThanThreeMonthsAgo.toISOString())
           .withBeneficiaryFirstName("John")
           .withBeneficiaryLastName("Brown")
-          .withAgencyReferent({ firstname: "Marie", lastname: "Curie" })
+          .withAgencyReferent({ firstName: "Marie", lastName: "Curie" })
           .withSiret("33333333333333")
           .build();
 

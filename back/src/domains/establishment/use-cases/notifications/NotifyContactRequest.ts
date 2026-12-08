@@ -7,7 +7,7 @@ import {
   discussionEmailSender,
   type Email,
   errors,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   type UserWithAdminRights,
 } from "shared";
@@ -136,8 +136,8 @@ const notifyOnEmailContactMode = async ({
     discussionId: discussion.id,
     recipient: {
       kind: "potentialBeneficiary",
-      firstname: discussion.potentialBeneficiary.firstName,
-      lastname: discussion.potentialBeneficiary.lastName,
+      firstName: discussion.potentialBeneficiary.firstName,
+      lastName: discussion.potentialBeneficiary.lastName,
     },
     replyDomain: `reply.${deps.domain}`,
   });
@@ -156,7 +156,7 @@ const notifyOnEmailContactMode = async ({
         recipients: [notifiedUser.email],
         replyTo: {
           email: opaqueEmail,
-          name: `${getFormattedFirstnameAndLastname({ firstname: discussion.potentialBeneficiary.firstName, lastname: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
+          name: `${getFormattedFirstNameAndLastName({ firstName: discussion.potentialBeneficiary.firstName, lastName: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
         },
         ...makeContactByEmailRequestParams({
           appellation,
@@ -182,18 +182,18 @@ const getOtherContactModeParams = ({
 }) => {
   const common = {
     businessName: discussion.businessName,
-    contactFirstName: getFormattedFirstnameAndLastname({
-      firstname: establishmentUserToContact.firstName,
+    contactFirstName: getFormattedFirstNameAndLastName({
+      firstName: establishmentUserToContact.firstName,
     }),
-    contactLastName: getFormattedFirstnameAndLastname({
-      lastname: establishmentUserToContact.lastName,
+    contactLastName: getFormattedFirstNameAndLastName({
+      lastName: establishmentUserToContact.lastName,
     }),
     kind: discussion.kind,
-    potentialBeneficiaryFirstName: getFormattedFirstnameAndLastname({
-      firstname: discussion.potentialBeneficiary.firstName,
+    potentialBeneficiaryFirstName: getFormattedFirstNameAndLastName({
+      firstName: discussion.potentialBeneficiary.firstName,
     }),
-    potentialBeneficiaryLastName: getFormattedFirstnameAndLastname({
-      lastname: discussion.potentialBeneficiary.lastName,
+    potentialBeneficiaryLastName: getFormattedFirstNameAndLastName({
+      lastName: discussion.potentialBeneficiary.lastName,
     }),
   };
   if (

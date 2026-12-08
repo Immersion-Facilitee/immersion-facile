@@ -11,8 +11,8 @@ import { zToNumber } from "../zodUtils";
 import {
   conventionAssessmentFieldsSchema,
   conventionIdSchema,
-  withFirstnameAndLastnameSchema,
-  withOptionalFirstnameAndLastnameSchema,
+  withFirstNameAndLastNameSchema,
+  withOptionalFirstNameAndLastNameSchema,
 } from "./convention.schema";
 import {
   type ConventionsWithUnfinalizedAssessmentFilters,
@@ -28,10 +28,10 @@ export const conventionWithUnfinalizedAssessmentSchema: ZodSchemaWithInputMatchi
   z.object({
     id: conventionIdSchema,
     dateEnd: makeDateStringSchema(),
-    beneficiary: withFirstnameAndLastnameSchema,
+    beneficiary: withFirstNameAndLastNameSchema,
     assessment: conventionAssessmentFieldsSchema,
     agencyId: agencyIdSchema,
-    agencyReferent: withOptionalFirstnameAndLastnameSchema.nullable(),
+    agencyReferent: withOptionalFirstNameAndLastNameSchema.nullable(),
   });
 
 export const conventionWithUnfinalizedAssessmentReadDtoSchema: ZodSchemaWithInputMatchingOutput<ConventionWithUnfinalizedAssessmentReadDto> =

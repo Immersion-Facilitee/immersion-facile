@@ -7,17 +7,17 @@ import type { DateString } from "../utils/date";
 import type {
   ConventionAssessmentFields,
   ConventionId,
-  WithOptionalFirstnameAndLastname,
+  WithOptionalFirstNameAndLastName,
 } from "./convention.dto";
-import type { WithFirstnameAndLastname } from "./convention.schema";
+import type { WithFirstNameAndLastName } from "./convention.schema";
 
 export type ConventionWithUnfinalizedAssessment = {
   id: ConventionId;
   dateEnd: DateString;
-  beneficiary: WithFirstnameAndLastname;
+  beneficiary: WithFirstNameAndLastName;
   assessment: ConventionAssessmentFields["assessment"];
   agencyId: AgencyId;
-  agencyReferent: WithOptionalFirstnameAndLastname | null;
+  agencyReferent: WithOptionalFirstNameAndLastName | null;
 };
 
 export type ConventionWithUnfinalizedAssessmentReadDto =

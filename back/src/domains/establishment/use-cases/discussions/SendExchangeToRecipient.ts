@@ -142,20 +142,20 @@ export const makeSendExchangeToRecipient = useCaseBuilder(
             discussionId: discussion.id,
             recipient: {
               kind: lastExchange.sender,
-              firstname:
+              firstName:
                 lastExchange.sender === "establishment"
-                  ? lastExchange.firstname
+                  ? lastExchange.firstName
                   : discussion.potentialBeneficiary.firstName,
-              lastname:
+              lastName:
                 lastExchange.sender === "establishment"
-                  ? lastExchange.lastname
+                  ? lastExchange.lastName
                   : discussion.potentialBeneficiary.lastName,
             },
             replyDomain: `reply.${deps.domain}`,
           }),
           name:
             lastExchange.sender === "establishment"
-              ? `${lastExchange.firstname} ${lastExchange.lastname} - ${discussion.businessName}`
+              ? `${lastExchange.firstName} ${lastExchange.lastName} - ${discussion.businessName}`
               : `${discussion.potentialBeneficiary.firstName} ${discussion.potentialBeneficiary.lastName}`,
         },
         attachments,

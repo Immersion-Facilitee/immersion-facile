@@ -104,7 +104,7 @@ export type ArchivedConventionRequestToReviewFields =
 
 export type ArchivedConventionRequestToReviewDto =
   ArchivedConventionRequestToReviewFields & {
-    requester: { firstname: Firstname; lastname: Lastname; email: Email };
+    requester: { firstName: Firstname; lastName: Lastname; email: Email };
   };
 
 export type ArchivedConventionRequestToReviewListDto =

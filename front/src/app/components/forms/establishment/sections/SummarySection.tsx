@@ -9,7 +9,7 @@ import {
   domElementIds,
   type FederatedIdentity,
   type FormEstablishmentDto,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   remoteWorkModeLabels,
   toDisplayedPhoneNumber,
 } from "shared";
@@ -67,9 +67,9 @@ export const SummarySection = ({
 
   if (!currentUser) return <Loader />;
 
-  const formatedUserName = getFormattedFirstnameAndLastname({
-    firstname: currentUser.firstName,
-    lastname: currentUser.lastName,
+  const formatedUserName = getFormattedFirstNameAndLastName({
+    firstName: currentUser.firstName,
+    lastName: currentUser.lastName,
   });
 
   return (

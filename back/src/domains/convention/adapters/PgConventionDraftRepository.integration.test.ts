@@ -38,8 +38,8 @@ describe("PgConventionDraftRepository", () => {
     acquisitionMedium: "website-if",
     establishmentNumberEmployeesRange: "10-19",
     agencyReferent: {
-      firstname: "Sophie",
-      lastname: "Durand",
+      firstName: "Sophie",
+      lastName: "Durand",
     },
     immersionAppellation: {
       appellationCode: "11573",
@@ -141,8 +141,8 @@ describe("PgConventionDraftRepository", () => {
         acquisitionMedium: "website-if",
         establishmentNumberEmployeesRange: "10-19",
         agencyReferent: {
-          firstname: "Sophie",
-          lastname: "Durand",
+          firstName: "Sophie",
+          lastName: "Durand",
         },
         immersionAppellation: {
           appellationCode: "11573",

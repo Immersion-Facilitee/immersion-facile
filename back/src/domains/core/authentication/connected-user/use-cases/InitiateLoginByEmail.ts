@@ -1,5 +1,5 @@
 import {
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type InitiateLoginByEmailParams,
   immersionFacileNoReplyEmailSender,
   initiateLoginByEmailParamsSchema,
@@ -53,9 +53,9 @@ export const makeInitiateLoginByEmail = useCaseBuilder("InitiateLoginByEmail")
           params: {
             expiresAt,
             loginLink,
-            fullname: getFormattedFirstnameAndLastname({
-              firstname: user?.firstName,
-              lastname: user?.lastName,
+            fullname: getFormattedFirstNameAndLastName({
+              firstName: user?.firstName,
+              lastName: user?.lastName,
             }),
           },
         },

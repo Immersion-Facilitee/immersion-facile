@@ -83,8 +83,8 @@ describe("GetObsoleteDiscussionsAndEmitDeprecatedEvents", () => {
           sentAt: subMonths(now, 12).toISOString(),
           sender: "establishment",
           email: "osef",
-          firstname: "osef",
-          lastname: "osef",
+          firstName: "osef",
+          lastName: "osef",
           attachments: [],
         },
       ])
@@ -128,8 +128,8 @@ describe("GetObsoleteDiscussionsAndEmitDeprecatedEvents", () => {
             sentAt: subMonths(now, 4).toISOString(),
             sender: "establishment",
             email: "osef",
-            firstname: "osef",
-            lastname: "osef",
+            firstName: "osef",
+            lastName: "osef",
             attachments: [],
           },
         ])
@@ -207,8 +207,8 @@ describe("GetObsoleteDiscussionsAndEmitDeprecatedEvents", () => {
           sentAt: subMonths(now, 12).toISOString(),
           sender: "establishment",
           email: "osef",
-          firstname: "osef",
-          lastname: "osef",
+          firstName: "osef",
+          lastName: "osef",
           attachments: [],
         },
       ])
@@ -235,8 +235,8 @@ describe("GetObsoleteDiscussionsAndEmitDeprecatedEvents", () => {
             sentAt: subMonths(now, 4).toISOString(),
             sender: "establishment",
             email: "osef",
-            firstname: "osef",
-            lastname: "osef",
+            firstName: "osef",
+            lastName: "osef",
             attachments: [],
           },
         ])

@@ -173,8 +173,8 @@ export const establishmentSeed = async (uow: UnitOfWork) => {
         {
           sender: "establishment",
           email: seedUsers.franceMerguezUser.email,
-          firstname: seedUsers.franceMerguezUser.firstName,
-          lastname: seedUsers.franceMerguezUser.lastName,
+          firstName: seedUsers.franceMerguezUser.firstName,
+          lastName: seedUsers.franceMerguezUser.lastName,
           sentAt: new Date("2024-02-03").toISOString(),
           subject: "Réponse entreprise",
           message: "Allez viens on est bien.",
@@ -206,8 +206,8 @@ export const establishmentSeed = async (uow: UnitOfWork) => {
         {
           sender: "establishment",
           email: seedUsers.franceMerguezUser.email,
-          firstname: seedUsers.franceMerguezUser.firstName,
-          lastname: seedUsers.franceMerguezUser.lastName,
+          firstName: seedUsers.franceMerguezUser.firstName,
+          lastName: seedUsers.franceMerguezUser.lastName,
           sentAt: new Date("2024-06-03").toISOString(),
           subject: "Réponse entreprise",
           message: "Allez viens on est bien.",

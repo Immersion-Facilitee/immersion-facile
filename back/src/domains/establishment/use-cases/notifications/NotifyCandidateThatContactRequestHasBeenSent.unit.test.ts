@@ -2,7 +2,7 @@ import {
   DiscussionBuilder,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
 import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
@@ -76,11 +76,11 @@ describe("NotifyCandidateThatContactRequestHasBeenSent", () => {
           recipients: [discussion.potentialBeneficiary.email],
           params: {
             businessName: discussion.businessName,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: discussion.potentialBeneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: discussion.potentialBeneficiary.lastName,
             }),
             kind: discussion.kind,
             beneficiaryDashboardUrl:

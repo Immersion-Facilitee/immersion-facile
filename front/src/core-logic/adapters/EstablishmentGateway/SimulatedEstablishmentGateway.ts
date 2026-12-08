@@ -167,8 +167,8 @@ export class SimulatedEstablishmentGateway implements EstablishmentGateway {
       sentAt: new Date().toISOString(),
       sender: "establishment",
       email: "establishment@mail.com",
-      firstname: "Peter",
-      lastname: "Parker",
+      firstName: "Peter",
+      lastName: "Parker",
       attachments: [],
     } satisfies Exchange).pipe(delay(this.delay));
   }

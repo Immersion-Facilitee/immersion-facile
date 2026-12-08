@@ -28,6 +28,7 @@ import {
 } from "../../../config/pg/kysely/kyselyUtils";
 import type { Database } from "../../../config/pg/kysely/model/database";
 import { createLogger } from "../../../utils/logger";
+import { fromPersistedPersonNames } from "../../../utils/persistedPersonName";
 
 export const hasEmptyArrayFilter = (filters: object): boolean =>
   Object.values(filters).some(
@@ -219,8 +220,8 @@ const createConventionSelection = (
           .then(null)
           .else(
             jsonBuildObject({
-              firstname: ref("conventions.agency_referent_first_name"),
-              lastname: ref("conventions.agency_referent_last_name"),
+              firstName: ref("conventions.agency_referent_first_name"),
+              lastName: ref("conventions.agency_referent_last_name"),
             }),
           )
           .end(),
@@ -541,7 +542,7 @@ export const getConventionDtoById = async (
   return validateAndParseZodSchema({
     schemaName: "conventionSchema",
     inputSchema: conventionSchema,
-    schemaParsingInput: pgConvention.dto,
+    schemaParsingInput: fromPersistedPersonNames(pgConvention.dto),
     id: pgConvention.dto.id,
     logger: createLogger(__filename),
   });

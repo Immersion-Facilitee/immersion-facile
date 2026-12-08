@@ -114,8 +114,8 @@ export class PgConventionTemplateQueries implements ConventionTemplateQueries {
             agencyReferent:
               row.agency_referent_first_name || row.agency_referent_last_name
                 ? {
-                    firstname: row.agency_referent_first_name ?? undefined,
-                    lastname: row.agency_referent_last_name ?? undefined,
+                    firstName: row.agency_referent_first_name ?? undefined,
+                    lastName: row.agency_referent_last_name ?? undefined,
                   }
                 : undefined,
             establishmentTutor:
@@ -253,8 +253,8 @@ const mapConventionTemplateToEntity = (
     internship_kind: internshipKind,
     business_advantages: businessAdvantages ?? null,
     establishment_number_employees: establishmentNumberEmployeesRange ?? null,
-    agency_referent_first_name: agencyReferent?.firstname ?? null,
-    agency_referent_last_name: agencyReferent?.lastname ?? null,
+    agency_referent_first_name: agencyReferent?.firstName ?? null,
+    agency_referent_last_name: agencyReferent?.lastName ?? null,
     establishment_tutor: establishmentTutor
       ? sql`${JSON.stringify(establishmentTutor)}`
       : null,

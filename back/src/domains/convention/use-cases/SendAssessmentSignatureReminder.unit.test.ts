@@ -15,7 +15,7 @@ import {
   expectObjectInArrayToMatch,
   expectPromiseToFailWithError,
   expectToEqual,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   reasonableSchedule,
 } from "shared";
 import type { AppConfig } from "../../../config/bootstrap/appConfig";
@@ -148,11 +148,11 @@ describe("SendAssessmentSignatureReminder", () => {
           recipients: [convention.signatories.beneficiary.email],
           params: {
             conventionId: convention.id,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
@@ -221,11 +221,11 @@ describe("SendAssessmentSignatureReminder", () => {
           recipients: [convention.signatories.beneficiary.email],
           params: {
             conventionId: convention.id,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,

@@ -5,7 +5,7 @@ import {
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { toAgencyWithRights } from "../../../../utils/agency";
 import { makeEmailHash } from "../../../../utils/jwt";
@@ -126,11 +126,11 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
           kind: "ASSESSMENT_NEEDS_SIGNATURE_BENEFICIARY_NOTIFICATION",
           params: {
             conventionId: convention.id,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,
@@ -184,11 +184,11 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
           kind: "ASSESSMENT_NEEDS_SIGNATURE_BENEFICIARY_NOTIFICATION",
           params: {
             conventionId: convention.id,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: convention.businessName,
             internshipKind: convention.internshipKind,

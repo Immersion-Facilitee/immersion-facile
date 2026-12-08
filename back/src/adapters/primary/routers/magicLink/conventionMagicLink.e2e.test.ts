@@ -588,8 +588,8 @@ describe("Magic link router", () => {
       .build();
 
     const establishmentTutorBody = {
-      firstname: "Marie",
-      lastname: "Curie",
+      firstName: "Marie",
+      lastName: "Curie",
       job: convention.establishmentTutor.job,
       email: newTutorEmail,
       phone: convention.establishmentTutor.phone,
@@ -597,8 +597,8 @@ describe("Magic link router", () => {
 
     const beneficiaryBody = {
       updatedBeneficiaryBirthDate: newBirthdate,
-      firstname: newFirstName,
-      lastname: newLastName,
+      firstName: newFirstName,
+      lastName: newLastName,
     };
 
     const adminUser = new ConnectedUserBuilder()

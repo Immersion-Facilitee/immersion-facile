@@ -12,8 +12,8 @@ import { zToNumber } from "../zodUtils";
 import {
   conventionIdSchema,
   statusSchema,
-  withFirstnameAndLastnameSchema,
-  withOptionalFirstnameAndLastnameSchema,
+  withFirstNameAndLastNameSchema,
+  withOptionalFirstNameAndLastNameSchema,
 } from "./convention.schema";
 import type {
   BroadcastErrorKind,
@@ -27,10 +27,10 @@ import type {
 export const conventionWithBroadcastFeedbackSchema: ZodSchemaWithInputMatchingOutput<ConventionWithBroadcastFeedback> =
   z.object({
     id: conventionIdSchema,
-    beneficiary: withFirstnameAndLastnameSchema,
+    beneficiary: withFirstNameAndLastNameSchema,
     status: statusSchema,
     lastBroadcastFeedback: broadcastFeedbackSchema,
-    agencyReferent: withOptionalFirstnameAndLastnameSchema.nullable(),
+    agencyReferent: withOptionalFirstNameAndLastNameSchema.nullable(),
     agencyId: agencyIdSchema,
   });
 

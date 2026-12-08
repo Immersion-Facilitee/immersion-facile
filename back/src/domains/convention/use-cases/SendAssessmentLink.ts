@@ -10,7 +10,7 @@ import {
   type ConventionRelatedJwtPayload,
   errors,
   formatHoursCooldownTimeRemaining,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isWithinHoursCooldown,
   type NotificationKind,
   type SendAssessmentLinkRequestDto,
@@ -246,16 +246,16 @@ const sendEmail = async ({
       recipients: [convention.establishmentTutor.email],
       sender: assessmentEmailSender,
       params: {
-        beneficiaryFirstName: getFormattedFirstnameAndLastname({
-          firstname: convention.signatories.beneficiary.firstName,
+        beneficiaryFirstName: getFormattedFirstNameAndLastName({
+          firstName: convention.signatories.beneficiary.firstName,
         }),
-        beneficiaryLastName: getFormattedFirstnameAndLastname({
-          lastname: convention.signatories.beneficiary.lastName,
+        beneficiaryLastName: getFormattedFirstNameAndLastName({
+          lastName: convention.signatories.beneficiary.lastName,
         }),
         conventionId: convention.id,
-        establishmentTutorName: getFormattedFirstnameAndLastname({
-          firstname: convention.establishmentTutor.firstName,
-          lastname: convention.establishmentTutor.lastName,
+        establishmentTutorName: getFormattedFirstNameAndLastName({
+          firstName: convention.establishmentTutor.firstName,
+          lastName: convention.establishmentTutor.lastName,
         }),
         agencyLogoUrl: undefined,
         assessmentCreationLink,

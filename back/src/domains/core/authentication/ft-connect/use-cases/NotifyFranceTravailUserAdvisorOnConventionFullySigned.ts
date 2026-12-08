@@ -1,7 +1,7 @@
 import {
   frontRoutes,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
   withConventionSchema,
 } from "shared";
@@ -41,18 +41,18 @@ export const makeNotifyFranceTravailUserAdvisorOnConventionFullySigned =
             kind: "POLE_EMPLOI_ADVISOR_ON_CONVENTION_FULLY_SIGNED",
             recipients: [conventionFtAdvisor.email],
             params: {
-              advisorFirstName: getFormattedFirstnameAndLastname({
-                firstname: conventionFtAdvisor.firstName,
+              advisorFirstName: getFormattedFirstNameAndLastName({
+                firstName: conventionFtAdvisor.firstName,
               }),
-              advisorLastName: getFormattedFirstnameAndLastname({
-                lastname: conventionFtAdvisor.lastName,
+              advisorLastName: getFormattedFirstNameAndLastName({
+                lastName: conventionFtAdvisor.lastName,
               }),
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               beneficiaryEmail: convention.signatories.beneficiary.email,
               businessName: getDisplayedBusinessName(convention),

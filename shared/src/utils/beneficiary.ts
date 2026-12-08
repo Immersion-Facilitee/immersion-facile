@@ -6,7 +6,7 @@ import type {
 } from "../convention/convention.dto";
 import { pipeWithValue } from "../pipeWithValue";
 import { isTruthy } from "../typeGuard";
-import { getFormattedFirstnameAndLastname } from "./string";
+import { getFormattedFirstNameAndLastName } from "./string";
 
 const getEmergencyContactInfos = ({
   fullName,
@@ -36,9 +36,9 @@ export const displayEmergencyContactInfos = <T extends InternshipKind>({
 }) =>
   beneficiaryRepresentative
     ? getEmergencyContactInfos({
-        fullName: getFormattedFirstnameAndLastname({
-          firstname: beneficiaryRepresentative.firstName,
-          lastname: beneficiaryRepresentative.lastName,
+        fullName: getFormattedFirstNameAndLastName({
+          firstName: beneficiaryRepresentative.firstName,
+          lastName: beneficiaryRepresentative.lastName,
         }),
         email: beneficiaryRepresentative.email,
         phone: beneficiaryRepresentative.phone,
