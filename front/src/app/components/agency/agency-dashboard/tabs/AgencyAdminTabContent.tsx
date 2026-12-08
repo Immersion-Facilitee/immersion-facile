@@ -149,6 +149,8 @@ export const AgencyAdminTabContent = ({
                 countLabel={`${usersToReview.length > 1 ? "Rattachements" : "Rattachement"} en attente`}
                 icon="fr-icon-user-add-line"
                 buttonProps={{
+                  id: domElementIds.agencyDashboard.agencyTab
+                    .usersToReviewButton,
                   children: "Traiter cette liste",
                   onClick: () => setHasRequestedUsersToReview(true),
                 }}
