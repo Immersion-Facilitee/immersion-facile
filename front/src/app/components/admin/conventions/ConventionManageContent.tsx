@@ -8,7 +8,6 @@ import {
   expiredJwtErrorMessage,
   getDisplayedBusinessName,
   hasEstablishmentRoleButNotSignatory,
-  type NotSignatoryEstablishmentRole,
   type Role,
   useRoute,
   userHasEnoughRightsOnConvention,
@@ -92,15 +91,6 @@ export const ConventionManageContent = ({
     ]);
   const dispatch = useDispatch();
 
-  const getUpdatedConventionFeedback = convention
-    ? getUpdatedConventionFeedbackByRole(
-        getDisplayedBusinessName({
-          businessName: convention.businessName ?? "",
-          businessNameCustomized: convention.businessNameCustomized ?? "",
-        }),
-      )
-    : null;
-
   useEffect(
     () => () => {
       dispatch(
@@ -174,28 +164,33 @@ export const ConventionManageContent = ({
 
   return (
     <>
-      {getUpdatedConventionFeedback &&
-        conventionFormFeedback?.on === "update" && (
-          <Feedback
-            topics={["convention-form"]}
-            className="fr-mb-4w"
-            render={({ level, message, title }) => {
-              const feedback = getUpdatedConventionFeedback(roles);
-              return (
-                <Alert
-                  severity={level}
-                  className="fr-mb-4w"
-                  title={
-                    level === "error"
-                      ? title || "Une erreur est survenue"
-                      : feedback.title
-                  }
-                  description={level === "error" ? message : feedback.message}
-                />
-              );
-            }}
-          />
-        )}
+      {conventionFormFeedback?.on === "update" && (
+        <Feedback
+          topics={["convention-form"]}
+          className="fr-mb-4w"
+          render={({ level, message, title }) => {
+            const feedback = getUpdatedConventionFeedback({
+              businessName: getDisplayedBusinessName({
+                businessName: convention.businessName ?? "",
+                businessNameCustomized: convention.businessNameCustomized ?? "",
+              }),
+              roles,
+            });
+            return (
+              <Alert
+                severity={level}
+                className="fr-mb-4w"
+                title={
+                  level === "error"
+                    ? title || "Une erreur est survenue"
+                    : feedback.title
+                }
+                description={level === "error" ? message : feedback.message}
+              />
+            );
+          }}
+        />
+      )}
       <ConventionValidation
         convention={convention}
         jwtParams={jwtParams}
@@ -214,43 +209,31 @@ export const ConventionManageContent = ({
 type FeedbackTitleAndMessage = Required<
   Pick<FeedbackType, "title" | "message">
 >;
-type FeedbackByRole = Record<
-  NotSignatoryEstablishmentRole,
-  FeedbackTitleAndMessage
->;
 
-const getUpdatedConventionFeedbackByRole = (
-  businessName: string,
-): ((roles: Role[]) => FeedbackTitleAndMessage) => {
-  const establishmentUserFeedback: FeedbackTitleAndMessage = {
-    title: "La convention a bien été modifiée",
-    message: `Votre adresse email n'apparaît plus sur la convention, vous n'avez plus besoin de la signer. Vous pouvez toujours la consulter depuis votre espace entreprise, car vous êtes rattaché à ${businessName}. Les signataires ont reçu un email leur demandant de signer la version modifiée.`,
-  };
-  const defaultFeedback: FeedbackTitleAndMessage = {
-    title: "La convention a bien été modifiée",
-    message:
-      "Les signataires ont reçu un email leur demandant de signer la version modifiée.",
-  };
-  const feedbackByRole: FeedbackByRole = {
-    "establishment-tutor": {
-      title: "La convention a bien été modifiée",
-      message:
-        "Vous n'êtes plus indiqué comme représentant de l'entreprise, vous n'avez plus besoin de la signer. Vous restez tuteur de l'immersion et pouvez toujours consulter la convention. Les signataires ont reçu un email leur demandant de signer la version modifiée.",
-    },
-    "establishment-admin": establishmentUserFeedback,
-    "establishment-contact": establishmentUserFeedback,
-  };
+const getUpdatedConventionFeedback = ({
+  businessName,
+  roles,
+}: {
+  businessName: string;
+  roles: Role[];
+}): FeedbackTitleAndMessage => {
+  const title = "La convention a bien été modifiée";
+  const signatoriesNotified =
+    "Les signataires ont reçu un email leur demandant de signer la version modifiée.";
 
-  return (roles: Role[]) => {
-    if (hasEstablishmentRoleButNotSignatory(roles)) {
-      if (roles.includes("establishment-tutor"))
-        return feedbackByRole["establishment-tutor"];
-      if (roles.includes("establishment-admin"))
-        return feedbackByRole["establishment-admin"];
-      if (roles.includes("establishment-contact"))
-        return feedbackByRole["establishment-contact"];
-    }
+  if (!hasEstablishmentRoleButNotSignatory(roles)) {
+    return { title, message: signatoriesNotified };
+  }
 
-    return defaultFeedback;
+  if (roles.includes("establishment-tutor")) {
+    return {
+      title,
+      message: `Vous n'êtes plus indiqué comme représentant de l'entreprise, vous n'avez plus besoin de la signer. Vous restez tuteur de l'immersion et pouvez toujours consulter la convention. ${signatoriesNotified}`,
+    };
+  }
+
+  return {
+    title,
+    message: `Votre adresse email n'apparaît plus sur la convention, vous n'avez plus besoin de la signer. Vous pouvez toujours la consulter depuis votre espace entreprise, car vous êtes rattaché à ${businessName}. ${signatoriesNotified}`,
   };
 };
