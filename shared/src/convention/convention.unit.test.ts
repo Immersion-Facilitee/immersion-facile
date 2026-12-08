@@ -5,8 +5,10 @@ import { ConventionDtoBuilder } from "./ConventionDtoBuilder";
 import {
   defaultMonthsThresholdForConventionsListing,
   getConventionRolesByEmail,
+  getRolesOnUpdatedConventionByInitialRole,
   isConventionArchived,
 } from "./convention";
+import type { ConventionDto } from "./convention.dto";
 
 describe("getConventionRolesByEmail", () => {
   const convention = new ConventionDtoBuilder()
@@ -60,6 +62,75 @@ describe("getConventionRolesByEmail", () => {
       [],
     );
   });
+});
+
+describe("getRolesOnUpdatedConventionByInitialRole", () => {
+  const initialConvention = new ConventionDtoBuilder()
+    .withBeneficiaryEmail("beneficiary@email.fr")
+    .withEstablishmentRepresentativeEmail("rep@email.fr")
+    .withEstablishmentTutorEmail("tutor@email.fr")
+    .build();
+
+  const updatedConventionWithTutorAlsoRep = new ConventionDtoBuilder()
+    .withBeneficiaryEmail("other@email.fr")
+    .withEstablishmentRepresentativeEmail("tutor@email.fr")
+    .withEstablishmentTutorEmail("tutor@email.fr")
+    .build();
+
+  const updatedConventionWithNewActors = new ConventionDtoBuilder()
+    .withBeneficiaryEmail("new-beneficiary@email.fr")
+    .withEstablishmentRepresentativeEmail("new-rep@email.fr")
+    .withEstablishmentTutorEmail("new-tutor@email.fr")
+    .build();
+
+  it.each<{
+    caseName: string;
+    role: ConventionActorRole;
+    initialConvention: ConventionDto;
+    updatedConvention: ConventionDto;
+    expected: ConventionActorRole[];
+  }>([
+    {
+      caseName: "actor email is unchanged",
+      role: "beneficiary",
+      initialConvention,
+      updatedConvention: initialConvention,
+      expected: ["beneficiary"],
+    },
+    {
+      caseName: "initial actor email has several roles on updated convention",
+      role: "establishment-tutor",
+      initialConvention,
+      updatedConvention: updatedConventionWithTutorAlsoRep,
+      expected: ["establishment-representative", "establishment-tutor"],
+    },
+    {
+      caseName: "initial actor email is no longer on updated convention",
+      role: "establishment-representative",
+      initialConvention,
+      updatedConvention: updatedConventionWithNewActors,
+      expected: [],
+    },
+    {
+      caseName: "initial role has no email on the convention",
+      role: "beneficiary-representative",
+      initialConvention,
+      updatedConvention: initialConvention,
+      expected: [],
+    },
+  ])(
+    "returns $expected when $caseName",
+    ({ role, initialConvention, updatedConvention, expected }) => {
+      expectToEqual(
+        getRolesOnUpdatedConventionByInitialRole({
+          role,
+          initialConvention,
+          updatedConvention,
+        }),
+        expected,
+      );
+    },
+  );
 });
 
 describe("isConventionArchived", () => {

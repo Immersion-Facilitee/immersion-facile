@@ -4,7 +4,7 @@ import {
   type ConventionReadDto,
   type ConventionRelatedJwtPayload,
   errors,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   type UserId,
   withConventionIdSchema,
 } from "shared";
@@ -104,7 +104,10 @@ const onConnectedUserPayload = async ({
 }): Promise<ConventionReadDto> => {
   const user = await getUserWithRights(uow, userId);
 
-  const roles = getConventionManageAllowedRoles(convention, user);
+  const roles = getConventionManageAllowedRolesForConnectedUser(
+    convention,
+    user,
+  );
   if (roles.length) return convention;
 
   const establishment =

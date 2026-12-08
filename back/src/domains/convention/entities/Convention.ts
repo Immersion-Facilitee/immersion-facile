@@ -16,7 +16,7 @@ import {
   type DateTimeIsoString,
   errors,
   ForbiddenError,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   isConventionArchived,
   isSignatoryRole,
   isValidMobilePhone,
@@ -300,7 +300,10 @@ export const getSignatoryRoleAndUserFromJwtPayload = async (
     return { role: jwtPayload.role, userWithRights: undefined };
 
   const userWithRights = await getUserWithRights(uow, jwtPayload.userId);
-  const roles = getConventionManageAllowedRoles(convention, userWithRights);
+  const roles = getConventionManageAllowedRolesForConnectedUser(
+    convention,
+    userWithRights,
+  );
   const role = roles.find(isSignatoryRole);
 
   if (!role)
@@ -371,5 +374,8 @@ export const extractUserRolesOnConventionFromJwtPayload = async (
   }
 
   const userWithRights = await getUserWithRights(uow, jwtPayload.userId);
-  return getConventionManageAllowedRoles(initialConvention, userWithRights);
+  return getConventionManageAllowedRolesForConnectedUser(
+    initialConvention,
+    userWithRights,
+  );
 };

@@ -13,7 +13,7 @@ import {
   type EmailHash,
   errors,
   ForbiddenError,
-  getConventionManageAllowedRoles,
+  getConventionManageAllowedRolesForConnectedUser,
   getDisplayedBusinessName,
   type Role,
   type TriggeredBy,
@@ -177,7 +177,7 @@ const getAssessmentCreator = async ({
   if (!("role" in conventionJwtPayload)) {
     const user = await getUserWithRights(uow, conventionJwtPayload.userId);
     const role = toAssessmentCreatorRole(
-      getConventionManageAllowedRoles(convention, user),
+      getConventionManageAllowedRolesForConnectedUser(convention, user),
     );
     return {
       role,
