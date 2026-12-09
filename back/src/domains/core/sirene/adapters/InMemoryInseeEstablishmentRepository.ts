@@ -4,6 +4,11 @@ import type {
   InseeEstablishmentWithCheckDate,
 } from "../ports/InseeEstablishmentRepository";
 
+export type InseeEstablishmentToFetch = {
+  lastTryDate?: Date;
+  lastBatchError?: string;
+};
+
 export class InMemoryInseeEstablishmentRepository
   implements InseeEstablishmentRepository
 {
@@ -11,6 +16,8 @@ export class InMemoryInseeEstablishmentRepository
     SiretDto,
     InseeEstablishmentWithCheckDate
   > = {};
+
+  public siretsToFetch: Record<SiretDto, InseeEstablishmentToFetch> = {};
 
   public async getBySiret(
     siret: SiretDto,
@@ -33,5 +40,39 @@ export class InMemoryInseeEstablishmentRepository
           lastInseeCheckDate: checkDate,
         };
     }
+  }
+
+  public async getSiretsToFetchNotTriedSince({
+    tryDate,
+    limit,
+  }: {
+    tryDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    return Object.entries(this.siretsToFetch)
+      .filter(([, { lastTryDate }]) => !lastTryDate || lastTryDate < tryDate)
+      .map(([siret]) => siret)
+      .slice(0, limit);
+  }
+
+  public async deleteSiretsToFetch(sirets: SiretDto[]): Promise<void> {
+    for (const siret of sirets) delete this.siretsToFetch[siret];
+  }
+
+  public async markSiretsToFetchAsFailed({
+    sirets,
+    tryDate,
+    batchError,
+  }: {
+    sirets: SiretDto[];
+    tryDate: Date;
+    batchError: string;
+  }): Promise<void> {
+    for (const siret of sirets)
+      if (this.siretsToFetch[siret])
+        this.siretsToFetch[siret] = {
+          lastTryDate: tryDate,
+          lastBatchError: batchError,
+        };
   }
 }
