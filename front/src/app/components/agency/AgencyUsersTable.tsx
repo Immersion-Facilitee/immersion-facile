@@ -68,7 +68,6 @@ export const AgencyUsersTable = ({
     <>
       <ResponsiveTable
         id={tableId}
-        isEmptyStateDisplayed={agencyUsers.length === 0}
         emptyState={{ title: "Aucun utilisateur trouvé" }}
         headers={[
           "Utilisateurs",

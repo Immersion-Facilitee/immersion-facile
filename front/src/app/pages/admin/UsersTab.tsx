@@ -66,7 +66,6 @@ const UsersTable = () => {
   return (
     <ResponsiveTable
       id={domElementIds.admin.usersTab.usersTable}
-      isEmptyStateDisplayed={users.length === 0}
       emptyState={{
         title: "Aucun utilisateur correspondant à votre recherche",
       }}
