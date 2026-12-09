@@ -1,6 +1,7 @@
 import {
   type Builder,
   errors,
+  type InseeEstablishmentDto,
   type NafDto,
   type NumberEmployeesRange,
   type SiretDto,
@@ -10,6 +11,7 @@ import {
 import { createLogger } from "../../../../utils/logger";
 import type {
   EstablishmentsFromSiretApi,
+  InseeEstablishmentsBySiret,
   SiretEstablishmentResponseDto,
   SiretEstablishmentWithInseeDataDto,
   SiretGateway,
@@ -91,6 +93,10 @@ export class InMemorySiretGateway implements SiretGateway {
     includeClosedEstablishments: boolean;
   }[] = [];
 
+  public inseeEstablishments: InseeEstablishmentDto[] = [];
+
+  public requestedInseeSiretBatches: SiretDto[][] = [];
+
   #error: any = null;
 
   readonly #repo: EstablishmentBySiret = {
@@ -168,6 +174,21 @@ export class InMemorySiretGateway implements SiretGateway {
           [siretEstablishmentDto.siret]: siretEstablishmentDto,
         }),
         {} as Record<SiretDto, SiretEstablishmentDto>,
+      );
+  }
+
+  public async getInseeEstablishmentsBySirets(
+    sirets: SiretDto[],
+  ): Promise<InseeEstablishmentsBySiret> {
+    this.requestedInseeSiretBatches.push(sirets);
+    return this.inseeEstablishments
+      .filter((inseeEstablishment) => sirets.includes(inseeEstablishment.siret))
+      .reduce<InseeEstablishmentsBySiret>(
+        (acc, inseeEstablishment) => ({
+          ...acc,
+          [inseeEstablishment.siret]: inseeEstablishment,
+        }),
+        {},
       );
   }
 

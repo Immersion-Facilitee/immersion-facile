@@ -17,15 +17,18 @@ import { createLogger } from "../../../../utils/logger";
 import type { WithCache } from "../../caching-gateway/port/WithCache";
 import type { RetryStrategy } from "../../retry-strategy/ports/RetryStrategy";
 import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
-import type {
-  EstablishmentsFromSiretApi,
-  SiretEstablishmentResponseDto,
-  SiretEstablishmentWithInseeDataDto,
-  SiretGateway,
+import {
+  type EstablishmentsFromSiretApi,
+  type InseeEstablishmentsBySiret,
+  maxSiretsPerInseeEstablishmentsRequest,
+  type SiretEstablishmentResponseDto,
+  type SiretEstablishmentWithInseeDataDto,
+  type SiretGateway,
 } from "../ports/SiretGateway";
 import {
   type InseeExternalRoutes,
   inseeExternalRoutes,
+  inseeNotFoundAnswerSchema,
 } from "./InseeSiretGateway.routes";
 import {
   getDepartmentCodeFromCommuneInseeCode,
@@ -35,11 +38,15 @@ import {
 
 const logger = createLogger(__filename);
 
+const maxLoggedSirets = 100;
+
 const inseeMaxRequestsPerMinute = 500;
 const inseeMaxRequestPerInterval = 1;
 const rate_ms = 3_000;
 
 const ONE_MINUTE_MS = 60 * 1000;
+const makeSiretsQuery = (sirets: SiretDto[]): string =>
+  `(${sirets.map((siret) => `siret:${siret}`).join(" OR ")})`;
 // The documentation can be found here:
 // https://portail-api.insee.fr/catalog/all > Api Sirene Privée > Documentation
 
@@ -137,13 +144,71 @@ export class InseeSiretGateway implements SiretGateway {
     const formattedFromDate = format(fromDate, "yyyy-MM-dd");
     const formattedToDate = format(toDate, "yyyy-MM-dd");
 
-    const requestBody = queryParamsAsString({
-      q: [
+    const { establishments } = await this.#searchEstablishments(
+      [
         `dateDernierTraitementEtablissement:[${formattedFromDate} TO ${formattedToDate}]`,
-        `(${sirets.map((siret) => `siret:${siret}`).join(" OR ")})`,
+        makeSiretsQuery(sirets),
       ].join(" AND "),
+    );
+
+    return establishments.reduce(
+      (acc, establishment) => ({
+        ...acc,
+        [establishment.siret]:
+          convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
+      }),
+      {} satisfies Record<SiretDto, SiretEstablishmentDto>,
+    );
+  }
+
+  public async getInseeEstablishmentsBySirets(
+    sirets: SiretDto[],
+  ): Promise<InseeEstablishmentsBySiret> {
+    if (sirets.length === 0) return {};
+    // The API Sirene returns at most 1000 results per page and accepts at most 1000 operators per parenthesis group:
+    // https://www.insee.fr/fr/information/9019311
+    if (sirets.length > maxSiretsPerInseeEstablishmentsRequest)
+      throw new Error(
+        `Cannot request more than ${maxSiretsPerInseeEstablishmentsRequest} sirets to INSEE API at once, received ${sirets.length}.`,
+      );
+
+    const { establishments, total } = await this.#searchEstablishments(
+      makeSiretsQuery(sirets),
+    );
+    if (total > establishments.length)
+      throw new Error(
+        `INSEE API returned ${establishments.length} of the ${total} establishments found for ${sirets.length} sirets.`,
+      );
+
+    const inseeEstablishments = establishments
+      .map(convertInseeRawEstablishmentToInseeEstablishmentDto)
+      .filter(filterNotFalsy);
+
+    const keptSirets = new Set(inseeEstablishments.map(({ siret }) => siret));
+    const ignoredSirets = establishments
+      .map(({ siret }) => siret)
+      .filter((siret) => !keptSirets.has(siret));
+    if (ignoredSirets.length > 0)
+      logger.warn({
+        message: `${ignoredSirets.length} INSEE establishments ignored, missing diffusion status or commune, including: ${ignoredSirets.slice(0, maxLoggedSirets).join(", ")}`,
+      });
+
+    return Object.fromEntries(
+      inseeEstablishments.map((inseeEstablishment) => [
+        inseeEstablishment.siret,
+        inseeEstablishment,
+      ]),
+    );
+  }
+
+  async #searchEstablishments(
+    q: string,
+  ): Promise<{ establishments: InseeApiRawEstablishment[]; total: number }> {
+    const requestBody = queryParamsAsString({
+      q,
       champs: [
         "siret",
+        "statutDiffusionEtablissement",
         "denominationUniteLegale",
         "nomUniteLegale",
         "prenomUsuelUniteLegale",
@@ -152,27 +217,37 @@ export class InseeSiretGateway implements SiretGateway {
         "trancheEffectifsUniteLegale",
         "etatAdministratifUniteLegale",
         "numeroVoieEtablissement",
+        "indiceRepetitionEtablissement",
         "typeVoieEtablissement",
         "libelleVoieEtablissement",
         "codePostalEtablissement",
         "libelleCommuneEtablissement",
+        "codeCommuneEtablissement",
         "dateDebut",
         "dateFin",
         "etatAdministratifEtablissement",
+        "denominationUsuelleEtablissement",
       ].join(","),
-      nombre: 1000,
+      nombre: maxSiretsPerInseeEstablishmentsRequest,
     });
 
-    const response = await this.#httpClient.getEstablishmentUpdatedBetween({
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json",
-        Authorization: `Bearer ${(await this.#getAccessToken()).access_token}`,
-      },
-      body: requestBody,
-    });
+    const accessToken = (await this.#getAccessToken()).access_token;
+    const response = await this.#limiter.schedule(() =>
+      this.#httpClient.getEstablishmentUpdatedBetween({
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: requestBody,
+      }),
+    );
 
-    if (response.status === 404) return {};
+    if (
+      response.status === 404 &&
+      inseeNotFoundAnswerSchema.safeParse(response.body).success
+    )
+      return { establishments: [], total: 0 };
 
     if ([429, 503].includes(response.status)) {
       throw errors.siretApi.tooManyRequests({
@@ -194,14 +269,10 @@ export class InseeSiretGateway implements SiretGateway {
       );
     }
 
-    return response.body.etablissements.reduce(
-      (acc, establishment) => ({
-        ...acc,
-        [establishment.siret]:
-          convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
-      }),
-      {} satisfies Record<SiretDto, SiretEstablishmentDto>,
-    );
+    return {
+      establishments: response.body.etablissements,
+      total: response.body.header.total,
+    };
   }
 
   async #getAccessToken() {
