@@ -1,89 +1,429 @@
-type PersonNameDirection = "to-persisted" | "from-persisted";
+import type {
+  ConventionDto,
+  ConventionValidatorInputNames,
+  DiscussionDto,
+  EmailNotification,
+  EmailParamsByEmailType,
+  EstablishmentExchange,
+  Exchange,
+  Firstname,
+  Lastname,
+  PotentialBeneficiaryExchange,
+  TemplatedEmail,
+  WithOptionalFirstNameAndLastName,
+} from "shared";
+import type { DomainEvent, DomainTopic } from "../domains/core/events/events";
 
-const personNameKeys = new Set([
-  "firstName",
-  "lastName",
-  "firstname",
-  "lastname",
-]);
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
+export type PersistedOptionalPersonName = {
+  firstname?: Firstname;
+  lastname?: Lastname;
 };
 
-const hasPersonNameKey = (record: Record<string, unknown>): boolean =>
-  Object.keys(record).some((key) => personNameKeys.has(key));
-
-const isNameOnlyRecord = (record: Record<string, unknown>): boolean => {
-  const keys = Object.keys(record);
-  return keys.length > 0 && keys.every((key) => personNameKeys.has(key));
+export type PersistedConventionValidatorInputNames = {
+  agencyCounsellor?: PersistedOptionalPersonName;
+  agencyValidator?: PersistedOptionalPersonName;
 };
 
-const isEstablishmentExchange = (record: Record<string, unknown>): boolean =>
-  record.sender === "establishment" && hasPersonNameKey(record);
-
-const isCounsellorNamePayload = (record: Record<string, unknown>): boolean =>
-  "conventionId" in record &&
-  "triggeredBy" in record &&
-  !("signatories" in record) &&
-  !("convention" in record) &&
-  hasPersonNameKey(record);
-
-const shouldRenamePersonNameKeys = (record: Record<string, unknown>): boolean =>
-  isNameOnlyRecord(record) ||
-  isEstablishmentExchange(record) ||
-  isCounsellorNamePayload(record);
-
-const toPersistedNameKey = (key: string): string => {
-  if (key === "firstName") return "firstname";
-  if (key === "lastName") return "lastname";
-  return key;
+export type PersistedConventionDto = DistributiveOmit<
+  ConventionDto,
+  "validators" | "agencyReferent"
+> & {
+  validators?: PersistedConventionValidatorInputNames;
+  agencyReferent?: PersistedOptionalPersonName;
 };
 
-const fromPersistedNameKey = (key: string): string => {
-  if (key === "firstname") return "firstName";
-  if (key === "lastname") return "lastName";
-  return key;
+export type ConventionDtoFromDatabase = DistributiveOmit<
+  ConventionDto,
+  "validators"
+> & {
+  validators?: PersistedConventionValidatorInputNames | null;
 };
 
-const renameKeys = (
-  record: Record<string, unknown>,
-  renameKey: (key: string) => string,
-  mapValue: (value: unknown) => unknown,
-): Record<string, unknown> => {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(record))
-    result[renameKey(key)] = mapValue(value);
-  return result;
+type PersistedEstablishmentExchange = Omit<
+  EstablishmentExchange,
+  "firstName" | "lastName"
+> & {
+  firstname: Firstname;
+  lastname: Lastname;
 };
 
-const mapPersonNames = (
-  value: unknown,
-  direction: PersonNameDirection,
-): unknown => {
-  if (Array.isArray(value))
-    return value.map((item) => mapPersonNames(item, direction));
-  if (!isRecord(value)) return value;
+type PersistedExchange =
+  | PersistedEstablishmentExchange
+  | PotentialBeneficiaryExchange;
 
-  const renameKey =
-    direction === "to-persisted" ? toPersistedNameKey : fromPersistedNameKey;
-  const mapValue = (child: unknown): unknown =>
-    mapPersonNames(child, direction);
-
-  if (shouldRenamePersonNameKeys(value))
-    return renameKeys(value, renameKey, mapValue);
-  return renameKeys(value, (key) => key, mapValue);
+export type PersistedDiscussionDto = DistributiveOmit<
+  DiscussionDto,
+  "exchanges"
+> & {
+  exchanges: PersistedExchange[];
 };
 
-export function toPersistedPersonNames<T>(value: T): T;
-export function toPersistedPersonNames(value: unknown): unknown {
-  return mapPersonNames(value, "to-persisted");
-}
+type CounsellorNamePayload = Extract<
+  DomainEvent,
+  { topic: "ConventionCounsellorNameEdited" }
+>["payload"];
 
-export function fromPersistedPersonNames<T>(value: T): T;
-export function fromPersistedPersonNames(value: unknown): unknown {
-  return mapPersonNames(value, "from-persisted");
-}
+export type PersistedCounsellorNamePayload = Omit<
+  CounsellorNamePayload,
+  "firstName" | "lastName"
+> &
+  PersistedOptionalPersonName;
+
+const conventionInPayloadTopics = [
+  "ConventionSubmittedByBeneficiary",
+  "ConventionSubmittedAfterModification",
+  "ConventionPartiallySigned",
+  "ConventionFullySigned",
+  "ConventionModifiedAndSigned",
+  "ConventionAcceptedByCounsellor",
+  "ConventionAcceptedByValidator",
+  "ConventionTransferredToAgency",
+  "ConventionWithFinalStatusEdited",
+  "ConventionSignatureLinkManuallySent",
+  "AssessmentReminderManuallySent",
+  "AssessmentSignatureReminderManuallySent",
+  "ConventionRejected",
+  "ConventionCancelled",
+  "ConventionDeprecated",
+  "AssessmentCreated",
+] as const satisfies readonly DomainTopic[];
+
+type ConventionInPayloadTopic = (typeof conventionInPayloadTopics)[number];
+
+const discussionInPayloadTopics = [
+  "DiscussionStatusManuallyUpdated",
+  "DiscussionRejectedOnEstablishmentDeleted",
+] as const satisfies readonly DomainTopic[];
+
+type DiscussionInPayloadTopic = (typeof discussionInPayloadTopics)[number];
+
+type TranslatedTopic =
+  | "ConventionCounsellorNameEdited"
+  | ConventionInPayloadTopic
+  | DiscussionInPayloadTopic;
+
+type PersistedConventionEventPayload = DistributiveOmit<
+  Extract<DomainEvent, { topic: ConventionInPayloadTopic }>["payload"],
+  "convention"
+> & { convention: PersistedConventionDto };
+
+type PersistedDiscussionEventPayload = DistributiveOmit<
+  Extract<DomainEvent, { topic: DiscussionInPayloadTopic }>["payload"],
+  "discussion"
+> & { discussion: PersistedDiscussionDto };
+
+export type PersistedEventPayload =
+  | PersistedCounsellorNamePayload
+  | PersistedConventionEventPayload
+  | PersistedDiscussionEventPayload
+  | Exclude<DomainEvent, { topic: TranslatedTopic }>["payload"];
+
+type PersistedValidatedConventionFinalConfirmationParams = Omit<
+  EmailParamsByEmailType["VALIDATED_CONVENTION_FINAL_CONFIRMATION"],
+  "convention"
+> & {
+  convention: PersistedConventionDto;
+};
+
+type PersistedTemplatedEmailForKind<K extends TemplatedEmail["kind"]> =
+  K extends "VALIDATED_CONVENTION_FINAL_CONFIRMATION"
+    ? Omit<Extract<TemplatedEmail, { kind: K }>, "params"> & {
+        params: PersistedValidatedConventionFinalConfirmationParams;
+      }
+    : Extract<TemplatedEmail, { kind: K }>;
+
+export type PersistedTemplatedEmail = {
+  [K in TemplatedEmail["kind"]]: PersistedTemplatedEmailForKind<K>;
+}[TemplatedEmail["kind"]];
+
+export type PersistedEmailNotification = Omit<
+  EmailNotification,
+  "templatedContent"
+> & {
+  templatedContent: PersistedTemplatedEmail;
+};
+
+const isConventionInPayloadTopicName = (
+  topic: string,
+): topic is ConventionInPayloadTopic =>
+  conventionInPayloadTopics.some(
+    (conventionTopic) => conventionTopic === topic,
+  );
+
+const isDiscussionInPayloadTopicName = (
+  topic: string,
+): topic is DiscussionInPayloadTopic =>
+  discussionInPayloadTopics.some(
+    (discussionTopic) => discussionTopic === topic,
+  );
+
+const toPersistedOptionalPersonName = (
+  name: WithOptionalFirstNameAndLastName | undefined,
+): PersistedOptionalPersonName | undefined => {
+  if (!name) return;
+  return {
+    ...(name.firstName !== undefined ? { firstname: name.firstName } : {}),
+    ...(name.lastName !== undefined ? { lastname: name.lastName } : {}),
+  };
+};
+
+const fromPersistedOptionalPersonName = (
+  name: PersistedOptionalPersonName | null | undefined,
+): WithOptionalFirstNameAndLastName | undefined => {
+  if (!name) return;
+  return {
+    ...(name.firstname !== undefined ? { firstName: name.firstname } : {}),
+    ...(name.lastname !== undefined ? { lastName: name.lastname } : {}),
+  };
+};
+
+export const toPersistedValidators = (
+  validators: ConventionValidatorInputNames | undefined,
+): PersistedConventionValidatorInputNames | undefined => {
+  if (!validators) return;
+  return {
+    ...(validators.agencyCounsellor
+      ? {
+          agencyCounsellor: toPersistedOptionalPersonName(
+            validators.agencyCounsellor,
+          ),
+        }
+      : {}),
+    ...(validators.agencyValidator
+      ? {
+          agencyValidator: toPersistedOptionalPersonName(
+            validators.agencyValidator,
+          ),
+        }
+      : {}),
+  };
+};
+
+export const fromPersistedValidators = (
+  validators: PersistedConventionValidatorInputNames | null | undefined,
+): ConventionValidatorInputNames | undefined => {
+  if (!validators) return;
+  return {
+    ...(validators.agencyCounsellor
+      ? {
+          agencyCounsellor: fromPersistedOptionalPersonName(
+            validators.agencyCounsellor,
+          ),
+        }
+      : {}),
+    ...(validators.agencyValidator
+      ? {
+          agencyValidator: fromPersistedOptionalPersonName(
+            validators.agencyValidator,
+          ),
+        }
+      : {}),
+  };
+};
+
+export const conventionDtoFromDatabase = (
+  dto: ConventionDtoFromDatabase,
+): ConventionDto => {
+  const validators = fromPersistedValidators(dto.validators);
+  if (dto.internshipKind === "mini-stage-cci") return { ...dto, validators };
+  return { ...dto, validators };
+};
+
+const toPersistedConvention = (
+  convention: ConventionDto,
+): PersistedConventionDto => {
+  const persistedNames = {
+    validators: toPersistedValidators(convention.validators),
+    agencyReferent: toPersistedOptionalPersonName(convention.agencyReferent),
+  };
+  if (convention.internshipKind === "mini-stage-cci")
+    return { ...convention, ...persistedNames };
+  return { ...convention, ...persistedNames };
+};
+
+const fromPersistedConvention = (
+  convention: PersistedConventionDto,
+): ConventionDto => {
+  const restoredNames = {
+    validators: fromPersistedValidators(convention.validators),
+    agencyReferent: fromPersistedOptionalPersonName(convention.agencyReferent),
+  };
+  if (convention.internshipKind === "mini-stage-cci")
+    return { ...convention, ...restoredNames };
+  return { ...convention, ...restoredNames };
+};
+
+const toPersistedExchange = (exchange: Exchange): PersistedExchange => {
+  if (exchange.sender !== "establishment") return exchange;
+  const { firstName, lastName, ...rest } = exchange;
+  return { ...rest, firstname: firstName, lastname: lastName };
+};
+
+const fromPersistedExchange = (exchange: PersistedExchange): Exchange => {
+  if (exchange.sender !== "establishment") return exchange;
+  const { firstname, lastname, ...rest } = exchange;
+  return { ...rest, firstName: firstname, lastName: lastname };
+};
+
+const toPersistedDiscussion = (
+  discussion: DiscussionDto,
+): PersistedDiscussionDto => ({
+  ...discussion,
+  exchanges: discussion.exchanges.map(toPersistedExchange),
+});
+
+const fromPersistedDiscussion = (
+  discussion: PersistedDiscussionDto,
+): DiscussionDto => ({
+  ...discussion,
+  exchanges: discussion.exchanges.map(fromPersistedExchange),
+});
+
+const toPersistedCounsellorNamePayload = (
+  payload: CounsellorNamePayload,
+): PersistedCounsellorNamePayload => {
+  const { firstName, lastName, ...rest } = payload;
+  return {
+    ...rest,
+    ...(firstName !== undefined ? { firstname: firstName } : {}),
+    ...(lastName !== undefined ? { lastname: lastName } : {}),
+  };
+};
+
+const fromPersistedCounsellorNamePayload = (
+  payload: PersistedCounsellorNamePayload,
+): CounsellorNamePayload => {
+  const { firstname, lastname, ...rest } = payload;
+  return {
+    ...rest,
+    ...(firstname !== undefined ? { firstName: firstname } : {}),
+    ...(lastname !== undefined ? { lastName: lastname } : {}),
+  };
+};
+
+const withPersistedConvention = <T extends { convention: ConventionDto }>(
+  payload: T,
+) => ({
+  ...payload,
+  convention: toPersistedConvention(payload.convention),
+});
+
+const withRestoredConvention = <
+  T extends { convention: PersistedConventionDto },
+>(
+  payload: T,
+) => ({
+  ...payload,
+  convention: fromPersistedConvention(payload.convention),
+});
+
+const withPersistedDiscussion = <T extends { discussion: DiscussionDto }>(
+  payload: T,
+) => ({
+  ...payload,
+  discussion: toPersistedDiscussion(payload.discussion),
+});
+
+const withRestoredDiscussion = <
+  T extends { discussion: PersistedDiscussionDto },
+>(
+  payload: T,
+) => ({
+  ...payload,
+  discussion: fromPersistedDiscussion(payload.discussion),
+});
+
+const isPersistedCounsellorNamePayload = (
+  topic: string,
+  payload: PersistedEventPayload,
+): payload is PersistedCounsellorNamePayload =>
+  topic === "ConventionCounsellorNameEdited";
+
+const isPersistedConventionEventPayload = (
+  topic: string,
+  payload: PersistedEventPayload,
+): payload is PersistedConventionEventPayload =>
+  isConventionInPayloadTopicName(topic);
+
+const isPersistedDiscussionEventPayload = (
+  topic: string,
+  payload: PersistedEventPayload,
+): payload is PersistedDiscussionEventPayload =>
+  isDiscussionInPayloadTopicName(topic);
+
+export const toPersistedEventPayload = (
+  event: DomainEvent,
+): PersistedEventPayload => {
+  switch (event.topic) {
+    case "ConventionCounsellorNameEdited":
+      return toPersistedCounsellorNamePayload(event.payload);
+    case "ConventionSubmittedByBeneficiary":
+    case "ConventionSubmittedAfterModification":
+    case "ConventionPartiallySigned":
+    case "ConventionFullySigned":
+    case "ConventionModifiedAndSigned":
+    case "ConventionAcceptedByCounsellor":
+    case "ConventionAcceptedByValidator":
+    case "ConventionTransferredToAgency":
+    case "ConventionWithFinalStatusEdited":
+    case "ConventionSignatureLinkManuallySent":
+    case "AssessmentReminderManuallySent":
+    case "AssessmentSignatureReminderManuallySent":
+    case "ConventionRejected":
+    case "ConventionCancelled":
+    case "ConventionDeprecated":
+    case "AssessmentCreated":
+      return withPersistedConvention(event.payload);
+    case "DiscussionStatusManuallyUpdated":
+    case "DiscussionRejectedOnEstablishmentDeleted":
+      return withPersistedDiscussion(event.payload);
+    default:
+      return event.payload;
+  }
+};
+
+export const fromPersistedEventPayload = (
+  topic: string,
+  payload: PersistedEventPayload,
+): DomainEvent["payload"] => {
+  if (isPersistedCounsellorNamePayload(topic, payload))
+    return fromPersistedCounsellorNamePayload(payload);
+  if (isPersistedConventionEventPayload(topic, payload))
+    return withRestoredConvention(payload);
+  if (isPersistedDiscussionEventPayload(topic, payload))
+    return withRestoredDiscussion(payload);
+  return payload;
+};
+
+export const toPersistedEmailParams = (
+  templatedContent: TemplatedEmail,
+): PersistedTemplatedEmail["params"] => {
+  if (templatedContent.kind !== "VALIDATED_CONVENTION_FINAL_CONFIRMATION")
+    return templatedContent.params;
+  return {
+    ...templatedContent.params,
+    convention: toPersistedConvention(templatedContent.params.convention),
+  };
+};
+
+export const fromPersistedEmailNotification = (
+  notification: PersistedEmailNotification,
+): EmailNotification => {
+  const { templatedContent } = notification;
+  if (templatedContent.kind !== "VALIDATED_CONVENTION_FINAL_CONFIRMATION")
+    return { ...notification, templatedContent };
+  return {
+    ...notification,
+    templatedContent: {
+      ...templatedContent,
+      params: {
+        ...templatedContent.params,
+        convention: fromPersistedConvention(templatedContent.params.convention),
+      },
+    },
+  };
+};
