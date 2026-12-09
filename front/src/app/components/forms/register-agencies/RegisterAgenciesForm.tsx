@@ -299,7 +299,6 @@ const AgencyTable = ({
 }) => (
   <ResponsiveTable
     id={domElementIds.agencyDashboard.registerAgencies.table}
-    isEmptyStateDisplayed={agencies.length === 0}
     emptyState={{ title: "Aucun organisme trouvé pour votre recherche" }}
     headers={["", "Organismes"]}
     data={agencies.map((agency) => [

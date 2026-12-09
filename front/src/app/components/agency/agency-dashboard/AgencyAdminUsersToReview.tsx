@@ -147,7 +147,6 @@ export const AgencyAdminUsersToReview = () => {
           />
         )}
         <ResponsiveTable
-          isEmptyStateDisplayed={usersToReview.length === 0}
           emptyState={{ title: "Il n'y a aucune demande en cours" }}
           headers={["Utilisateur", "Organisme demandé", "Actions"]}
           data={usersToReview.map((userToReview) =>

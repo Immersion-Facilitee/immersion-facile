@@ -265,7 +265,6 @@ export const RichTable = ({
           headers={headersWithControls}
           data={tableData}
           bordered={false}
-          isEmptyStateDisplayed={isEmptyStateDisplayed}
           emptyState={emptyState}
         />
       )}

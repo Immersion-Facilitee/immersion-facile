@@ -92,7 +92,6 @@ export const ArchivedConventionListSection = () => {
       <WithFeedbackReplacer topic={feedbackTopic} level="error" />
       {archivedConventionListToReview !== null && (
         <ResponsiveTable
-          isEmptyStateDisplayed={archivedConventionListToReview.length === 0}
           emptyState={{ title: "Il n'y a aucune demande en cours" }}
           data={archivedConventionListToReview.map((request) =>
             makeArchivedConventionListLine(request, () => {

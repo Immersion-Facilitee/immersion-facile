@@ -6,14 +6,14 @@ import { useLayout } from "../../hooks";
 import { EmptyState, type EmptyStateProps } from "../empty-state";
 
 export type ResponsiveTableProps = Omit<TableProps, "fixed"> & {
-  isEmptyStateDisplayed: boolean;
   emptyState: EmptyStateProps;
 };
 
 export const ResponsiveTable = forwardRef<HTMLDivElement, ResponsiveTableProps>(
-  ({ isEmptyStateDisplayed, emptyState, ...tableProps }, ref) => {
+  ({ emptyState, ...tableProps }, ref) => {
     const { isLayoutDesktop } = useLayout();
     const { cx } = useStyles();
+    const isEmptyStateDisplayed = tableProps.data.length === 0;
     return (
       <>
         <Table

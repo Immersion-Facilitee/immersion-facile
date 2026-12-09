@@ -134,7 +134,6 @@ export const EstablishmentUsersList = () => {
 
       <ResponsiveTable
         id="establishment-users-table"
-        isEmptyStateDisplayed={data.length === 0}
         emptyState={{ title: "Aucun utilisateur trouvé" }}
         headers={headers}
         data={data}
