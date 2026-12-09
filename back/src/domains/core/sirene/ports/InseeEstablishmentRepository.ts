@@ -13,6 +13,15 @@ export interface InseeEstablishmentRepository {
     inseeEstablishments: InseeEstablishmentDto[];
     checkDate: Date;
   }): Promise<void>;
+  deleteCheckedBefore(params: {
+    sirets: SiretDto[];
+    checkDate: Date;
+  }): Promise<void>;
+  getSiretsNotCheckedSince(params: {
+    checkDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]>;
+
   getSiretsToFetchNotTriedSince(params: {
     tryDate: Date;
     limit: number;
