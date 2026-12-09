@@ -4,8 +4,10 @@ import {
   type NumberEmployeesRange,
   type SiretDto,
 } from "shared";
-import { getSiretEstablishmentFromApi } from "../domains/core/sirene/helpers/getSirenEstablishmentFromApi";
-import type { SiretGateway } from "../domains/core/sirene/ports/SiretGateway";
+import {
+  getSiretEstablishment,
+  type SiretEstablishmentDependencies,
+} from "../domains/core/sirene/helpers/getSiretEstablishment";
 
 export type NafAndNumberOfEmpolyee = {
   nafDto: NafDto;
@@ -13,12 +15,12 @@ export type NafAndNumberOfEmpolyee = {
 };
 
 export const getNafAndNumberOfEmployee = async (
-  siretGateway: SiretGateway,
+  dependencies: SiretEstablishmentDependencies,
   siret: SiretDto,
 ): Promise<NafAndNumberOfEmpolyee> => {
-  const siretEstablishment = await getSiretEstablishmentFromApi(
+  const siretEstablishment = await getSiretEstablishment(
     { siret },
-    siretGateway,
+    dependencies,
   );
 
   if (!siretEstablishment) throw errors.siretApi.notFound({ siret });

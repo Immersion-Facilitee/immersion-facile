@@ -98,6 +98,7 @@ describe("RenewConvention", () => {
               uuidGenerator,
             }),
             siretGateway: new InMemorySiretGateway(),
+            timeGateway,
           },
         }),
       },

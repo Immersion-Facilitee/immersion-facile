@@ -67,7 +67,7 @@ export const makeInsertEstablishmentAggregateFromForm = useCaseBuilder(
         });
 
       await rejectsSiretIfNotAnOpenCompany(
-        siretGateway,
+        { uow, siretGateway, timeGateway },
         formEstablishment.siret,
       );
 
@@ -78,7 +78,7 @@ export const makeInsertEstablishmentAggregateFromForm = useCaseBuilder(
         uuidGenerator,
         score: 0,
         nafAndNumberOfEmployee: await getNafAndNumberOfEmployee(
-          siretGateway,
+          { uow, siretGateway, timeGateway },
           formEstablishment.siret,
         ),
         formEstablishment: {

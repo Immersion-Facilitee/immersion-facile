@@ -1,14 +1,16 @@
-import { errors } from "shared";
-import type { SiretGateway } from "../ports/SiretGateway";
-import { getSiretEstablishmentFromApi } from "./getSirenEstablishmentFromApi";
+import { errors, type SiretDto } from "shared";
+import {
+  getSiretEstablishment,
+  type SiretEstablishmentDependencies,
+} from "./getSiretEstablishment";
 
 export const rejectsSiretIfNotAnOpenCompany = async (
-  siretGateway: SiretGateway,
-  siret: string,
-) => {
-  const siretEstablishment = await getSiretEstablishmentFromApi(
+  dependencies: SiretEstablishmentDependencies,
+  siret: SiretDto,
+): Promise<void> => {
+  const siretEstablishment = await getSiretEstablishment(
     { siret, includeClosedEstablishments: true },
-    siretGateway,
+    dependencies,
   );
   if (!siretEstablishment) throw errors.siretApi.notFound({ siret });
 

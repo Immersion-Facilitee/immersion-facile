@@ -86,6 +86,11 @@ type EstablishmentBySiret = {
 export class InMemorySiretGateway implements SiretGateway {
   public siretEstablishmentsUpdateSince: SiretEstablishmentResponseDto[] = [];
 
+  public establishmentLookups: {
+    siret: SiretDto;
+    includeClosedEstablishments: boolean;
+  }[] = [];
+
   #error: any = null;
 
   readonly #repo: EstablishmentBySiret = {
@@ -111,6 +116,7 @@ export class InMemorySiretGateway implements SiretGateway {
     siret: SiretDto,
     includeClosedEstablishments = false,
   ): Promise<SiretEstablishmentWithInseeDataDto | undefined> {
+    this.establishmentLookups.push({ siret, includeClosedEstablishments });
     try {
       if (this.#error) throw this.#error;
       if (siret === apiSirenUnexpectedError)
