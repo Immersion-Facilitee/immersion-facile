@@ -12,7 +12,7 @@
     "db:redo": "pnpm back db:redo",
     "db:seed": "pnpm back db:seed",
     "db:seed:bun": "pnpm back db:seed:bun",
-    "prepare": "if [[ -z $CI ]]; then husky install && chmod a+x .husky/pre-commit && chmod a+x .husky/pre-push; fi;",
+    "prepare": "if [ -z \"$CI\" ]; then husky install && chmod a+x .husky/pre-commit && chmod a+x .husky/pre-push; fi;",
     "generate-front-envfile": "grep 'VITE_' .env > ./front/.env",
     "check:glob": "biome check --diagnostic-level=error",
     "check:fix": "biome check --write --diagnostic-level=error .",
