@@ -1,4 +1,9 @@
-import { filterNotFalsy, type SiretDto } from "shared";
+import { subDays } from "date-fns";
+import {
+  filterNotFalsy,
+  type InseeEstablishmentDto,
+  type SiretDto,
+} from "shared";
 import { createLogger } from "../../../../utils/logger";
 import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
 import type { UnitOfWorkPerformer } from "../../unit-of-work/ports/UnitOfWorkPerformer";
@@ -25,6 +30,7 @@ export type InseeEstablishmentsDataReport = {
 
 export type UpdateInseeEstablishmentsDataReport = {
   queuedSirets: InseeEstablishmentsDataReport;
+  refreshedSirets: InseeEstablishmentsDataReport;
 };
 
 export type UpdateInseeEstablishmentsData = ReturnType<
@@ -54,6 +60,8 @@ type Deps = {
   siretGateway: SiretGateway;
   timeGateway: TimeGateway;
   maxQueuedSiretsToFetchPerRun: number;
+  maxSiretsToRefreshPerRun: number;
+  numberOfDaysAgoToCheckForInseeUpdates: number;
 };
 
 export const makeUpdateInseeEstablishmentsData = useCaseBuilder(
@@ -62,13 +70,36 @@ export const makeUpdateInseeEstablishmentsData = useCaseBuilder(
   .notTransactional()
   .withOutput<UpdateInseeEstablishmentsDataReport>()
   .withDeps<Deps>()
-  .build(async ({ deps }) => ({
-    queuedSirets: await fetchQueuedSiretsNotTriedSince(
-      deps,
-      deps.timeGateway.now(),
-      emptyReport,
-    ),
-  }));
+  .build(async ({ deps }) => {
+    const runStartDate = deps.timeGateway.now();
+    return {
+      queuedSirets: await fetchQueuedSiretsNotTriedSince(
+        deps,
+        runStartDate,
+        emptyReport,
+      ),
+      refreshedSirets: await refreshSiretsNotCheckedSince(
+        deps,
+        subDays(runStartDate, deps.numberOfDaysAgoToCheckForInseeUpdates),
+        emptyReport,
+      ),
+    };
+  });
+
+const splitBySiretFound = (
+  sirets: SiretDto[],
+  inseeEstablishmentsBySiret: InseeEstablishmentsBySiret,
+): {
+  inseeEstablishments: InseeEstablishmentDto[];
+  siretsWithoutInseeData: SiretDto[];
+} => ({
+  inseeEstablishments: sirets
+    .map((siret) => inseeEstablishmentsBySiret[siret])
+    .filter(filterNotFalsy),
+  siretsWithoutInseeData: sirets.filter(
+    (siret) => !inseeEstablishmentsBySiret[siret],
+  ),
+});
 
 const fetchQueuedSiretsNotTriedSince = async (
   deps: Deps,
@@ -134,11 +165,9 @@ const fetchQueuedSirets = async (
     };
   }
 
-  const inseeEstablishments = sirets
-    .map((siret) => fetched.inseeEstablishmentsBySiret[siret])
-    .filter(filterNotFalsy);
-  const siretsWithoutInseeData = sirets.filter(
-    (siret) => !fetched.inseeEstablishmentsBySiret[siret],
+  const { inseeEstablishments, siretsWithoutInseeData } = splitBySiretFound(
+    sirets,
+    fetched.inseeEstablishmentsBySiret,
   );
 
   await deps.uowPerformer.perform(async (uow) => {
@@ -159,6 +188,70 @@ const fetchQueuedSirets = async (
   if (siretsWithoutInseeData.length > 0)
     logger.warn({
       message: `${siretsWithoutInseeData.length} queued sirets without usable INSEE data, including: ${siretsWithoutInseeData.slice(0, maxLoggedSirets).join(", ")}`,
+    });
+
+  return {
+    requestedSirets: sirets.length,
+    savedInseeEstablishments: inseeEstablishments.length,
+    siretsWithoutInseeData: siretsWithoutInseeData.length,
+    siretsInError: 0,
+  };
+};
+
+const refreshSiretsNotCheckedSince = async (
+  deps: Deps,
+  notCheckedSince: Date,
+  report: InseeEstablishmentsDataReport,
+): Promise<InseeEstablishmentsDataReport> => {
+  const limit = Math.min(
+    maxSiretsPerInseeEstablishmentsRequest,
+    deps.maxSiretsToRefreshPerRun - report.requestedSirets,
+  );
+  if (limit <= 0) return report;
+
+  const sirets = await deps.uowPerformer.perform((uow) =>
+    uow.inseeEstablishmentRepository.getSiretsNotCheckedSince({
+      checkDate: notCheckedSince,
+      limit,
+    }),
+  );
+  if (sirets.length === 0) return report;
+
+  const updatedReport = addReports(
+    report,
+    await refreshSirets(deps, sirets, notCheckedSince),
+  );
+
+  return sirets.length < limit
+    ? updatedReport
+    : refreshSiretsNotCheckedSince(deps, notCheckedSince, updatedReport);
+};
+
+const refreshSirets = async (
+  deps: Deps,
+  sirets: SiretDto[],
+  notCheckedSince: Date,
+): Promise<InseeEstablishmentsDataReport> => {
+  const { inseeEstablishments, siretsWithoutInseeData } = splitBySiretFound(
+    sirets,
+    await deps.siretGateway.getInseeEstablishmentsBySirets(sirets),
+  );
+  const checkDate = deps.timeGateway.now();
+
+  await deps.uowPerformer.perform(async (uow) => {
+    await uow.inseeEstablishmentRepository.save({
+      inseeEstablishments,
+      checkDate,
+    });
+    await uow.inseeEstablishmentRepository.deleteCheckedBefore({
+      sirets: siretsWithoutInseeData,
+      checkDate: notCheckedSince,
+    });
+  });
+
+  if (siretsWithoutInseeData.length > 0)
+    logger.warn({
+      message: `${siretsWithoutInseeData.length} refreshed sirets without usable INSEE data anymore, including: ${siretsWithoutInseeData.slice(0, maxLoggedSirets).join(", ")}`,
     });
 
   return {

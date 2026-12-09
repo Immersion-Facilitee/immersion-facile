@@ -75,8 +75,11 @@ export const triggerUpdateInseeEstablishmentsDataScript = ({
     name: "update-insee-establishments-data",
     config,
     script: () => makeUpdateInseeEstablishmentsDataUseCase().execute(),
-    handleResults: ({ queuedSirets }: UpdateInseeEstablishmentsDataReport) =>
-      `Queued sirets: ${formatReport(queuedSirets)}`,
+    handleResults: ({
+      queuedSirets,
+      refreshedSirets,
+    }: UpdateInseeEstablishmentsDataReport) =>
+      `Queued sirets: ${formatReport(queuedSirets)}. Refreshed sirets: ${formatReport(refreshedSirets)}`,
     logger,
     exitOnFinish,
   });
