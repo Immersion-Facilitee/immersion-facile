@@ -186,6 +186,19 @@ export const DiscussionList = ({ viewer }: { viewer: ExchangeRole }) => {
                 statusOptions={statusOptions}
                 dateOptions={dateOptions}
                 pagination={pagination}
+                onResetFilters={() => {
+                  setTempFilters(defaultFilters);
+                  dispatch(
+                    discussionSlice.actions.fetchDiscussionListRequested({
+                      jwt: connectedUserJwt,
+                      filters: {
+                        ...initialDiscussionsWithPagination.filters,
+                        userRole: viewer,
+                      },
+                      feedbackTopic: "establishment-dashboard-discussion-list",
+                    }),
+                  );
+                }}
               />
             ),
           )
@@ -250,6 +263,7 @@ const EstablishmentDiscussionTable = ({
   tempFilters,
   statusOptions,
   dateOptions,
+  onResetFilters,
 }: {
   discussions: DiscussionInList[];
   filters: FlatGetPaginatedDiscussionsParamsWithStatusesAsArray;
@@ -259,6 +273,7 @@ const EstablishmentDiscussionTable = ({
   tempFilters: FlatGetPaginatedDiscussionsParamsWithStatusesAsArray;
   statusOptions: CheckboxProps["options"];
   dateOptions: RadioButtonsProps["options"];
+  onResetFilters: () => void;
 }) => {
   const dispatch = useDispatch();
   const filtersAreEmpty = equals(
@@ -408,6 +423,7 @@ const EstablishmentDiscussionTable = ({
             }),
           );
         },
+        onReset: onResetFilters,
       }}
       searchBar={{
         clearSearchButtonId:
