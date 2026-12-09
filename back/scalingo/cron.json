@@ -33,6 +33,10 @@
       "size": "M"
     },
     {
+      "command": "30 3 * * * pnpm back run trigger-update-insee-establishments-data",
+      "size": "M"
+    },
+    {
       "command": "0 4 * * * pnpm back run trigger-delete-old-events",
       "size": "M"
     },

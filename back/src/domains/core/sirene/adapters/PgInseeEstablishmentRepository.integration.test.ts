@@ -1,3 +1,4 @@
+import { subDays } from "date-fns";
 import type { Pool } from "pg";
 import {
   expectToEqual,
@@ -46,6 +47,7 @@ describe("PgInseeEstablishmentRepository", () => {
   beforeEach(async () => {
     repository = new PgInseeEstablishmentRepository(db);
     await db.deleteFrom("insee_establishments_data").execute();
+    await db.deleteFrom("insee_establishments_to_fetch").execute();
   });
 
   afterAll(async () => {
@@ -200,6 +202,148 @@ describe("PgInseeEstablishmentRepository", () => {
           isOpen: false,
         }),
         lastInseeCheckDate: checkDate,
+      });
+    });
+  });
+
+  describe("sirets to fetch", () => {
+    const tryDate = new Date("2026-11-30T03:00:00.000Z");
+    const yesterday = subDays(tryDate, 1);
+    const twoDaysAgo = subDays(tryDate, 2);
+
+    const getStoredSiretsToFetch = () =>
+      db
+        .selectFrom("insee_establishments_to_fetch")
+        .selectAll()
+        .orderBy("siret")
+        .execute();
+
+    describe("getSiretsToFetchNotTriedSince", () => {
+      beforeEach(async () => {
+        await db
+          .insertInto("insee_establishments_to_fetch")
+          .values([
+            {
+              siret: "10000000000001",
+              last_try_date: yesterday,
+              last_batch_error: "error",
+            },
+            {
+              siret: "10000000000002",
+              last_try_date: null,
+              last_batch_error: null,
+            },
+            {
+              siret: "10000000000003",
+              last_try_date: tryDate,
+              last_batch_error: "error",
+            },
+            {
+              siret: "10000000000004",
+              last_try_date: twoDaysAgo,
+              last_batch_error: "error",
+            },
+            {
+              siret: "10000000000000",
+              last_try_date: null,
+              last_batch_error: null,
+            },
+          ])
+          .execute();
+      });
+
+      it("returns the sirets never tried first, then the oldest tries, excluding those tried since the given date", async () => {
+        expectToEqual(
+          await repository.getSiretsToFetchNotTriedSince({
+            tryDate: tryDate,
+            limit: 10,
+          }),
+          [
+            "10000000000000",
+            "10000000000002",
+            "10000000000004",
+            "10000000000001",
+          ],
+        );
+      });
+
+      it("returns at most the given limit", async () => {
+        expectToEqual(
+          await repository.getSiretsToFetchNotTriedSince({
+            tryDate: tryDate,
+            limit: 3,
+          }),
+          ["10000000000000", "10000000000002", "10000000000004"],
+        );
+      });
+    });
+
+    describe("deleteSiretsToFetch and markSiretsToFetchAsFailed", () => {
+      beforeEach(async () => {
+        await db
+          .insertInto("insee_establishments_to_fetch")
+          .values(
+            ["10000000000001", "10000000000002", "10000000000003"].map(
+              (siret) => ({
+                siret,
+                last_try_date: null,
+                last_batch_error: null,
+              }),
+            ),
+          )
+          .execute();
+      });
+
+      it("deletes the given sirets only", async () => {
+        await repository.deleteSiretsToFetch([
+          "10000000000001",
+          "10000000000003",
+        ]);
+        await repository.deleteSiretsToFetch([]);
+
+        expectToEqual(await getStoredSiretsToFetch(), [
+          {
+            siret: "10000000000002",
+            last_try_date: null,
+            last_batch_error: null,
+          },
+        ]);
+      });
+
+      it("records the try date and the batch error of the given sirets only", async () => {
+        await repository.markSiretsToFetchAsFailed({
+          sirets: ["10000000000001", "10000000000002"],
+          tryDate: yesterday,
+          batchError: "first error",
+        });
+        await repository.markSiretsToFetchAsFailed({
+          sirets: ["10000000000002"],
+          tryDate: tryDate,
+          batchError: "second error",
+        });
+        await repository.markSiretsToFetchAsFailed({
+          sirets: [],
+          tryDate: tryDate,
+          batchError: "ignored",
+        });
+
+        expectToEqual(await getStoredSiretsToFetch(), [
+          {
+            siret: "10000000000001",
+            last_try_date: yesterday,
+            last_batch_error: "first error",
+          },
+          {
+            siret: "10000000000002",
+            last_try_date: tryDate,
+            last_batch_error: "second error",
+          },
+          {
+            siret: "10000000000003",
+            last_try_date: null,
+            last_batch_error: null,
+          },
+        ]);
       });
     });
   });
