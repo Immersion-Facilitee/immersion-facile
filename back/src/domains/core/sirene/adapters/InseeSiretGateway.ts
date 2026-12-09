@@ -3,6 +3,7 @@ import { format, formatISO } from "date-fns";
 import {
   errors,
   filterNotFalsy,
+  type InseeEstablishmentDto,
   type NafDto,
   type OmitFromExistingKeys,
   queryParamsAsString,
@@ -19,13 +20,18 @@ import type { TimeGateway } from "../../time-gateway/ports/TimeGateway";
 import type {
   EstablishmentsFromSiretApi,
   SiretEstablishmentResponseDto,
+  SiretEstablishmentWithInseeDataDto,
   SiretGateway,
 } from "../ports/SiretGateway";
 import {
   type InseeExternalRoutes,
   inseeExternalRoutes,
 } from "./InseeSiretGateway.routes";
-import { getNumberEmployeesRangeByTefenCode } from "./SiretGateway.common";
+import {
+  getDepartmentCodeFromCommuneInseeCode,
+  getDiffusionStatusFromSireneCode,
+  getNumberEmployeesRangeByTefenCode,
+} from "./SiretGateway.common";
 
 const logger = createLogger(__filename);
 
@@ -80,7 +86,7 @@ export class InseeSiretGateway implements SiretGateway {
   public async getEstablishmentBySiret(
     siret: SiretDto,
     includeClosedEstablishments = false,
-  ): Promise<SiretEstablishmentResponseDto | undefined> {
+  ): Promise<SiretEstablishmentWithInseeDataDto | undefined> {
     return this.#retryStrategy.apply(async () => {
       const response = await this.#limiter.schedule(async () =>
         this.#httpClient.getEstablishmentBySiret({
@@ -101,9 +107,12 @@ export class InseeSiretGateway implements SiretGateway {
       if (response.status === 200) {
         const establishment = response.body.etablissements.at(0);
         if (!establishment) return;
-        return convertSirenRawEstablishmentToSirenEstablishmentDto(
-          establishment,
-        );
+        const inseeEstablishment =
+          convertInseeRawEstablishmentToInseeEstablishmentDto(establishment);
+        return {
+          ...convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
+          ...(inseeEstablishment ? { inseeEstablishment } : {}),
+        };
       }
 
       if ([429, 503].includes(response.status)) {
@@ -259,6 +268,7 @@ type InseePeriodeEtablissment = Partial<{
   dateFin: string | null;
   dateDebut: string | null;
   etatAdministratifEtablissement: "A" | "F";
+  denominationUsuelleEtablissement: string | null;
 }>;
 
 type InseePeriodeEtablissmentWithDateFin = OmitFromExistingKeys<
@@ -270,6 +280,7 @@ type InseePeriodeEtablissmentWithDateFin = OmitFromExistingKeys<
 
 export type InseeApiRawEstablishment = {
   siret: string;
+  statutDiffusionEtablissement?: string;
   uniteLegale: Partial<{
     denominationUniteLegale?: string;
     nomUniteLegale?: string;
@@ -281,10 +292,12 @@ export type InseeApiRawEstablishment = {
   }>;
   adresseEtablissement: Partial<{
     numeroVoieEtablissement?: string;
+    indiceRepetitionEtablissement?: string;
     typeVoieEtablissement?: string;
     libelleVoieEtablissement?: string;
     codePostalEtablissement?: string;
     libelleCommuneEtablissement?: string;
+    codeCommuneEtablissement?: string;
   }>;
   periodesEtablissement: Array<InseePeriodeEtablissment>;
 };
@@ -312,6 +325,81 @@ export const convertSirenRawEstablishmentToSirenEstablishmentDto = (
   ),
   isOpen: getIsActive(siretEstablishment),
 });
+
+export const convertInseeRawEstablishmentToInseeEstablishmentDto = (
+  inseeEstablishment: InseeApiRawEstablishment,
+): InseeEstablishmentDto | undefined => {
+  const { adresseEtablissement, uniteLegale } = inseeEstablishment;
+  const diffusionStatus = getDiffusionStatusFromSireneCode(
+    inseeEstablishment.statutDiffusionEtablissement,
+  );
+  const postcode =
+    getDiffusedValue(adresseEtablissement.codePostalEtablissement) ?? "";
+  const city = getDiffusedValue(
+    adresseEtablissement.libelleCommuneEtablissement,
+  );
+  const communeInseeCode = getDiffusedValue(
+    adresseEtablissement.codeCommuneEtablissement,
+  );
+  const businessName = getBusinessName({
+    ...inseeEstablishment,
+    uniteLegale: {
+      ...uniteLegale,
+      denominationUniteLegale: getDiffusedValue(
+        uniteLegale.denominationUniteLegale,
+      ),
+      nomUniteLegale: getDiffusedValue(uniteLegale.nomUniteLegale),
+      prenomUsuelUniteLegale: getDiffusedValue(
+        uniteLegale.prenomUsuelUniteLegale,
+      ),
+    },
+  });
+  if (!diffusionStatus || !city || !communeInseeCode) return;
+
+  const commercialName = getDiffusedValue(
+    inseeEstablishment.periodesEtablissement.find(
+      ({ dateFin }) => dateFin === null,
+    )?.denominationUsuelleEtablissement ?? undefined,
+  );
+
+  return {
+    siret: inseeEstablishment.siret,
+    businessName,
+    ...(commercialName?.trim() ? { commercialName } : {}),
+    address: {
+      streetNumberAndAddress: [
+        [
+          adresseEtablissement.numeroVoieEtablissement,
+          adresseEtablissement.indiceRepetitionEtablissement,
+        ]
+          .map(getDiffusedValue)
+          .filter(filterNotFalsy)
+          .join(""),
+        adresseEtablissement.typeVoieEtablissement,
+        adresseEtablissement.libelleVoieEtablissement,
+      ]
+        .map(getDiffusedValue)
+        .filter(filterNotFalsy)
+        .join(" "),
+      postcode,
+      city,
+      departmentCode: getDepartmentCodeFromCommuneInseeCode(communeInseeCode),
+    },
+    communeInseeCode,
+    diffusionStatus,
+    isOpen: getIsActive(inseeEstablishment),
+    nafDto: getNafAndNomenclature(inseeEstablishment),
+    numberEmployeesRange: getNumberEmployeesRangeByTefenCode(
+      uniteLegale.trancheEffectifsUniteLegale,
+    ),
+  };
+};
+
+// Data of partially diffusible establishments can be replaced by "[ND]": https://www.sirene.fr/static-resources/documentation/v_sommaire_311.htm
+const nonDiffusedValue = "[ND]";
+
+const getDiffusedValue = (value: string | undefined): string | undefined =>
+  value === nonDiffusedValue ? undefined : value;
 
 const getBusinessName = ({ uniteLegale }: InseeApiRawEstablishment): string => {
   const denomination = uniteLegale.denominationUniteLegale;

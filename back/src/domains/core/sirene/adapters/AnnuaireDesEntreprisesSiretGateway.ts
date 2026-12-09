@@ -1,13 +1,16 @@
 import Bottleneck from "bottleneck";
 import {
+  type InseeEstablishmentDto,
   ONE_SECOND_MS,
   type SiretDto,
   type SiretEstablishmentDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
+import { createLogger } from "../../../../utils/logger";
 import type { WithCache } from "../../caching-gateway/port/WithCache";
 import type {
   SiretEstablishmentResponseDto,
+  SiretEstablishmentWithInseeDataDto,
   SiretGateway,
 } from "../ports/SiretGateway";
 import type {
@@ -15,7 +18,13 @@ import type {
   AnnuaireDesEntreprisesSiretRoutes,
 } from "./AnnuaireDesEntreprisesSiretGateway.routes";
 import { annuaireDesEntreprisesSiretRoutes } from "./AnnuaireDesEntreprisesSiretGateway.routes";
-import { getNumberEmployeesRangeByTefenCode } from "./SiretGateway.common";
+import {
+  getDepartmentCodeFromCommuneInseeCode,
+  getDiffusionStatusFromSireneCode,
+  getNumberEmployeesRangeByTefenCode,
+} from "./SiretGateway.common";
+
+const logger = createLogger(__filename);
 
 const adeMaxQueryPerSeconds = 7;
 export const nonDiffusibleEstablishmentName = "NON-DIFFUSIBLE";
@@ -46,7 +55,7 @@ export class AnnuaireDesEntreprisesSiretGateway implements SiretGateway {
   public async getEstablishmentBySiret(
     siret: SiretDto,
     includeClosedEstablishments = false,
-  ): Promise<SiretEstablishmentResponseDto | undefined> {
+  ): Promise<SiretEstablishmentWithInseeDataDto | undefined> {
     return this.#withCache({
       getCacheKey: (siret) =>
         `ade_siret_${siret}_${includeClosedEstablishments}`,
@@ -63,7 +72,7 @@ export class AnnuaireDesEntreprisesSiretGateway implements SiretGateway {
   async #fetchEstablishmentBySiret(
     siret: SiretDto,
     includeClosedEstablishments: boolean,
-  ): Promise<SiretEstablishmentResponseDto | undefined> {
+  ): Promise<SiretEstablishmentWithInseeDataDto | undefined> {
     // https://api.gouv.fr/les-api/api-recherche-entreprises
     return this.#limiter
       .schedule(async () =>
@@ -76,7 +85,10 @@ export class AnnuaireDesEntreprisesSiretGateway implements SiretGateway {
       )
       .then((response) => {
         if (response.status !== 200)
-          return this.#fallbackGateway.getEstablishmentBySiret(siret);
+          return this.#fallbackGateway.getEstablishmentBySiret(
+            siret,
+            includeClosedEstablishments,
+          );
 
         const result = response.body.results.at(0);
         if (!result) return;
@@ -90,12 +102,31 @@ export class AnnuaireDesEntreprisesSiretGateway implements SiretGateway {
             .toUpperCase()
             .includes(nonDiffusibleEstablishmentName)
         ) {
-          return this.#fallbackGateway.getEstablishmentBySiret(siret);
+          return this.#fallbackGateway.getEstablishmentBySiret(
+            siret,
+            includeClosedEstablishments,
+          );
         }
-        if (includeClosedEstablishments) return formattedResult;
-        if (formattedResult.isOpen) return formattedResult;
+        if (!includeClosedEstablishments && !formattedResult.isOpen) return;
+        const inseeEstablishment =
+          convertAdeEstablishmentToInseeEstablishmentDto(result);
+        if (!inseeEstablishment)
+          logger.warn({
+            siret,
+            message:
+              "Annuaire des entreprises establishment without usable sirene data",
+          });
+        return {
+          ...formattedResult,
+          ...(inseeEstablishment ? { inseeEstablishment } : {}),
+        };
       })
-      .catch((_) => this.#fallbackGateway.getEstablishmentBySiret(siret));
+      .catch((_) =>
+        this.#fallbackGateway.getEstablishmentBySiret(
+          siret,
+          includeClosedEstablishments,
+        ),
+      );
   }
 
   public getEstablishmentUpdatedBetween(): Promise<
@@ -129,3 +160,64 @@ export const convertAdeEstablishmentToSirenEstablishmentDto = (
   isOpen:
     adeEstablishment.matching_etablissements[0].etat_administratif === "A",
 });
+
+const getStreetNumberAndAddress = (
+  address: string,
+  postcodeAndCity: string,
+): string | undefined => {
+  if (address === postcodeAndCity) return "";
+  if (address.endsWith(` ${postcodeAndCity}`))
+    return address.slice(0, -postcodeAndCity.length - 1);
+};
+
+const isNonDiffused = (value: string | null | undefined): boolean =>
+  value?.toUpperCase().includes(nonDiffusibleEstablishmentName) ?? false;
+
+export const convertAdeEstablishmentToInseeEstablishmentDto = (
+  adeEstablishment: AnnuaireDesEntreprisesSiretEstablishment,
+): InseeEstablishmentDto | undefined => {
+  const {
+    adresse,
+    code_postal: postcode,
+    libelle_commune: city,
+    commune: communeInseeCode,
+    nom_commercial: commercialName,
+    statut_diffusion_etablissement,
+  } = adeEstablishment.matching_etablissements[0];
+  const diffusionStatus = getDiffusionStatusFromSireneCode(
+    statut_diffusion_etablissement,
+  );
+  if (!city || !communeInseeCode || !diffusionStatus) return;
+  if (isNonDiffused(city) || isNonDiffused(communeInseeCode)) return;
+
+  const streetNumberAndAddress = isNonDiffused(adresse)
+    ? ""
+    : postcode
+      ? getStreetNumberAndAddress(adresse, `${postcode} ${city}`)
+      : undefined;
+  if (streetNumberAndAddress === undefined) return;
+
+  const { siret, isOpen, nafDto, numberEmployeesRange } =
+    convertAdeEstablishmentToSirenEstablishmentDto(adeEstablishment);
+
+  return {
+    siret,
+    businessName: isNonDiffused(adeEstablishment.nom_complet)
+      ? ""
+      : adeEstablishment.nom_complet,
+    ...(commercialName?.trim() && !isNonDiffused(commercialName)
+      ? { commercialName }
+      : {}),
+    address: {
+      streetNumberAndAddress,
+      postcode: postcode && !isNonDiffused(postcode) ? postcode : "",
+      city,
+      departmentCode: getDepartmentCodeFromCommuneInseeCode(communeInseeCode),
+    },
+    communeInseeCode,
+    diffusionStatus,
+    isOpen,
+    ...(nafDto ? { nafDto } : {}),
+    numberEmployeesRange,
+  };
+};
