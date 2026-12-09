@@ -17,7 +17,7 @@ import {
   falsyToNull,
   type KyselyDb,
 } from "../../../config/pg/kysely/kyselyUtils";
-import { toPersistedPersonNames } from "../../../utils/persistedPersonName";
+import { toPersistedValidators } from "../../../utils/persistedPersonName";
 import { getOrCreatePhoneIds } from "../../core/phone-number/adapters/pgPhoneHelper";
 import type { ConventionRepository } from "../ports/ConventionRepository";
 import { getConventionDtoById } from "./pgConventionSql";
@@ -180,7 +180,7 @@ export class PgConventionRepository implements ConventionRepository {
         status_justification: statusJustification,
         renewed_from: renewed?.from,
         renewed_justification: renewed?.justification,
-        validators: sql`${toPersistedPersonNames(convention.validators)}`,
+        validators: sql`${toPersistedValidators(convention.validators)}`,
         acquisition_campaign: convention.acquisitionCampaign,
         acquisition_keyword: convention.acquisitionKeyword,
         acquisition_medium: convention.acquisitionMedium,
@@ -639,7 +639,7 @@ export class PgConventionRepository implements ConventionRepository {
         beneficiary_current_employer_id,
         beneficiary_representative_id,
         business_advantages: convention.businessAdvantages,
-        validators: sql`${toPersistedPersonNames(convention.validators)}`,
+        validators: sql`${toPersistedValidators(convention.validators)}`,
         establishment_number_employees:
           convention.establishmentNumberEmployeesRange,
       })

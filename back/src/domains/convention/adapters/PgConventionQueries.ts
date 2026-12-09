@@ -42,7 +42,10 @@ import {
 } from "../../../config/pg/kysely/kyselyUtils";
 import type { Database } from "../../../config/pg/kysely/model/database";
 import { createLogger } from "../../../utils/logger";
-import { fromPersistedPersonNames } from "../../../utils/persistedPersonName";
+import {
+  type ConventionDtoFromDatabase,
+  conventionDtoFromDatabase,
+} from "../../../utils/persistedPersonName";
 import {
   broadcastToFtConsumerName,
   broadcastToPartnersServiceName,
@@ -1293,17 +1296,14 @@ const addDateFilters =
     );
 
 export const validateConventionResults = (
-  pgResults: { dto: unknown }[],
+  pgResults: { dto: ConventionDtoFromDatabase }[],
 ): ConventionDto[] =>
   pgResults.map((pgResult) =>
     validateAndParseZodSchema({
       schemaName: "conventionSchema",
       inputSchema: conventionSchema,
-      schemaParsingInput: fromPersistedPersonNames(pgResult.dto),
-      id:
-        pgResult.dto && typeof pgResult.dto === "object" && "id" in pgResult.dto
-          ? (pgResult.dto.id as string)
-          : undefined,
+      schemaParsingInput: conventionDtoFromDatabase(pgResult.dto),
+      id: pgResult.dto.id,
       logger,
     }),
   );
