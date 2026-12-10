@@ -105,16 +105,19 @@ describe("GetOtpSession", () => {
 
       it("throws unauthorized if the conventionId does not match the session", async () => {
         uow.otpSessionRepository.otpSessions = [otpSession];
-
+        const inputConventionId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
         await expectPromiseToFailWithError(
           getOtpSession.execute(
             {
               ...getOtpSessionQuery,
-              conventionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              conventionId: inputConventionId,
             },
             otpSessionPayload,
           ),
-          errors.otpSession.unauthorized(),
+          errors.otpSession.conventionMismatch({
+            sessionConventionId: otpSession.subject.conventionId,
+            inputConventionId,
+          }),
         );
       });
 
@@ -133,7 +136,10 @@ describe("GetOtpSession", () => {
 
           await expectPromiseToFailWithError(
             getOtpSession.execute(getOtpSessionQuery, otpSessionPayload),
-            errors.otpSession.unauthorized(),
+            errors.otpSession.purposeMismatch({
+              sessionPurpose,
+              inputPurpose: purpose,
+            }),
           );
         },
       );

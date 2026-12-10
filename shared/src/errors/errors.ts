@@ -13,7 +13,11 @@ import type {
 } from "../apiConsumer/ApiConsumer";
 import type { AssessmentMode } from "../assessment/assessment.dto";
 import { authExpiredMessage, type OAuthState } from "../auth/auth.dto";
-import type { OtpChallengeId } from "../auth/otpChallenge/otpChallenge.dto";
+import {
+  type OtpChallengeId,
+  type OtpChallengePurpose,
+  otpPurposeLabelByPurposeKey,
+} from "../auth/otpChallenge/otpChallenge.dto";
 import type { OtpSessionId } from "../auth/otpSession/otpSession.dto";
 import type {
   ConventionDto,
@@ -83,6 +87,26 @@ export const errors = {
     notFound: (id: OtpSessionId) =>
       new NotFoundError(`La session OTP ${id} n'existe pas.`),
     unauthorized: () => new UnauthorizedError(),
+    purposeMismatch: ({
+      sessionPurpose,
+      inputPurpose,
+    }: {
+      sessionPurpose: OtpChallengePurpose;
+      inputPurpose: OtpChallengePurpose;
+    }) =>
+      new ForbiddenError(
+        `Vous n'avez pas le droit de ${otpPurposeLabelByPurposeKey[inputPurpose]}. Votre accès vous permet seulement de ${otpPurposeLabelByPurposeKey[sessionPurpose]}`,
+      ),
+    conventionMismatch: ({
+      sessionConventionId,
+      inputConventionId,
+    }: {
+      sessionConventionId: ConventionId;
+      inputConventionId: ConventionId;
+    }) =>
+      new ForbiddenError(
+        `Vous n'avez pas accès à la convention ${inputConventionId} avec cet accès, seulement à la convention ${sessionConventionId}`,
+      ),
   },
   otpChallenge: {
     alreadyExists: (id: OtpChallengeId) =>
