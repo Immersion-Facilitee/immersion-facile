@@ -374,10 +374,9 @@ export const CreateDiscussionForm = ({
             <>
               Nous vous invitons à partager uniquement les informations utiles à
               la compréhension de votre parcours. Évitez d'inclure des
-              informations trop personnelles (comme vos opinions philosophiques,
-              syndicales, politiques ou des éléments liés à votre vie sexuelle).
-              Ces données sensibles ne sont pas nécessaires et nous souhaitons
-              les protéger.
+              informations relatives à votre vie privée ou des données sensibles
+              (opinion politique, conviction religieuse ou philosophique,
+              appartenance syndicale, données de santé, etc.).
             </>
           }
         />
