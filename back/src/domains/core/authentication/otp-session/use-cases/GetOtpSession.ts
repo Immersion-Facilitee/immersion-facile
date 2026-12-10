@@ -34,7 +34,10 @@ export const makeGetOtpSession = useCaseBuilder("GetOtpSession")
       });
 
       if (otpSession.purpose !== inputParams.purpose)
-        throw errors.otpSession.unauthorized();
+        throw errors.otpSession.purposeMismatch({
+          sessionPurpose: otpSession.purpose,
+          inputPurpose: inputParams.purpose,
+        });
 
       return match(otpSession)
         .with(
@@ -45,7 +48,10 @@ export const makeGetOtpSession = useCaseBuilder("GetOtpSession")
             const { conventionId, role, emailHash } = subject;
 
             if (conventionId !== inputParams.conventionId)
-              throw errors.otpSession.unauthorized();
+              throw errors.otpSession.conventionMismatch({
+                sessionConventionId: conventionId,
+                inputConventionId: inputParams.conventionId,
+              });
 
             const convention =
               await uow.conventionRepository.getById(conventionId);

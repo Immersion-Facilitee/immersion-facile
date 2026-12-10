@@ -69,3 +69,10 @@ export type IsConnectedUserOtpRecipientQueryParams = Pick<
 export type ConnectedUserOtpRecipientCheck = {
   isRecipient: boolean;
 };
+
+export const otpPurposeLabelByPurposeKey: Record<OtpChallengePurpose, string> =
+  {
+    accessAssessment: "accéder à un bilan",
+    manageConvention: "signer une convention",
+    fillAssessment: "remplir un bilan",
+  };

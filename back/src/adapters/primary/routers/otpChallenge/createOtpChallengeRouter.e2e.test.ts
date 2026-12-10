@@ -736,7 +736,7 @@ describe("otp challenge router", () => {
 
       for (const { conventionId, expectedStatus } of [
         { conventionId: otherConvention.id, expectedStatus: 200 },
-        { conventionId: convention.id, expectedStatus: 401 },
+        { conventionId: convention.id, expectedStatus: 403 },
       ]) {
         const response = await request
           .get(otpChallengeRoutes.getOtpSession.url)
@@ -928,7 +928,7 @@ describe("otp challenge router", () => {
       );
     });
 
-    it("401 - conventionId does not match session", async () => {
+    it("403 - conventionId does not match session", async () => {
       const otherConventionId: ConventionId =
         "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
@@ -945,10 +945,13 @@ describe("otp challenge router", () => {
       expectHttpResponseToEqual(
         { status, body, headers: {} },
         {
-          status: 401,
+          status: 403,
           body: {
-            status: 401,
-            message: errors.otpSession.unauthorized().message,
+            status: 403,
+            message: errors.otpSession.conventionMismatch({
+              inputConventionId: otherConventionId,
+              sessionConventionId: otpSession.subject.conventionId,
+            }).message,
           },
         },
       );
