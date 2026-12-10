@@ -1,4 +1,5 @@
 import { fr } from "@codegouvfr/react-dsfr";
+import DOMPurify from "dompurify";
 import type { ReactNode } from "react";
 import { ContentCard } from "react-design-system";
 import {
@@ -8,6 +9,7 @@ import {
   type OfferDto,
 } from "shared";
 import { searchResultContent } from "src/app/contents/search/content";
+import { addLineBreakOnNewLines } from "src/app/utils/html.utils";
 import { useStyles } from "tss-react/dsfr";
 import type { SearchResultDomIds } from "./searchResult.helpers";
 
@@ -72,7 +74,14 @@ export const SearchResultJob = ({
       <h3 className={fr.cx("fr-text--md", "fr-mb-1w")}>
         {searchResultContent.job.immersionActivitiesTitle}
       </h3>
-      <p className={fr.cx("fr-mb-0")}>{immersionActivities}</p>
+      <p
+        className={fr.cx("fr-mb-0")}
+        dangerouslySetInnerHTML={{
+          __html: DOMPurify.sanitize(
+            addLineBreakOnNewLines(immersionActivities),
+          ),
+        }}
+      />
     </>
   ) : null;
 
