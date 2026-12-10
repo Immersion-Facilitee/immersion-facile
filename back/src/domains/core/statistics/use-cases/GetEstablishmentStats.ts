@@ -14,6 +14,8 @@ export type EstablishmentStat = {
   numberOfConventions: number;
   isReferenced: boolean;
   referencedAt: DateString | null;
+  lastConventionSubmittedAt: DateString | null;
+  lastMessageSentAt: DateString | null;
 };
 
 export type GetEstablishmentStats = ReturnType<

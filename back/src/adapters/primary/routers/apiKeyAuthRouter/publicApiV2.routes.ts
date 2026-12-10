@@ -56,6 +56,8 @@ const establishmentStatSchema: ZodSchemaWithInputMatchingOutput<EstablishmentSta
     numberOfConventions: z.number(),
     isReferenced: z.boolean(),
     referencedAt: makeDateStringSchema(),
+    lastConventionSubmittedAt: makeDateStringSchema().nullable(),
+    lastMessageSentAt: makeDateStringSchema().nullable(),
   });
 
 const paginatedEstablishmentStatsSchema = createPaginatedSchema(
@@ -74,6 +76,19 @@ export const publicApiV2StatisticsRoutes = defineRoutes({
       400: httpErrorSchema,
       401: httpErrorSchema,
       403: httpErrorSchema,
+      429: httpErrorSchema,
+    },
+  }),
+  getEstablishmentStatBySiret: defineRoute({
+    method: "get",
+    url: "/v2/statistics/establishments/:siret",
+    ...withAuthorizationHeaders,
+    responses: {
+      200: establishmentStatSchema,
+      400: httpErrorSchema,
+      401: httpErrorSchema,
+      403: httpErrorSchema,
+      404: httpErrorSchema,
       429: httpErrorSchema,
     },
   }),
