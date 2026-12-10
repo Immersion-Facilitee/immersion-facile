@@ -1,4 +1,4 @@
-import { filter, map, switchMap } from "rxjs";
+import { exhaustMap, filter, map, switchMap } from "rxjs";
 import { otpChallengeSlice } from "src/core-logic/domain/otpChallenge/otpChallenge.slice";
 import { catchEpicError } from "src/core-logic/storeConfig/catchEpicError";
 import type {
@@ -71,7 +71,7 @@ const verifyOtpChallengeEpic: OtpChallengeEpic = (
 ) =>
   action$.pipe(
     filter(otpChallengeSlice.actions.otpChallengeVerificationRequested.match),
-    switchMap((action) =>
+    exhaustMap((action) =>
       otpChallengeGateway
         .verifyOtpChallenge$(
           { otpCode: action.payload.otpCode },

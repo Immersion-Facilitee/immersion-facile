@@ -15,6 +15,7 @@ export class TestOtpChallengeGateway implements OtpChallengeGateway {
   public maskedOtpRecipientResponse$ = new Subject<MaskedOtpRecipients>();
   public requestOtpChallengeResponse$ = new Subject<void>();
   public verifyOtpChallengeResponse$ = new Subject<ActiveOtpSession>();
+  public verifyOtpChallengeCallCount = 0;
   public otpSessionResponse$ = new Subject<ActiveOtpSession | null>();
   public isConnectedUserOtpRecipientResponse$ = new Subject<boolean>();
 
@@ -33,6 +34,7 @@ export class TestOtpChallengeGateway implements OtpChallengeGateway {
     _params: VerifyOtpChallengeDto,
     _jwt: OtpJwt,
   ): Observable<ActiveOtpSession> {
+    this.verifyOtpChallengeCallCount++;
     return this.verifyOtpChallengeResponse$;
   }
 

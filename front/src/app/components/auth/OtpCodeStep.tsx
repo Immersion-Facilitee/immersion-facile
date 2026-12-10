@@ -124,28 +124,34 @@ const OtpCodeForm = ({ jwt, channel }: OtpCodeFormProps): JSX.Element => {
     defaultValues: { otpCode: "" },
   });
 
-  const verifyOtpCode = ({ otpCode }: VerifyOtpChallengeDto): void => {
-    dispatch(
-      otpChallengeSlice.actions.otpChallengeVerificationRequested({
-        otpCode,
-        jwt,
-        feedbackTopic: otpChallengeFeedbackTopic,
-      }),
-    );
-  };
-
   useWebOtpCode({
     isEnabled: channel === "sms",
     onCode: (otpCode) => {
       setValue("otpCode", otpCode);
-      handleSubmit(verifyOtpCode)();
+      handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
+        dispatch(
+          otpChallengeSlice.actions.otpChallengeVerificationRequested({
+            otpCode,
+            jwt,
+            feedbackTopic: otpChallengeFeedbackTopic,
+          }),
+        );
+      })();
     },
   });
 
   return (
     <form
       className={fr.cx("fr-grid-row")}
-      onSubmit={handleSubmit(verifyOtpCode)}
+      onSubmit={handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
+        dispatch(
+          otpChallengeSlice.actions.otpChallengeVerificationRequested({
+            otpCode,
+            jwt,
+            feedbackTopic: otpChallengeFeedbackTopic,
+          }),
+        );
+      })}
     >
       <Input
         className={fr.cx("fr-col-12", "fr-col-md-6", "fr-mb-0")}
@@ -159,7 +165,17 @@ const OtpCodeForm = ({ jwt, channel }: OtpCodeFormProps): JSX.Element => {
           ...register("otpCode", {
             onChange: (event) => {
               if (event.target.value.length === OTP_CODE_LENGTH)
-                handleSubmit(verifyOtpCode)();
+                handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
+                  dispatch(
+                    otpChallengeSlice.actions.otpChallengeVerificationRequested(
+                      {
+                        otpCode,
+                        jwt,
+                        feedbackTopic: otpChallengeFeedbackTopic,
+                      },
+                    ),
+                  );
+                })();
             },
           }),
         }}

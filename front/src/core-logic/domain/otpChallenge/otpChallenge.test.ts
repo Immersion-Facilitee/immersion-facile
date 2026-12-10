@@ -135,6 +135,43 @@ describe("otpChallenge slice", () => {
     });
   });
 
+  it("verifies the otp code only once when the verification is requested again while in progress", () => {
+    store.dispatch(
+      otpChallengeSlice.actions.otpChallengeVerificationRequested({
+        jwt,
+        otpCode: "1234",
+        feedbackTopic: "otp-challenge",
+      }),
+    );
+    store.dispatch(
+      otpChallengeSlice.actions.otpChallengeVerificationRequested({
+        jwt,
+        otpCode: "1234",
+        feedbackTopic: "otp-challenge",
+      }),
+    );
+
+    expectToEqual(
+      dependencies.otpChallengeGateway.verifyOtpChallengeCallCount,
+      1,
+    );
+
+    dependencies.otpChallengeGateway.verifyOtpChallengeResponse$.next({
+      purpose: "manageConvention",
+      conventionId,
+      role: "beneficiary",
+      expiresAt: "2026-11-11T12:30:00.000Z",
+    });
+
+    expectOtpChallengeState(otpChallengeInitialState);
+    expectToEqual(store.getState().otpSession.activeSession, {
+      purpose: "manageConvention",
+      conventionId,
+      role: "beneficiary",
+      expiresAt: "2026-11-11T12:30:00.000Z",
+    });
+  });
+
   it("keeps the otp session unchanged and shows the back message when the code is wrong", () => {
     store.dispatch(
       otpChallengeSlice.actions.otpChallengeVerificationRequested({
@@ -156,6 +193,32 @@ describe("otpChallenge slice", () => {
       title: "Problème lors de la vérification du code",
       message: "Le code est invalide.",
     });
+  });
+
+  it("verifies the otp code again when a new verification is requested after a failure", () => {
+    store.dispatch(
+      otpChallengeSlice.actions.otpChallengeVerificationRequested({
+        jwt,
+        otpCode: "0000",
+        feedbackTopic: "otp-challenge",
+      }),
+    );
+    dependencies.otpChallengeGateway.verifyOtpChallengeResponse$.error(
+      new Error("Le code est invalide."),
+    );
+
+    store.dispatch(
+      otpChallengeSlice.actions.otpChallengeVerificationRequested({
+        jwt,
+        otpCode: "1234",
+        feedbackTopic: "otp-challenge",
+      }),
+    );
+
+    expectToEqual(
+      dependencies.otpChallengeGateway.verifyOtpChallengeCallCount,
+      2,
+    );
   });
 
   it("clears the sent code and keeps the chosen channel when the channel changes", () => {
