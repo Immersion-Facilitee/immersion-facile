@@ -25,6 +25,7 @@ import {
   hasAllowedRolesToEditConvention,
   hasEstablishmentRoleButNotSignatory,
   type InternshipKind,
+  isConventionActorRole,
   isSignatory,
   type Role,
   toDisplayedDate,
@@ -732,11 +733,27 @@ const getRouteToRedirectAfterSubmit = ({
         },
         fetchedConvention: { id: P.string },
       },
-      ({ route, fetchedConvention }) =>
+      ({ route, fetchedConvention, userRolesOnUpdatedConvention }) =>
         match(conventionAccess)
-          .with({ kind: "otp" }, () =>
-            frontRoutes.manageConvention({ jwt: route.params.jwt }),
-          )
+          .with({ kind: "otp" }, ({ role }) => {
+            const stillConventionActor = userRolesOnUpdatedConvention.some(
+              isConventionActorRole,
+            );
+            const roleChanged = !userRolesOnUpdatedConvention.includes(role);
+
+            if (!stillConventionActor)
+              return frontRoutes.conventionConfirmation({
+                conventionId: fetchedConvention.id,
+                hasRightsOnConventionAfterUpdate: false,
+              });
+
+            if (roleChanged)
+              return frontRoutes.conventionConfirmation({
+                conventionId: fetchedConvention.id,
+              });
+
+            return frontRoutes.manageConvention({ jwt: route.params.jwt });
+          })
           .with({ kind: "convention" }, () =>
             frontRoutes.conventionToSign({ jwt: route.params.jwt }),
           )
