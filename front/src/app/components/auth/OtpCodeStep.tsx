@@ -2,6 +2,7 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import Stepper from "@codegouvfr/react-dsfr/Stepper";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import {
@@ -10,6 +11,7 @@ import {
   type NotificationKind,
   OTP_CHALLENGE_DURATION_IN_MINUTES,
   OTP_CODE_LENGTH,
+  type OtpCode,
   type OtpJwt,
   type VerifyOtpChallengeDto,
   verifyOtpChallengeSchema,
@@ -114,6 +116,8 @@ type OtpCodeFormProps = {
 
 const OtpCodeForm = ({ jwt, channel }: OtpCodeFormProps): JSX.Element => {
   const dispatch = useDispatch();
+  const isLoading = useAppSelector(otpChallengeSelectors.isLoading);
+  const submittedOtpCodeRef = useRef<OtpCode | null>(null);
   const {
     register,
     handleSubmit,
@@ -124,34 +128,30 @@ const OtpCodeForm = ({ jwt, channel }: OtpCodeFormProps): JSX.Element => {
     defaultValues: { otpCode: "" },
   });
 
+  const submitOtpCode = ({ otpCode }: VerifyOtpChallengeDto): void => {
+    if (otpCode === submittedOtpCodeRef.current) return;
+    submittedOtpCodeRef.current = otpCode;
+    dispatch(
+      otpChallengeSlice.actions.otpChallengeVerificationRequested({
+        otpCode,
+        jwt,
+        feedbackTopic: otpChallengeFeedbackTopic,
+      }),
+    );
+  };
+
   useWebOtpCode({
     isEnabled: channel === "sms",
     onCode: (otpCode) => {
       setValue("otpCode", otpCode);
-      handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
-        dispatch(
-          otpChallengeSlice.actions.otpChallengeVerificationRequested({
-            otpCode,
-            jwt,
-            feedbackTopic: otpChallengeFeedbackTopic,
-          }),
-        );
-      })();
+      handleSubmit(submitOtpCode)();
     },
   });
 
   return (
     <form
       className={fr.cx("fr-grid-row")}
-      onSubmit={handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
-        dispatch(
-          otpChallengeSlice.actions.otpChallengeVerificationRequested({
-            otpCode,
-            jwt,
-            feedbackTopic: otpChallengeFeedbackTopic,
-          }),
-        );
-      })}
+      onSubmit={handleSubmit(submitOtpCode)}
     >
       <Input
         className={fr.cx("fr-col-12", "fr-col-md-6", "fr-mb-0")}
@@ -164,20 +164,14 @@ const OtpCodeForm = ({ jwt, channel }: OtpCodeFormProps): JSX.Element => {
           maxLength: OTP_CODE_LENGTH,
           ...register("otpCode", {
             onChange: (event) => {
-              if (event.target.value.length === OTP_CODE_LENGTH)
-                handleSubmit(({ otpCode }: VerifyOtpChallengeDto) => {
-                  dispatch(
-                    otpChallengeSlice.actions.otpChallengeVerificationRequested(
-                      {
-                        otpCode,
-                        jwt,
-                        feedbackTopic: otpChallengeFeedbackTopic,
-                      },
-                    ),
-                  );
-                })();
+              if (event.target.value.length < OTP_CODE_LENGTH) {
+                submittedOtpCodeRef.current = null;
+                return;
+              }
+              handleSubmit(submitOtpCode)();
             },
           }),
+          readOnly: isLoading,
         }}
         state={errors.otpCode ? "error" : "default"}
         stateRelatedMessage={errors.otpCode?.message}
