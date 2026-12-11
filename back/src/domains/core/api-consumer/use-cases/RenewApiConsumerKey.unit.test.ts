@@ -1,4 +1,4 @@
-import { setMilliseconds } from "date-fns";
+import { addYears, setMilliseconds } from "date-fns";
 import {
   ConnectedUserBuilder,
   errors,
@@ -73,6 +73,7 @@ describe("RenewApiConsumerKey", () => {
       const apiConsumer = new ApiConsumerBuilder()
         .withRevokedAt(null)
         .withCurrentKeyIssuedAt(originalKeyIssuedAt)
+        .withExpirationDate("2024-02-01T00:00:00.000Z")
         .build();
       uow.apiConsumerRepository.consumers = [apiConsumer];
 
@@ -94,6 +95,7 @@ describe("RenewApiConsumerKey", () => {
         {
           ...apiConsumer,
           currentKeyIssuedAt: now.toISOString(),
+          expirationDate: "2025-01-15T10:00:00.000Z",
         },
       ]);
 
@@ -113,6 +115,31 @@ describe("RenewApiConsumerKey", () => {
           status: "never-published",
           wasQuarantined: false,
           priority: defaultPriority,
+        },
+      ]);
+    });
+
+    it("keeps expiration date when it is more than one year from now", async () => {
+      const now = new Date("2024-01-15T10:00:00.000Z");
+      timeGateway.setNextDates([now, now]);
+      uuidGenerator.setNextUuids(["event-id-4444-4444-4444-444444444444"]);
+
+      const apiConsumer = new ApiConsumerBuilder()
+        .withRevokedAt(null)
+        .withCurrentKeyIssuedAt("2024-01-01T00:00:00.000Z")
+        .withExpirationDate("2026-06-01T00:00:00.000Z")
+        .build();
+      uow.apiConsumerRepository.consumers = [apiConsumer];
+
+      await renewApiConsumerKey.execute(
+        apiConsumer.id,
+        connectedBackofficeAdmin,
+      );
+
+      expectToEqual(uow.apiConsumerRepository.consumers, [
+        {
+          ...apiConsumer,
+          currentKeyIssuedAt: now.toISOString(),
         },
       ]);
     });
@@ -143,8 +170,8 @@ describe("RenewApiConsumerKey", () => {
     });
   });
 
-  describe("Reactivation of revoked consumer", () => {
-    it("reactivates a revoked consumer by clearing revokedAt and generating new key", async () => {
+  describe("Reactivation of revoked or expired consumer", () => {
+    it("reactivates a revoked and expired consumer by clearing revokedAt, extending expiration date and generating new key", async () => {
       const revokedAt = "2024-01-10T00:00:00.000Z";
       const now = new Date("2024-01-15T10:00:00.350");
       const eventId = "event-id-3333-3333-3333-333333333333";
@@ -154,6 +181,7 @@ describe("RenewApiConsumerKey", () => {
       const revokedConsumer = new ApiConsumerBuilder()
         .withRevokedAt(revokedAt)
         .withCurrentKeyIssuedAt("2024-01-01T00:00:00.000Z")
+        .withExpirationDate("2024-01-01T00:00:00.000Z")
         .build();
       uow.apiConsumerRepository.consumers = [revokedConsumer];
 
@@ -176,6 +204,7 @@ describe("RenewApiConsumerKey", () => {
           ...revokedConsumer,
           currentKeyIssuedAt: setMilliseconds(now, 0).toISOString(),
           revokedAt: null,
+          expirationDate: addYears(setMilliseconds(now, 0), 1).toISOString(),
         },
       ]);
 
