@@ -1,4 +1,4 @@
-import { displayRouteName, expectHttpResponseToEqual } from "shared";
+import { displayRouteName, errors, expectHttpResponseToEqual } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
 import { authorizedUnJeuneUneSolutionApiConsumer } from "../../../../domains/core/api-consumer/adapters/InMemoryApiConsumerRepository";
@@ -64,6 +64,55 @@ describe("Statistics routes", () => {
       expectHttpResponseToEqual(response, {
         status: 200,
         body: fakeEstablishmentStatsResponse,
+      });
+    });
+  });
+
+  describe(`${displayRouteName(
+    publicApiV2StatisticsRoutes.getEstablishmentStatBySiret,
+  )} gets stats of an establishment`, () => {
+    const establishmentStat = fakeEstablishmentStatsResponse.data[0];
+
+    it("401 - when wrong token is provided", async () => {
+      const response = await httpClient.getEstablishmentStatBySiret({
+        headers: { authorization: "wrong-token" },
+        urlParams: { siret: establishmentStat.siret },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 401,
+        body: { message: "incorrect Jwt", status: 401 },
+      });
+    });
+
+    it("404 - when there are no stats for this siret", async () => {
+      const siret = "12345678901234";
+
+      const response = await httpClient.getEstablishmentStatBySiret({
+        headers: { authorization: authToken },
+        urlParams: { siret },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 404,
+        body: {
+          status: 404,
+          message: errors.establishment.notFound({ siret }).message,
+        },
+      });
+    });
+
+    it("200 - gets the stats of the establishment", async () => {
+      uow.statisticQueries.establishmentStatBySiret = establishmentStat;
+
+      const response = await httpClient.getEstablishmentStatBySiret({
+        headers: { authorization: authToken },
+        urlParams: { siret: establishmentStat.siret },
+      });
+
+      expectHttpResponseToEqual(response, {
+        status: 200,
+        body: establishmentStat,
       });
     });
   });

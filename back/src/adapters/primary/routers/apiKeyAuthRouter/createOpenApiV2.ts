@@ -222,7 +222,7 @@ export const createOpenApiSpecV2 = (envType: string) =>
       getEstablishmentStats: {
         summary: "Récupérer les statistiques d'entreprises",
         description:
-          "Permets de récupérer des statistiques sur les entreprises, le nombre de conventions, si elles sont référencées chez Immersion Facilitée, etc...",
+          "Permets de récupérer des statistiques sur les entreprises, le nombre de conventions, si elles sont référencées chez Immersion Facilitée, la date de soumission de leur dernière convention, la date du dernier message échangé dans leurs mises en relation, etc...",
         extraDocs: {
           queryParams: {
             page: {
@@ -246,6 +246,10 @@ export const createOpenApiSpecV2 = (envType: string) =>
                     numberOfConventions: 4,
                     isReferenced: true,
                     referencedAt: new Date("2025-11-04").toISOString(),
+                    lastConventionSubmittedAt: new Date(
+                      "2025-12-01",
+                    ).toISOString(),
+                    lastMessageSentAt: new Date("2025-12-03").toISOString(),
                   },
                   {
                     siret: "22220000222200",
@@ -253,6 +257,10 @@ export const createOpenApiSpecV2 = (envType: string) =>
                     numberOfConventions: 1,
                     isReferenced: false,
                     referencedAt: null,
+                    lastConventionSubmittedAt: new Date(
+                      "2025-10-15",
+                    ).toISOString(),
+                    lastMessageSentAt: null,
                   },
                 ],
                 pagination: {
@@ -271,6 +279,32 @@ export const createOpenApiSpecV2 = (envType: string) =>
                 message:
                   "Page number is more than the total number of pages (required page: 2000 > total pages: 10, with 50 results / page)",
               },
+            },
+          },
+        },
+      },
+      getEstablishmentStatBySiret: {
+        summary: "Récupérer les statistiques d'une entreprise par son SIRET",
+        description:
+          "Permets de récupérer les statistiques d'une entreprise à partir de son SIRET : le nombre de conventions, si elle est référencée chez Immersion Facilitée, la date de soumission de sa dernière convention et la date du dernier message échangé dans ses mises en relation.",
+        extraDocs: {
+          responses: {
+            "200": {
+              description: "Retourne les statistiques de l'entreprise.",
+              example: {
+                siret: "11110000111100",
+                name: "Entreprise 1",
+                numberOfConventions: 4,
+                isReferenced: true,
+                referencedAt: new Date("2025-11-04").toISOString(),
+                lastConventionSubmittedAt: new Date("2025-12-01").toISOString(),
+                lastMessageSentAt: new Date("2025-12-03").toISOString(),
+              },
+            },
+            ...errorDescriptionsAndSchemas,
+            "404": {
+              description: "Aucune entreprise trouvée pour ce SIRET",
+              example: error404Example,
             },
           },
         },

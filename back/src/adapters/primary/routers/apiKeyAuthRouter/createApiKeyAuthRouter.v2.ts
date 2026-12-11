@@ -104,6 +104,17 @@ export const createApiKeyAuthRouterV2 = (deps: AppDependencies) => {
       ),
   );
 
+  statisticsV2Router.getEstablishmentStatBySiret(
+    deps.apiConsumerMiddleware,
+    (req, res) =>
+      sendHttpResponse(req, res, () =>
+        deps.useCases.getEstablishmentStatBySiret.execute(
+          { siret: req.params.siret },
+          getGenericAuthOrThrow(req.apiConsumer),
+        ),
+      ),
+  );
+
   webhooksV2Router.subscribeToWebhook(deps.apiConsumerMiddleware, (req, res) =>
     sendHttpResponse(req, res.status(201), () => {
       const rightNeeded = eventToRightName(req.body.subscribedEvent);
