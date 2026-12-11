@@ -1,10 +1,11 @@
-import { addDays, startOfDay, subDays, subMonths } from "date-fns";
+import { addDays, getISODay, startOfDay, subDays, subMonths } from "date-fns";
 import { toPairs } from "ramda";
 import {
   type AgencyId,
   type ConventionId,
   errors,
   executeInSequence,
+  toDisplayedDate,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
 import type {
@@ -14,6 +15,9 @@ import type {
 import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
+
+const mondayIsoDay = 1;
+const defaultPeriodLabel = "au cours des dernières 24 heures";
 
 export type NotifyConventionSummaryToAgency = ReturnType<
   typeof makeNotifyConventionSummaryToAgency
@@ -75,13 +79,16 @@ const makeNotificationsForAgency = async ({
       .map(([id, _]) => id),
   );
 
+  const fromDate = getPreviousDayIgnoringWeekEnd(now);
+
   const conventionsToManage = (await getConventionsToManage(uow, now, agencyId))
     .length;
   const conventionsToReview = (await getConventionsToReview(uow, now, agencyId))
     .length;
-  const newConventions = (await getNewConventions(uow, now, agencyId)).length;
+  const newConventions = (await getNewConventions(uow, agencyId, fromDate))
+    .length;
   const validatedConventions = (
-    await getValidatedConventions(uow, now, agencyId)
+    await getValidatedConventions(uow, agencyId, fromDate)
   ).length;
 
   if (
@@ -108,10 +115,25 @@ const makeNotificationsForAgency = async ({
         conventionsToReview,
         newConventions,
         validatedConventions,
+        validatedConventionsPeriodLabel: getValidatedConventionsPeriodLabel(
+          fromDate,
+          now,
+        ),
       },
     },
   }));
 };
+
+const getPreviousDayIgnoringWeekEnd = (now: Date): Date =>
+  startOfDay(subDays(now, getISODay(now) === mondayIsoDay ? 3 : 1));
+
+const getValidatedConventionsPeriodLabel = (
+  fromDate: Date,
+  now: Date,
+): string =>
+  getISODay(now) === mondayIsoDay
+    ? `depuis le vendredi ${toDisplayedDate({ date: fromDate })}`
+    : defaultPeriodLabel;
 
 const getConventionsToManage = async (
   uow: UnitOfWork,
@@ -185,26 +207,26 @@ const getConventionsToReview = async (
 
 const getNewConventions = (
   uow: UnitOfWork,
-  now: Date,
   agencyId: AgencyId,
+  activityPeriodStart: Date,
 ): Promise<ConventionId[]> =>
   uow.conventionQueries.getConventionIdsByFilters({
     filters: {
       withAgencyIds: [agencyId],
       withStatuses: ["PARTIALLY_SIGNED", "READY_TO_SIGN"],
-      withDateSubmission: { from: startOfDay(subDays(now, 1)) },
+      withDateSubmission: { from: activityPeriodStart },
     },
   });
 
 const getValidatedConventions = (
   uow: UnitOfWork,
-  now: Date,
   agencyId: AgencyId,
+  activityPeriodStart: Date,
 ): Promise<ConventionId[]> =>
   uow.conventionQueries.getConventionIdsByFilters({
     filters: {
       withAgencyIds: [agencyId],
       withStatuses: ["ACCEPTED_BY_VALIDATOR"],
-      withValidationDate: { from: startOfDay(subDays(now, 1)) },
+      withValidationDate: { from: activityPeriodStart },
     },
   });
