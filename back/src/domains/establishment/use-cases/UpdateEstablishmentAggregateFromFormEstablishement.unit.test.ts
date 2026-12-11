@@ -242,7 +242,7 @@ describe("Update Establishment aggregate from form data", () => {
       uow.establishmentAggregateRepository.establishmentAggregates = [
         establishment,
       ];
-      uow.romeRepository.macroCompetencesOfRome = [];
+      uow.romeRepository.skillsOfRome = [];
 
       const formEstablishment = FormEstablishmentDtoBuilder.valid()
         .withSiret(establishment.establishment.siret)
@@ -265,12 +265,10 @@ describe("Update Establishment aggregate from form data", () => {
         ),
         errors.rome.offerSkillsNotInRome({
           appellationCode: "12694",
-          macroCompetenceCodes: ["300393"],
+          skillCodes: ["300393"],
         }),
       );
-      expectToEqual(uow.romeRepository.requestedMacroCompetencesRomeCodes, [
-        "D1202",
-      ]);
+      expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, ["D1202"]);
     });
   });
 
@@ -1274,7 +1272,7 @@ describe("Update Establishment aggregate from form data", () => {
 
       it("keeps offer skills already saved even when they are no longer in the rome", async () => {
         uow.userRepository.users = [user];
-        uow.romeRepository.macroCompetencesOfRome = [];
+        uow.romeRepository.skillsOfRome = [];
         const offerWithObsoleteSkill: EstablishmentFormOffer = {
           ...updatedFormEstablishment.offers[0],
           hardSkills: ["OBSOLETE"],
@@ -1309,10 +1307,7 @@ describe("Update Establishment aggregate from form data", () => {
             },
           ],
         );
-        expectToEqual(
-          uow.romeRepository.requestedMacroCompetencesRomeCodes,
-          [],
-        );
+        expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, []);
       });
 
       it("updates offer remote work mode of an establishment aggregate", async () => {

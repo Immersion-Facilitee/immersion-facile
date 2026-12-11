@@ -9,11 +9,11 @@ import {
   type FormEstablishmentSource,
   type ImmersionActivities,
   type Location,
-  type MacroCompetenceCode,
   type NafDto,
   type NumberEmployeesRange,
   type RemoteWorkMode,
   type RomeCode,
+  type SkillCode,
   type WithAcquisition,
   type WithBannedEstablishmentInformations,
 } from "shared";
@@ -548,14 +548,14 @@ export class OfferEntityBuilder implements Builder<OfferEntity> {
     });
   }
 
-  public withHardSkills(hardSkills: MacroCompetenceCode[]) {
+  public withHardSkills(hardSkills: SkillCode[]) {
     return new OfferEntityBuilder({
       ...this.entity,
       hardSkills,
     });
   }
 
-  public withSoftSkills(softSkills: MacroCompetenceCode[]) {
+  public withSoftSkills(softSkills: SkillCode[]) {
     return new OfferEntityBuilder({
       ...this.entity,
       softSkills,

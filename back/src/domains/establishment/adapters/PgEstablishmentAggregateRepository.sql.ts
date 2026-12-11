@@ -6,15 +6,15 @@ import {
   type EstablishmentWebSite,
   type ExpectTrue,
   errors,
-  type MacroCompetenceCode,
-  type MacroCompetenceLabel,
-  type MacroCompetenceType,
+  type FTSkillKind,
   type NumberEmployeesRange,
   type OfferAppellationDto,
   pipeWithValue,
   type RemoteWorkMode,
   type RomeCode,
   type SearchSortedBy,
+  type SkillCode,
+  type SkillLabel,
   type WithSort,
 } from "shared";
 import {
@@ -35,24 +35,22 @@ type _CheckExaustiveSearchFilters = ExpectTrue<
   ExtractAddedOrMissingSearchFiltersKeys<SearchImmersionFilters>
 >;
 
-type MacroCompetenceValueByField = {
-  code: MacroCompetenceCode;
-  libelle: MacroCompetenceLabel;
+type SkillValueByField = {
+  code: SkillCode;
+  libelle: SkillLabel;
 };
 
-export const offerMacroCompetencesOfType = <
-  F extends keyof MacroCompetenceValueByField,
->(
-  type: MacroCompetenceType,
+export const offerSkillsOfType = <F extends keyof SkillValueByField>(
+  type: FTSkillKind,
   field: F,
-): RawBuilder<MacroCompetenceValueByField[F][] | null> =>
-  sql<MacroCompetenceValueByField[F][] | null>`(
-    SELECT array_agg(${sql.ref(`pmcd.${field}`)} ORDER BY ${sql.ref(`pmcd.${field}`)})
-    FROM immersion_offers_macro_competences iomc
-    JOIN public_macro_competences_data pmcd ON pmcd.code = iomc.code_macro_competence
-    WHERE iomc.siret = io.siret
-      AND iomc.appellation_code = io.appellation_code
-      AND pmcd.type = ${type}
+): RawBuilder<SkillValueByField[F][] | null> =>
+  sql<SkillValueByField[F][] | null>`(
+    SELECT array_agg(${sql.ref(`psd.${field}`)} ORDER BY ${sql.ref(`psd.${field}`)})
+    FROM immersion_offers__skills ios
+    JOIN public_skills_data psd ON psd.code = ios.skill_code
+    WHERE ios.siret = io.siret
+      AND ios.appellation_code = io.appellation_code
+      AND psd.type = ${type}
   )`;
 
 type SearchImmersionResultsParams = {

@@ -17,7 +17,7 @@ import type {
 } from "../ports/EstablishmentAggregateQueries";
 import type { RepositorySearchResultDto } from "../ports/EstablishmentAggregateRepository";
 import {
-  offerMacroCompetencesOfType,
+  offerSkillsOfType,
   searchImmersionResultsQuery,
 } from "./PgEstablishmentAggregateRepository.sql";
 
@@ -76,13 +76,12 @@ export class PgEstablishmentAggregateQueries
     const { hardSkillLabels, softSkillLabels } = await this.transaction
       .selectFrom("immersion_offers as io")
       .select([
-        offerMacroCompetencesOfType("MACRO-SAVOIR-FAIRE", "libelle").as(
+        offerSkillsOfType("MACRO-SAVOIR-FAIRE", "libelle").as(
           "hardSkillLabels",
         ),
-        offerMacroCompetencesOfType(
-          "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
-          "libelle",
-        ).as("softSkillLabels"),
+        offerSkillsOfType("MACRO-SAVOIR-ETRE-PROFESSIONNEL", "libelle").as(
+          "softSkillLabels",
+        ),
       ])
       .where("io.siret", "=", siret)
       .where("io.appellation_code", "=", Number.parseInt(appellationCode, 10))

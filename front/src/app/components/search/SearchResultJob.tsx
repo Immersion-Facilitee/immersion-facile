@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ContentCard } from "react-design-system";
 import {
   type ImmersionActivities,
+  isInternalOfferDto,
   makeAppellationInformationUrl,
   makeNafClassInformationUrl,
   type OfferDto,
@@ -92,10 +93,14 @@ export const SearchResultJob = ({
     return (
       <ContentCard title={title} accordionId={searchResultIds.jobAccordion}>
         {immersionActivitiesSection}
-        <SearchResultJobSkills
-          searchResult={searchResult}
-          shouldShowHardSkills={shouldShowHardSkills}
-        />
+        {isInternalOfferDto(searchResult) && (
+          <SearchResultJobSkills
+            hardSkillLabels={
+              shouldShowHardSkills ? searchResult.hardSkillLabels || [] : []
+            }
+            softSkillLabels={searchResult.softSkillLabels || []}
+          />
+        )}
         <ul className={fr.cx("fr-raw-list", "fr-mt-2w")}>
           {links.map((link, index) => (
             <li key={link.id} className={fr.cx(index > 0 && "fr-mt-1w")}>
@@ -116,10 +121,14 @@ export const SearchResultJob = ({
       {immersionActivitiesSection && (
         <div className={fr.cx("fr-mt-2w")}>{immersionActivitiesSection}</div>
       )}
-      <SearchResultJobSkills
-        searchResult={searchResult}
-        shouldShowHardSkills={shouldShowHardSkills}
-      />
+      {isInternalOfferDto(searchResult) && (
+        <SearchResultJobSkills
+          hardSkillLabels={
+            shouldShowHardSkills ? searchResult.hardSkillLabels || [] : []
+          }
+          softSkillLabels={searchResult.softSkillLabels || []}
+        />
+      )}
     </ContentCard>
   );
 };

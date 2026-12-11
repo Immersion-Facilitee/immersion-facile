@@ -114,24 +114,26 @@ export class HttpFranceTravailGateway implements FranceTravailGateway {
                 const ftAccessTokenRelated =
                   "FranceTravailGateway.getAccessToken";
 
-                if (response.body.error.includes("invalid_client"))
-                  throw errors.partner.failure({
-                    serviceName: ftAccessTokenRelated,
-                    message: "Client authentication failed",
-                  });
+                if (response.status === 400) {
+                  if (response.body.error.includes("invalid_client"))
+                    throw errors.partner.failure({
+                      serviceName: ftAccessTokenRelated,
+                      message: "Client authentication failed",
+                    });
 
-                if (response.body.error.includes("invalid_grant"))
-                  throw errors.partner.failure({
-                    serviceName: ftAccessTokenRelated,
-                    message:
-                      "The provided access grant is invalid, expired, or revoked.",
-                  });
+                  if (response.body.error.includes("invalid_grant"))
+                    throw errors.partner.failure({
+                      serviceName: ftAccessTokenRelated,
+                      message:
+                        "The provided access grant is invalid, expired, or revoked.",
+                    });
 
-                if (response.body.error.includes("invalid_scope"))
-                  throw errors.partner.failure({
-                    serviceName: ftAccessTokenRelated,
-                    message: "Invalid scope",
-                  });
+                  if (response.body.error.includes("invalid_scope"))
+                    throw errors.partner.failure({
+                      serviceName: ftAccessTokenRelated,
+                      message: "Invalid scope",
+                    });
+                }
 
                 const error = new Error(JSON.stringify(response.body, null, 2));
 

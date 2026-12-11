@@ -11,10 +11,10 @@ import {
   type AppellationSearchInputParams,
   apiSirenUnexpectedError,
   type GetSiretEstablishmentDtoResponse,
-  type MacroCompetenceDto,
   type RomeDto,
   type SiretDto,
   type SiretEstablishmentDto,
+  type SkillDto,
   siretApiMissingEstablishmentMessage,
   siretApiUnexpectedErrorErrorMessage,
   siretSchema,
@@ -87,7 +87,7 @@ export class SimulatedFormCompletionGateway implements FormCompletionGateway {
     ];
   }
 
-  public getMacroCompetencesOfRome$(): Observable<MacroCompetenceDto[]> {
+  public getSkillsOfRome$(): Observable<SkillDto[]> {
     return of([
       {
         code: "300001",

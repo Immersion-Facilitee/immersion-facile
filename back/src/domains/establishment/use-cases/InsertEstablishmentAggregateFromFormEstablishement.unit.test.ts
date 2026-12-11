@@ -886,7 +886,7 @@ describe("InsertEstablishmentAggregateFromForm", () => {
         softSkills: ["300393"],
       };
       uow.romeRepository.appellations = [offer];
-      uow.romeRepository.macroCompetencesOfRome = [
+      uow.romeRepository.skillsOfRome = [
         { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
       ];
       const formEstablishment = FormEstablishmentDtoBuilder.valid()
@@ -905,16 +905,14 @@ describe("InsertEstablishmentAggregateFromForm", () => {
         ),
         errors.rome.offerSkillsNotInRome({
           appellationCode: "12694",
-          macroCompetenceCodes: ["999999", "300393"],
+          skillCodes: ["999999", "300393"],
         }),
       );
       expectToEqual(
         uow.establishmentAggregateRepository.establishmentAggregates,
         [],
       );
-      expectToEqual(uow.romeRepository.requestedMacroCompetencesRomeCodes, [
-        "D1202",
-      ]);
+      expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, ["D1202"]);
     });
 
     it("considers appellation_code as a reference, ignores the labels and rome (it fetches the one matching the appellation code anyways), and keeps the offer skills", async () => {
@@ -943,7 +941,7 @@ describe("InsertEstablishmentAggregateFromForm", () => {
         remoteWorkMode: "ON_SITE",
       };
       uow.romeRepository.appellations = [correctEstablishmentOffer];
-      uow.romeRepository.macroCompetencesOfRome = [
+      uow.romeRepository.skillsOfRome = [
         { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
         {
           code: "400001",

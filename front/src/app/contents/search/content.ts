@@ -95,6 +95,13 @@ export const searchResultContent = {
     nafInformationLink: "Données INSEE",
     immersionActivitiesTitle: "Activités pendant l'immersion",
   },
+  jobSkills: {
+    title: "Ce qui vous aidera",
+    description:
+      "L’immersion est particulièrement adaptée pour les candidats qui ont ces compétences, mais elles ne sont pas obligatoires pour faire une demande.",
+    hardSkillLegend: "Savoir-faire",
+    softSkillLegend: "Savoir-être",
+  },
   location: {
     title: "Localisation",
     googleMapsLink: "Ouvrir dans Google Maps",
