@@ -39,6 +39,7 @@ export * from "./over-footer";
 export * from "./page-header";
 export * from "./responsive-table";
 export * from "./rich-dropdown";
+export * from "./rich-radio-buttons";
 export * from "./rich-table";
 export * from "./rs-autocomplete";
 export * from "./search-result-illustration";
