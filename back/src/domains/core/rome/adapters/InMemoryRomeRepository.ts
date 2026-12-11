@@ -2,9 +2,9 @@ import {
   type AppellationAndRomeDto,
   type AppellationCode,
   cartographeAppellationAndRome,
-  type MacroCompetenceDto,
   type RomeCode,
   type RomeDto,
+  type SkillDto,
 } from "shared";
 import { normalize } from "../../../../utils/textSearch";
 import type { RomeRepository } from "../ports/RomeRepository";
@@ -93,17 +93,15 @@ const appellationDtoToRomeDto = ({
 export class InMemoryRomeRepository implements RomeRepository {
   public appellations: AppellationAndRomeDto[] = defaultAppellations;
 
-  public macroCompetencesOfRome: MacroCompetenceDto[] = [];
+  public skillsOfRome: SkillDto[] = [];
 
-  public macroCompetencesReferential: MacroCompetenceDto[] = [];
+  public skillsReferential: SkillDto[] = [];
 
-  public requestedMacroCompetencesRomeCodes: RomeCode[] = [];
+  public requestedSkillsRomeCodes: RomeCode[] = [];
 
-  public async getMacroCompetencesOfRome(
-    romeCode: RomeCode,
-  ): Promise<MacroCompetenceDto[]> {
-    this.requestedMacroCompetencesRomeCodes.push(romeCode);
-    return this.macroCompetencesOfRome;
+  public async getSkillsOfRome(romeCode: RomeCode): Promise<SkillDto[]> {
+    this.requestedSkillsRomeCodes.push(romeCode);
+    return this.skillsOfRome;
   }
 
   public async appellationToCodeMetier(

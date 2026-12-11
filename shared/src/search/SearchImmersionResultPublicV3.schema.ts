@@ -14,12 +14,12 @@ import { nafCodeSchema, nafSousClasseLabelSchema } from "../naf/naf.schema";
 import { createPaginatedSchema } from "../pagination/pagination.schema";
 import { remoteWorkModeShape } from "../remoteWorkMode/remoteWorkMode.schema";
 import { romeCodeSchema } from "../rome";
-import { macroCompetenceLabelsSchema } from "../romeAndAppellationDtos/macroCompetence.schema";
 import {
   appellationCodeSchema,
   appellationLabelSchema,
   romeLabelSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
+import { skillLabelsSchema } from "../romeAndAppellationDtos/skill.schema";
 import {
   numberOfEmployeesRangeSchema,
   siretSchema,
@@ -84,8 +84,8 @@ export const searchImmersionResultPublicV3Schema: ZodSchemaWithInputMatchingOutp
 
 export const searchImmersionResultWithSkillsPublicV3Schema: ZodSchemaWithInputMatchingOutput<SearchImmersionResultWithSkillsPublicV3> =
   searchImmersionResultPublicV3Object.extend({
-    hardSkillLabels: macroCompetenceLabelsSchema.optional(),
-    softSkillLabels: macroCompetenceLabelsSchema.optional(),
+    hardSkillLabels: skillLabelsSchema.optional(),
+    softSkillLabels: skillLabelsSchema.optional(),
   });
 
 export const paginatedSearchResultsPublicV3Schema = createPaginatedSchema(

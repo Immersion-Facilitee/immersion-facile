@@ -3,8 +3,8 @@ import type {
   AppellationAndRomeDto,
   AppellationSearchInputParams,
   GetSiretEstablishmentDtoResponse,
-  MacroCompetenceDto,
   RomeDto,
+  SkillDto,
 } from "shared";
 import type { FormCompletionGateway } from "src/core-logic/ports/FormCompletionGateway";
 
@@ -18,7 +18,7 @@ export class TestFormCompletionGateway implements FormCompletionGateway {
 
   public appellationDtoMatching$ = new Subject<AppellationAndRomeDto[]>();
 
-  public macroCompetences$ = new Subject<MacroCompetenceDto[]>();
+  public skills$ = new Subject<SkillDto[]>();
 
   readonly #romeDtos$: Subject<RomeDto[]>;
 
@@ -37,8 +37,8 @@ export class TestFormCompletionGateway implements FormCompletionGateway {
     return this.appellationDtoMatching$;
   }
 
-  public getMacroCompetencesOfRome$(): Observable<MacroCompetenceDto[]> {
-    return this.macroCompetences$;
+  public getSkillsOfRome$(): Observable<SkillDto[]> {
+    return this.skills$;
   }
 
   public getRomeDtoMatching(searchText: string): Observable<RomeDto[]> {

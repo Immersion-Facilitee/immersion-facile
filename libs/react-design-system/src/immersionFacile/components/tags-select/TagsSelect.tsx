@@ -40,6 +40,7 @@ export const TagsSelect = <T,>({
         children: option.label,
         dismissible: true,
         nativeButtonProps: {
+          type: "button",
           id: `${id}-remove-${index}`,
           "aria-label": `Retirer ${option.label}`,
           onClick: () =>

@@ -3,10 +3,10 @@ import {
   type AppellationAndRomeDto,
   type AppellationCode,
   castError,
-  type MacroCompetenceDto,
   type RomeCode,
   type RomeDto,
   removeDiacritics,
+  type SkillDto,
 } from "shared";
 import type { KyselyDb } from "../../../../config/pg/kysely/kyselyUtils";
 import { createLogger } from "../../../../utils/logger";
@@ -17,11 +17,9 @@ const logger = createLogger(__filename);
 export class PgRomeRepository implements RomeRepository {
   constructor(private transaction: KyselyDb) {}
 
-  public async getMacroCompetencesOfRome(
-    romeCode: RomeCode,
-  ): Promise<MacroCompetenceDto[]> {
+  public async getSkillsOfRome(romeCode: RomeCode): Promise<SkillDto[]> {
     return this.transaction
-      .selectFrom("public_macro_competences_data")
+      .selectFrom("public_skills_data")
       .where((eb) =>
         eb.or([
           eb("type", "=", "MACRO-SAVOIR-ETRE-PROFESSIONNEL"),
@@ -29,9 +27,9 @@ export class PgRomeRepository implements RomeRepository {
             "code",
             "in",
             eb
-              .selectFrom("public_romes_macro_competences")
+              .selectFrom("public_romes__skills")
               .where("code_rome", "=", romeCode)
-              .select("code_macro_competence"),
+              .select("skill_code"),
           ),
         ]),
       )

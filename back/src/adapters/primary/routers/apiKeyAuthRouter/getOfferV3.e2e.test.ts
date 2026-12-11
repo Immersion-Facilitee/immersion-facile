@@ -4,11 +4,11 @@ import {
   expectHttpResponseToEqual,
   expectToEqual,
   type Location,
-  type MacroCompetenceDto,
   type PublicApiV3SearchEstablishmentRoutes,
   publicApiV3SearchEstablishmentRoutes,
   type SearchImmersionResultPublicV3,
   type SearchImmersionResultWithSkillsPublicV3,
+  type SkillDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -49,12 +49,12 @@ const otherLocation: Location = {
   position: { lat: 39.8666, lon: 8.3333 },
 };
 
-const hardSkill: MacroCompetenceDto = {
+const hardSkill: SkillDto = {
   code: "SF-1",
   label: "Concevoir des modèles",
   type: "MACRO-SAVOIR-FAIRE",
 };
-const softSkill: MacroCompetenceDto = {
+const softSkill: SkillDto = {
   code: "SE-1",
   label: "Faire preuve de créativité",
   type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
@@ -225,10 +225,7 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
   });
 
   it("returns the hard and soft skill labels of the offer", async () => {
-    inMemoryUow.romeRepository.macroCompetencesReferential = [
-      hardSkill,
-      softSkill,
-    ];
+    inMemoryUow.romeRepository.skillsReferential = [hardSkill, softSkill];
 
     const response = await request
       .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)

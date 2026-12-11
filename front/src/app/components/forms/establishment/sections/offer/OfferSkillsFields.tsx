@@ -4,20 +4,18 @@ import { type ReactNode, useEffect, useState } from "react";
 import { TagsSelect, type TagsSelectOption } from "react-design-system";
 import { useDispatch } from "react-redux";
 import {
-  type MacroCompetenceCode,
-  type MacroCompetenceDto,
   maxOfferSkills,
   type OfferSkills,
   type RomeCode,
+  type SkillCode,
+  type SkillDto,
 } from "shared";
 import { useAppSelector } from "src/app/hooks/reduxHooks";
-import { macroCompetencesSelectors } from "src/core-logic/domain/macroCompetences/macroCompetences.selectors";
-import { macroCompetencesSlice } from "src/core-logic/domain/macroCompetences/macroCompetences.slice";
+import { skillsSelectors } from "src/core-logic/domain/skills/skills.selectors";
+import { skillsSlice } from "src/core-logic/domain/skills/skills.slice";
 
-const toOptions = (
-  macroCompetences: MacroCompetenceDto[],
-): TagsSelectOption<MacroCompetenceCode>[] =>
-  macroCompetences.map(({ code, label }) => ({ value: code, label }));
+const toOptions = (skills: SkillDto[]): TagsSelectOption<SkillCode>[] =>
+  skills.map(({ code, label }) => ({ value: code, label }));
 
 type OfferSkillsFieldsProps = {
   noSkillsCheckboxId: string;
@@ -39,16 +37,16 @@ export const OfferSkillsFields = ({
   const dispatch = useDispatch();
   const [hasNoSkills, setHasNoSkills] = useState(false);
   const hardSkillsOptions = toOptions(
-    useAppSelector(macroCompetencesSelectors.hardSkills),
+    useAppSelector(skillsSelectors.hardSkills),
   );
   const softSkillsOptions = toOptions(
-    useAppSelector(macroCompetencesSelectors.softSkills),
+    useAppSelector(skillsSelectors.softSkills),
   );
 
   useEffect(() => {
     if (romeCode)
       dispatch(
-        macroCompetencesSlice.actions.fetchMacroCompetencesRequested({
+        skillsSlice.actions.fetchSkillsRequested({
           romeCode,
         }),
       );

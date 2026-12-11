@@ -67,7 +67,6 @@ import { featureFlagEpics } from "src/core-logic/domain/featureFlags/featureFlag
 import { featureFlagsSlice } from "src/core-logic/domain/featureFlags/featureFlags.slice";
 import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import { groupEpics } from "src/core-logic/domain/group/group.epics";
-import { macroCompetencesEpics } from "src/core-logic/domain/macroCompetences/macroCompetences.epics";
 import { nafEpics } from "src/core-logic/domain/naf/naf.epics";
 import { nafSlice } from "src/core-logic/domain/naf/naf.slice";
 import { otpChallengeEpics } from "src/core-logic/domain/otpChallenge/otpChallenge.epics";
@@ -80,6 +79,7 @@ import { searchEpics } from "src/core-logic/domain/search/search.epics";
 import { searchSlice } from "src/core-logic/domain/search/search.slice";
 import { siretEpics } from "src/core-logic/domain/siret/siret.epics";
 import { siretSlice } from "src/core-logic/domain/siret/siret.slice";
+import { skillsEpics } from "src/core-logic/domain/skills/skills.epics";
 import { connectedUsersAdminEpics } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.epics";
 import { connectedUsersAdminSlice } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.slice";
 import { agenciesEpics } from "../domain/agencies/agencies.epics";
@@ -99,9 +99,9 @@ import { geocodingSlice } from "../domain/geocoding/geocoding.slice";
 import { geosearchEpics } from "../domain/geosearch/geosearch.epics";
 import { geosearchSlice } from "../domain/geosearch/geosearch.slice";
 import { groupSlice } from "../domain/group/group.slice";
-import { macroCompetencesSlice } from "../domain/macroCompetences/macroCompetences.slice";
 import { partnersErroredConventionEpics } from "../domain/partnersErroredConvention/partnersErroredConvention.epics";
 import { partnersErroredConventionSlice } from "../domain/partnersErroredConvention/partnersErroredConvention.slice";
+import { skillsSlice } from "../domain/skills/skills.slice";
 import type { AppEpic } from "./redux.helpers";
 
 const allEpics: AppEpic<any>[] = [
@@ -153,7 +153,7 @@ const allEpics: AppEpic<any>[] = [
   ...usersInReviewEpics,
   ...groupEpics,
   ...otpSessionEpics,
-  ...macroCompetencesEpics,
+  ...skillsEpics,
 ];
 
 const appReducer = combineReducers({
@@ -214,7 +214,7 @@ const appReducer = combineReducers({
   [groupSlice.name]: groupSlice.reducer,
   [otpChallengeSlice.name]: otpChallengeSlice.reducer,
   [otpSessionSlice.name]: otpSessionSlice.reducer,
-  [macroCompetencesSlice.name]: macroCompetencesSlice.reducer,
+  [skillsSlice.name]: skillsSlice.reducer,
 });
 
 const rootReducer: typeof appReducer = (state, action) =>

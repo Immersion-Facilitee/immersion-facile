@@ -3,10 +3,10 @@ import {
   type AppellationCode,
   type EstablishmentFormOffer,
   errors,
-  type MacroCompetenceCode,
-  type MacroCompetenceDto,
-  type MacroCompetenceType,
+  type FTSkillKind,
   type RomeCode,
+  type SkillCode,
+  type SkillDto,
 } from "shared";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import type { OfferEntity } from "../entities/OfferEntity";
@@ -50,8 +50,8 @@ export const throwIfAddedOfferSkillsAreNotInRome = async (
 type OfferWithAddedSkills = {
   appellationCode: AppellationCode;
   romeCode: RomeCode;
-  addedHardSkills: MacroCompetenceCode[];
-  addedSoftSkills: MacroCompetenceCode[];
+  addedHardSkills: SkillCode[];
+  addedSoftSkills: SkillCode[];
 };
 
 const withAppellationAndRomeFromRepository = async (
@@ -124,12 +124,12 @@ const throwIfSkillsAreNotInRome = async (
   const offersWithAddedSkills = offers.filter(hasAddedSkills);
   if (offersWithAddedSkills.length === 0) return;
 
-  const macroCompetencesByRomeCode = new Map(
+  const skillsByRomeCode = new Map(
     await Promise.all(
       uniq(offersWithAddedSkills.map(({ romeCode }) => romeCode)).map(
-        async (romeCode): Promise<[RomeCode, MacroCompetenceDto[]]> => [
+        async (romeCode): Promise<[RomeCode, SkillDto[]]> => [
           romeCode,
-          await uow.romeRepository.getMacroCompetencesOfRome(romeCode),
+          await uow.romeRepository.getSkillsOfRome(romeCode),
         ],
       ),
     ),
@@ -141,18 +141,11 @@ const throwIfSkillsAreNotInRome = async (
     addedHardSkills,
     addedSoftSkills,
   } of offersWithAddedSkills) {
-    const macroCompetencesOfRome =
-      macroCompetencesByRomeCode.get(romeCode) ?? [];
-    const isNotInRomeWithType = (
-      type: MacroCompetenceType,
-      code: MacroCompetenceCode,
-    ): boolean =>
-      !macroCompetencesOfRome.some(
-        (macroCompetence) =>
-          macroCompetence.code === code && macroCompetence.type === type,
-      );
+    const skillsOfRome = skillsByRomeCode.get(romeCode) ?? [];
+    const isNotInRomeWithType = (type: FTSkillKind, code: SkillCode): boolean =>
+      !skillsOfRome.some((skill) => skill.code === code && skill.type === type);
 
-    const macroCompetenceCodesNotInRome = [
+    const skillCodesNotInRome = [
       ...addedHardSkills.filter((code) =>
         isNotInRomeWithType("MACRO-SAVOIR-FAIRE", code),
       ),
@@ -161,10 +154,10 @@ const throwIfSkillsAreNotInRome = async (
       ),
     ];
 
-    if (macroCompetenceCodesNotInRome.length > 0)
+    if (skillCodesNotInRome.length > 0)
       throw errors.rome.offerSkillsNotInRome({
         appellationCode,
-        macroCompetenceCodes: macroCompetenceCodesNotInRome,
+        skillCodes: skillCodesNotInRome,
       });
   }
 };

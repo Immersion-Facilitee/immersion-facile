@@ -3,12 +3,12 @@ import {
   type AppellationCode,
   calculatePaginationResult,
   type DataWithPagination,
+  type FTSkillKind,
   type LocationId,
-  type MacroCompetenceCode,
-  type MacroCompetenceLabel,
-  type MacroCompetenceType,
   type OfferSkillLabels,
   type SiretDto,
+  type SkillCode,
+  type SkillLabel,
 } from "shared";
 import type { InMemoryRomeRepository } from "../../core/rome/adapters/InMemoryRomeRepository";
 import type {
@@ -68,14 +68,10 @@ export class InMemoryEstablishmentAggregateQueries
     };
   }
 
-  #toOfferSkillLabels(codes: MacroCompetenceCode[]): OfferSkillLabels {
-    const labelsOfType = (type: MacroCompetenceType): MacroCompetenceLabel[] =>
-      this.romeRepository.macroCompetencesReferential
-        .filter(
-          (macroCompetence) =>
-            macroCompetence.type === type &&
-            codes.includes(macroCompetence.code),
-        )
+  #toOfferSkillLabels(codes: SkillCode[]): OfferSkillLabels {
+    const labelsOfType = (type: FTSkillKind): SkillLabel[] =>
+      this.romeRepository.skillsReferential
+        .filter((skill) => skill.type === type && codes.includes(skill.code))
         .map(({ label }) => label)
         .sort();
 

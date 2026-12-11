@@ -1,9 +1,6 @@
 import { expectToEqual } from "../test.helpers";
 import { InternalOfferDtoBuilder } from "./InternalOfferDtoBuilder";
-import {
-  domainToSearchImmersionResultPublicV3,
-  domainToSearchImmersionResultWithSkillsPublicV3,
-} from "./SearchImmersionResultPublicV3.dto";
+import { domainToSearchImmersionResultWithSkillsPublicV3 } from "./SearchImmersionResultPublicV3.dto";
 
 describe("SearchImmersionResultPublicV3 mappers", () => {
   const offerWithSkills = new InternalOfferDtoBuilder()
@@ -13,6 +10,8 @@ describe("SearchImmersionResultPublicV3 mappers", () => {
     })
     .build();
 
+  const offerWithoutSkills = new InternalOfferDtoBuilder().build();
+
   it("exposes the hard and soft skill labels of a single offer", () => {
     const publicOffer =
       domainToSearchImmersionResultWithSkillsPublicV3(offerWithSkills);
@@ -21,12 +20,11 @@ describe("SearchImmersionResultPublicV3 mappers", () => {
     expectToEqual(publicOffer.softSkillLabels, ["Travailler en équipe"]);
   });
 
-  it("does not expose skill labels in search results", () => {
-    expect(
-      domainToSearchImmersionResultPublicV3(offerWithSkills),
-    ).not.toHaveProperty("hardSkillLabels");
-    expect(
-      domainToSearchImmersionResultPublicV3(offerWithSkills),
-    ).not.toHaveProperty("softSkillLabels");
+  it("does not expose skill labels when the offer has none", () => {
+    const publicOffer =
+      domainToSearchImmersionResultWithSkillsPublicV3(offerWithoutSkills);
+
+    expect(publicOffer.hardSkillLabels).toBeUndefined();
+    expect(publicOffer.softSkillLabels).toBeUndefined();
   });
 });
