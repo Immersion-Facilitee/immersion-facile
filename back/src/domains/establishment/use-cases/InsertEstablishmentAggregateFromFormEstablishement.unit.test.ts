@@ -12,6 +12,7 @@ import {
   expectPromiseToFailWithError,
   expectToEqual,
   FormEstablishmentDtoBuilder,
+  type InseeEstablishmentDto,
   type NafDto,
   type NumberEmployeesRange,
   UserBuilder,
@@ -574,6 +575,50 @@ describe("InsertEstablishmentAggregateFromForm", () => {
       formEstablishment.siret,
     );
     expect(establishmentAggregate.establishment.numberEmployeesRange).toBe("0");
+  });
+
+  it("looks up the establishment siret once and stores its sirene data", async () => {
+    const formEstablishment = FormEstablishmentDtoBuilder.valid()
+      .withSiret("90040893100013")
+      .build();
+    const inseeEstablishment: InseeEstablishmentDto = {
+      siret: formEstablishment.siret,
+      businessName: "MA P'TITE BOITE",
+      address: {
+        streetNumberAndAddress: "20 AVENUE DE SEGUR",
+        postcode: "75007",
+        city: "PARIS 7",
+        departmentCode: "75",
+      },
+      communeInseeCode: "75107",
+      diffusionStatus: "diffusible",
+      isOpen: true,
+      nafDto: expectedNafDto,
+      numberEmployeesRange: numberEmployeesRanges,
+    };
+    siretGateway.setSirenEstablishment({
+      ...TEST_OPEN_ESTABLISHMENT_1,
+      siret: formEstablishment.siret,
+      nafDto: expectedNafDto,
+      numberEmployeesRange: numberEmployeesRanges,
+      inseeEstablishment,
+    });
+    uow.romeRepository.appellations = formEstablishment.offers;
+
+    await insertEstablishmentAggregateFromForm.execute(
+      { formEstablishment },
+      connectedUser,
+    );
+
+    expectToEqual(siretGateway.establishmentLookups, [
+      { siret: formEstablishment.siret, includeClosedEstablishments: true },
+    ]);
+    expectToEqual(
+      uow.inseeEstablishmentRepository.inseeEstablishments[
+        formEstablishment.siret
+      ]?.inseeEstablishment,
+      inseeEstablishment,
+    );
   });
 
   it("Throws if establishment and offers with same siret already exists", async () => {

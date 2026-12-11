@@ -36,6 +36,7 @@ import { InMemoryPhoneRepository } from "../../phone-number/adapters/InMemoryPho
 import { InMemoryRomeRepository } from "../../rome/adapters/InMemoryRomeRepository";
 import { InMemoryBroadcastFeedbacksRepository } from "../../saved-errors/adapters/InMemoryBroadcastFeedbacksRepository";
 import { InMemoryShortLinkRepository } from "../../short-link/adapters/short-link-repository/InMemoryShortLinkRepository";
+import { InMemoryInseeEstablishmentRepository } from "../../sirene/adapters/InMemoryInseeEstablishmentRepository";
 import { InMemoryStatisticQueries } from "../../statistics/adapters/InMemoryStatisticQueries";
 import type { OutOfTransactionQueries, UnitOfWork } from "../ports/UnitOfWork";
 
@@ -81,6 +82,7 @@ export const createInMemoryUow = () => {
     establishmentAggregateRepository:
       new InMemoryEstablishmentAggregateRepository(),
     groupRepository: new InMemoryGroupRepository(),
+    inseeEstablishmentRepository: new InMemoryInseeEstablishmentRepository(),
     featureFlagRepository: featureFlagRepository,
     featureFlagQueries: new InMemoryFeatureFlagQueries(featureFlagRepository),
     assessmentRepository,

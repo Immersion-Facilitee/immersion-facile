@@ -1,5 +1,5 @@
 import type { RedisClientType } from "redis";
-import { expectToEqual, ONE_SECOND_MS } from "shared";
+import { expectObjectsToMatch, expectToEqual, ONE_SECOND_MS } from "shared";
 import { createAxiosSharedClient } from "shared-routes/axios";
 import { createFetchSharedClient } from "shared-routes/fetch";
 import { AppConfig } from "../../../../config/bootstrap/appConfig";
@@ -71,7 +71,7 @@ describe("AnnuaireDesEntreprisesSiretGateway", () => {
     // ETABLISSEMENT PUBLIC DU MUSEE DU LOUVRE (should be active)
     const response =
       await siretGateway.getEstablishmentBySiret("18004623700012");
-    expectToEqual(response, {
+    expectObjectsToMatch(response, {
       businessAddress: "NUM 34 ET 36 34 QUAI FRANCOIS MITTERRAND 75001 PARIS",
       businessName: "ETABLISSEMENT PUBLIC DU MUSEE DU LOUVRE",
       isOpen: true,
@@ -81,13 +81,28 @@ describe("AnnuaireDesEntreprisesSiretGateway", () => {
       },
       numberEmployeesRange: "2000-4999",
       siret: "18004623700012",
+      inseeEstablishment: {
+        siret: "18004623700012",
+        businessName: "ETABLISSEMENT PUBLIC DU MUSEE DU LOUVRE",
+        address: {
+          streetNumberAndAddress: "NUM 34 ET 36 34 QUAI FRANCOIS MITTERRAND",
+          postcode: "75001",
+          city: "PARIS",
+          departmentCode: "75",
+        },
+        communeInseeCode: "75101",
+        diffusionStatus: "diffusible",
+        isOpen: true,
+        nafDto: { code: "9103Z", nomenclature: "NAFRev2" },
+        numberEmployeesRange: "2000-4999",
+      },
     });
   });
 
   it("returns non diffusible open establishments", async () => {
     const response =
       await siretGateway.getEstablishmentBySiret("80327462000043");
-    expectToEqual(response, {
+    expectObjectsToMatch(response, {
       businessAddress: "127 RUE DE NANTES 85800 LE FENOUILLER",
       businessName: "LUCIE LEBOURDAIS",
       isOpen: true,
@@ -113,7 +128,7 @@ describe("AnnuaireDesEntreprisesSiretGateway", () => {
       "38961161700017",
       includeClosedEstablishments,
     );
-    expectToEqual(response, {
+    expectObjectsToMatch(response, {
       businessAddress: "RTE BEAUMONT COURCELLES 62110 HENIN-BEAUMONT",
       businessName: "SOCIETE TEXTILE D'HENIN LIETARD",
       isOpen: false,
@@ -170,7 +185,7 @@ describe("AnnuaireDesEntreprisesSiretGateway", () => {
     expect(establishment?.businessName).toBe(
       "MUTUELLE ASSURANCE INSTITUTEUR FRANCE (MAIF)",
     );
-    expectToEqual(establishment, {
+    expectObjectsToMatch(establishment, {
       businessAddress: "200 AVENUE SALVADOR ALLENDE 79000 NIORT",
       businessName: "MUTUELLE ASSURANCE INSTITUTEUR FRANCE (MAIF)",
       isOpen: true,

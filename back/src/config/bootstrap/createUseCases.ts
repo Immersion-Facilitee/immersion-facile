@@ -280,7 +280,7 @@ export const createUseCases = ({
   const generateOtpLinkUrl = makeGenerateOtpLinkUrl(config, generateOtpJwt);
 
   const addConvention = makeAddConvention({
-    deps: { createNewEvent, siretGateway: gateways.siret },
+    deps: { createNewEvent, siretGateway: gateways.siret, timeGateway },
     uowPerformer,
   });
 
@@ -373,6 +373,7 @@ export const createUseCases = ({
       uowPerformer,
       deps: {
         createNewEvent,
+        siretGateway: gateways.siret,
         timeGateway,
       },
     }),
@@ -414,7 +415,7 @@ export const createUseCases = ({
 
     // siret
     getSiretEstablishmentDto: makeGetSiretEstablishmentDto({
-      deps: { siretGateway: gateways.siret },
+      deps: { siretGateway: gateways.siret, timeGateway },
       uowPerformer,
     }),
     getGroupInfoBySlug: makeGetGroupInfoBySlug({ uowPerformer }),
