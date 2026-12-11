@@ -1,4 +1,4 @@
-import { setMilliseconds } from "date-fns";
+import { addYears, max, setMilliseconds } from "date-fns";
 import {
   type ApiConsumerId,
   type ApiConsumerJwt,
@@ -34,11 +34,16 @@ export const makeRenewApiConsumerKey = useCaseBuilder("RenewApiConsumerKey")
       throw errors.apiConsumer.notFound({ id: consumerId });
 
     const now = setMilliseconds(deps.timeGateway.now(), 0);
+    const extendedExpirationDate = max([
+      new Date(existingApiConsumer.expirationDate),
+      addYears(now, 1),
+    ]);
 
     await uow.apiConsumerRepository.save({
       ...existingApiConsumer,
       currentKeyIssuedAt: now.toISOString(),
       revokedAt: null,
+      expirationDate: extendedExpirationDate.toISOString(),
     });
     await uow.outboxRepository.save(
       deps.createNewEvent({
