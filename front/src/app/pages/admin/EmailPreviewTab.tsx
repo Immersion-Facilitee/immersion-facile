@@ -464,6 +464,7 @@ const defaultEmailValueByEmailKind: {
     conventionsToReview: 3,
     newConventions: 1,
     validatedConventions: 40,
+    validatedConventionsPeriodLabel: "au cours des dernières 24 heures",
     agencyName: "AGENCY_NAME",
     domain: "DOMAIN",
   },
