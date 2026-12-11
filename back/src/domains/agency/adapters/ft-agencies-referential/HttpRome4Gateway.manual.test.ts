@@ -75,7 +75,7 @@ describe("HttpRome4Gateway", () => {
   });
 
   it("fetches the list of macro savoir-faire and savoir-etre professionnels", async () => {
-    const response = await httpRome4Gateway.getAllMacroCompetences();
+    const response = await httpRome4Gateway.getAllSkills();
     expect(
       response.filter(({ type }) => type === "MACRO-SAVOIR-FAIRE").length,
     ).toBeGreaterThan(400);
@@ -86,8 +86,7 @@ describe("HttpRome4Gateway", () => {
   });
 
   it("fetches the rome codes of a macro competence, including those where it is principale", async () => {
-    const response =
-      await httpRome4Gateway.getRomeCodesOfMacroCompetence("300393");
+    const response = await httpRome4Gateway.getRomeCodesOfSkill("300393");
     expect(response).toContain("M1805");
     expect(response).toContain("M1426");
   });

@@ -1,13 +1,13 @@
 import { defineRoute, defineRoutes } from "shared-routes";
 import { httpErrorSchema } from "../httpClient/httpErrors.schema";
 import {
-  getMacroCompetencesOfRomeParamsSchema,
-  macroCompetencesSchema,
-} from "../romeAndAppellationDtos/macroCompetence.schema";
-import {
   appellationSearchInputParamsSchema,
   appellationSearchResponseSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
+import {
+  getSkillsOfRomeParamsSchema,
+  skillsSchema,
+} from "../romeAndAppellationDtos/skill.schema";
 import {
   getSiretInfoSchema,
   isSiretExistResponseSchema,
@@ -39,12 +39,12 @@ export const formCompletionRoutes = defineRoutes({
       200: appellationSearchResponseSchema,
     },
   }),
-  getMacroCompetencesOfRome: defineRoute({
+  getSkillsOfRome: defineRoute({
     method: "get",
-    url: "/macro-competences",
-    queryParamsSchema: getMacroCompetencesOfRomeParamsSchema,
+    url: "/skills",
+    queryParamsSchema: getSkillsOfRomeParamsSchema,
     responses: {
-      200: macroCompetencesSchema,
+      200: skillsSchema,
       400: httpErrorSchema,
     },
   }),

@@ -18,9 +18,9 @@ export const createFormCompletionRouter = (deps: AppDependencies) => {
     ),
   );
 
-  formCompletionRouter.getMacroCompetencesOfRome((req, res) =>
+  formCompletionRouter.getSkillsOfRome((req, res) =>
     sendHttpResponse(req, res, () =>
-      deps.useCases.getMacroCompetencesOfRome.execute(req.query),
+      deps.useCases.getSkillsOfRome.execute(req.query),
     ),
   );
 

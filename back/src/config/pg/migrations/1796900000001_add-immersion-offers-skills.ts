@@ -2,15 +2,15 @@ import type { MigrationBuilder } from "node-pg-migrate";
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.createTable(
-    "immersion_offers_macro_competences",
+    "immersion_offers__skills",
     {
       siret: { type: "char(14)", notNull: true, primaryKey: true },
       appellation_code: { type: "integer", notNull: true, primaryKey: true },
-      code_macro_competence: {
+      skill_code: {
         type: "varchar(10)",
         notNull: true,
         primaryKey: true,
-        references: "public_macro_competences_data(code)",
+        references: "public_skills_data(code)",
       },
     },
     {
@@ -24,12 +24,9 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
     },
   );
 
-  pgm.createIndex(
-    "immersion_offers_macro_competences",
-    "code_macro_competence",
-  );
+  pgm.createIndex("immersion_offers__skills", "skill_code");
 }
 
 export async function down(pgm: MigrationBuilder): Promise<void> {
-  pgm.dropTable("immersion_offers_macro_competences");
+  pgm.dropTable("immersion_offers__skills");
 }

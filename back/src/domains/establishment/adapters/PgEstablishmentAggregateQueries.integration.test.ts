@@ -218,7 +218,7 @@ describe("PgEstablishmentAggregateQueries", () => {
     });
 
     describe("offer skills", () => {
-      const testMacroCompetences = [
+      const testSkills = [
         {
           code: "TEST-SF-1",
           libelle: "Savoir-faire de test B",
@@ -242,8 +242,8 @@ describe("PgEstablishmentAggregateQueries", () => {
 
       beforeAll(async () => {
         await kyselyDb
-          .insertInto("public_macro_competences_data")
-          .values([...testMacroCompetences])
+          .insertInto("public_skills_data")
+          .values([...testSkills])
           .onConflict((oc) => oc.column("code").doNothing())
           .execute();
       });
@@ -251,11 +251,11 @@ describe("PgEstablishmentAggregateQueries", () => {
       afterAll(async () => {
         await kyselyDb.deleteFrom("immersion_offers").execute();
         await kyselyDb
-          .deleteFrom("public_macro_competences_data")
+          .deleteFrom("public_skills_data")
           .where(
             "code",
             "in",
-            testMacroCompetences.map(({ code }) => code),
+            testSkills.map(({ code }) => code),
           )
           .execute();
       });
@@ -273,12 +273,12 @@ describe("PgEstablishmentAggregateQueries", () => {
 
       it("returns hard and soft skill labels of the offer sorted by label", async () => {
         await kyselyDb
-          .insertInto("immersion_offers_macro_competences")
+          .insertInto("immersion_offers__skills")
           .values(
-            testMacroCompetences.map(({ code }) => ({
+            testSkills.map(({ code }) => ({
               siret,
               appellation_code: Number.parseInt(appellationCode, 10),
-              code_macro_competence: code,
+              skill_code: code,
             })),
           )
           .execute();

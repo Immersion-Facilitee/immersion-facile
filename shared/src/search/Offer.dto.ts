@@ -12,12 +12,12 @@ import type {
 import type { GeoPositionDto } from "../geoPosition/geoPosition.dto";
 import type { NafCode, NafSousClasseLabel } from "../naf/naf.dto";
 import type { WithRemoteWorkMode } from "../remoteWorkMode/remoteWorkMode.dto";
-import type { MacroCompetenceLabel } from "../romeAndAppellationDtos/macroCompetence.dto";
 import type {
   AppellationDto,
   RomeCode,
   RomeLabel,
 } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillLabel } from "../romeAndAppellationDtos/skill.dto";
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
 
@@ -55,8 +55,8 @@ export type WithIsAvailable = {
 export type ExternalOfferDto = CommonOfferDto;
 
 export type OfferSkillLabels = {
-  hardSkillLabels?: MacroCompetenceLabel[];
-  softSkillLabels?: MacroCompetenceLabel[];
+  hardSkillLabels?: SkillLabel[];
+  softSkillLabels?: SkillLabel[];
 };
 
 export type InternalOfferDto = CommonOfferDto &

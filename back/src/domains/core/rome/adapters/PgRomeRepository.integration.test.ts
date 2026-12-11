@@ -102,11 +102,11 @@ describe("Postgres implementation of Rome Gateway", () => {
     });
   });
 
-  describe("getMacroCompetencesOfRome", () => {
+  describe("getSkillsOfRome", () => {
     beforeEach(async () => {
-      await db.deleteFrom("public_macro_competences_data").execute();
+      await db.deleteFrom("public_skills_data").execute();
       await db
-        .insertInto("public_macro_competences_data")
+        .insertInto("public_skills_data")
         .values([
           {
             code: "300001",
@@ -131,20 +131,20 @@ describe("Postgres implementation of Rome Gateway", () => {
         ])
         .execute();
       await db
-        .insertInto("public_romes_macro_competences")
+        .insertInto("public_romes__skills")
         .values([
-          { code_rome: "D1102", code_macro_competence: "300001" },
-          { code_rome: "D1101", code_macro_competence: "300002" },
+          { code_rome: "D1102", skill_code: "300001" },
+          { code_rome: "D1101", skill_code: "300002" },
         ])
         .execute();
     });
 
     afterAll(async () => {
-      await db.deleteFrom("public_macro_competences_data").execute();
+      await db.deleteFrom("public_skills_data").execute();
     });
 
     it("gets the savoir-faire of the rome and every savoir-etre, sorted by label", async () => {
-      expectToEqual(await pgRomeRepository.getMacroCompetencesOfRome("D1102"), [
+      expectToEqual(await pgRomeRepository.getSkillsOfRome("D1102"), [
         {
           code: "400001",
           label: "Faire preuve de rigueur",
@@ -160,7 +160,7 @@ describe("Postgres implementation of Rome Gateway", () => {
     });
 
     it("gets only the savoir-etre when the rome has no savoir-faire", async () => {
-      expectToEqual(await pgRomeRepository.getMacroCompetencesOfRome("A1203"), [
+      expectToEqual(await pgRomeRepository.getSkillsOfRome("A1203"), [
         {
           code: "400001",
           label: "Faire preuve de rigueur",

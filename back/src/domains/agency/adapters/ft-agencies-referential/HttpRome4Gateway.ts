@@ -2,12 +2,12 @@ import Bottleneck from "bottleneck";
 import {
   type AbsoluteUrl,
   type AppellationDto,
+  ftSkillKinds,
   httpErrorSchema,
-  type MacroCompetenceCode,
-  type MacroCompetenceDto,
-  macroCompetenceTypes,
   type RomeCode,
   type RomeDto,
+  type SkillCode,
+  type SkillDto,
   withAuthorizationHeaders,
 } from "shared";
 import { defineRoute, defineRoutes, type HttpClient } from "shared-routes";
@@ -23,19 +23,17 @@ export type AppellationWithShortLabel = AppellationDto & {
   appellationLabelShort: string;
 };
 
-const macroCompetenceSchema = z.object({
+const skillSchema = z.object({
   code: z.string(),
   libelle: z.string(),
-  type: z.enum(macroCompetenceTypes),
+  type: z.enum(ftSkillKinds),
 });
 
 interface Rome4Gateway {
   getAllRomes(): Promise<RomeDto[]>;
   getAllAppellations(): Promise<AppellationWithShortLabel[]>;
-  getAllMacroCompetences(): Promise<MacroCompetenceDto[]>;
-  getRomeCodesOfMacroCompetence(
-    macroCompetenceCode: MacroCompetenceCode,
-  ): Promise<RomeCode[]>;
+  getAllSkills(): Promise<SkillDto[]>;
+  getRomeCodesOfSkill(skillCode: SkillCode): Promise<RomeCode[]>;
 }
 
 type Rome4Routes = ReturnType<typeof makeRome4Routes>;
@@ -66,12 +64,12 @@ export const makeRome4Routes = (ftApiUrl: AbsoluteUrl) =>
         ),
       },
     }),
-    getMacroCompetences: defineRoute({
+    getSkills: defineRoute({
       method: "get",
       url: `${ftApiUrl}/partenaire/rome-competences/v1/competences/macro-competence`,
       ...withAuthorizationHeaders,
       responses: {
-        200: z.array(macroCompetenceSchema),
+        200: z.array(skillSchema),
       },
     }),
     getRomesByCompetence: defineRoute({
@@ -148,10 +146,10 @@ export class HttpRome4Gateway implements Rome4Gateway {
       );
   }
 
-  public async getAllMacroCompetences(): Promise<MacroCompetenceDto[]> {
+  public async getAllSkills(): Promise<SkillDto[]> {
     const headers = await this.#getAuthorizationHeaders();
     const response = await this.#limiter.schedule(() =>
-      this.#httpClient.getMacroCompetences({ headers }),
+      this.#httpClient.getSkills({ headers }),
     );
     return response.body.map(({ code, libelle, type }) => ({
       code,
@@ -160,16 +158,14 @@ export class HttpRome4Gateway implements Rome4Gateway {
     }));
   }
 
-  public async getRomeCodesOfMacroCompetence(
-    macroCompetenceCode: MacroCompetenceCode,
-  ): Promise<RomeCode[]> {
+  public async getRomeCodesOfSkill(skillCode: SkillCode): Promise<RomeCode[]> {
     const headers = await this.#getAuthorizationHeaders();
     return this.#retryStrategy.apply(async () => {
       const response = await this.#limiter.schedule(() =>
         this.#httpClient.getRomesByCompetence({
           headers,
           queryParams: {
-            "code-competence": macroCompetenceCode,
+            "code-competence": skillCode,
             champs: "code",
           },
         }),

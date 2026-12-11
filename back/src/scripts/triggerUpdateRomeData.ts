@@ -3,12 +3,12 @@ import { sql } from "kysely";
 import { Pool } from "pg";
 import { map, splitEvery } from "ramda";
 import {
-  type MacroCompetenceCode,
-  type MacroCompetenceDto,
   pipeWithValue,
   type RomeCode,
   random,
   removeDiacritics,
+  type SkillCode,
+  type SkillDto,
   sleep,
 } from "shared";
 import { createAxiosSharedClient } from "shared-routes/axios";
@@ -125,29 +125,28 @@ const main = async () => {
     return appellations.length;
   });
 
-  const macroCompetences = await httpRome4Gateway.getAllMacroCompetences();
+  const skills = await httpRome4Gateway.getAllSkills();
   const romeCodes = new Set(romes.map(({ romeCode }) => romeCode));
 
-  const romesMacroCompetences: RomeMacroCompetence[] = [];
-  for (const { code: macroCompetenceCode } of macroCompetences) {
-    const codes =
-      await httpRome4Gateway.getRomeCodesOfMacroCompetence(macroCompetenceCode);
-    romesMacroCompetences.push(
+  const romesSkills: RomeSkill[] = [];
+  for (const { code: skillCode } of skills) {
+    const codes = await httpRome4Gateway.getRomeCodesOfSkill(skillCode);
+    romesSkills.push(
       ...codes
         .filter((romeCode) => romeCodes.has(romeCode))
-        .map((romeCode) => ({ romeCode, macroCompetenceCode })),
+        .map((romeCode) => ({ romeCode, skillCode })),
     );
   }
 
   await db.transaction().execute(async (trx) => {
-    await upsertMacroCompetences(trx, macroCompetences);
-    await deleteObsoleteMacroCompetencesNotUsedByOffers(trx, macroCompetences);
-    await trx.deleteFrom("public_romes_macro_competences").execute();
+    await upsertSkills(trx, skills);
+    await deleteObsoleteSkillsNotUsedByOffers(trx, skills);
+    await trx.deleteFrom("public_romes__skills").execute();
     await Promise.all(
       pipeWithValue(
-        romesMacroCompetences,
+        romesSkills,
         splitEvery(10000),
-        map(insertRomesMacroCompetences(trx)),
+        map(insertRomesSkills(trx)),
       ),
     );
   });
@@ -158,24 +157,21 @@ const main = async () => {
   return {
     numberOfRomes,
     numberOfAppellations,
-    numberOfMacroCompetences: macroCompetences.length,
-    numberOfRomesMacroCompetences: romesMacroCompetences.length,
+    numberOfSkills: skills.length,
+    numberOfRomesSkills: romesSkills.length,
   };
 };
 
-type RomeMacroCompetence = {
+type RomeSkill = {
   romeCode: RomeCode;
-  macroCompetenceCode: MacroCompetenceCode;
+  skillCode: SkillCode;
 };
 
-const upsertMacroCompetences = (
-  db: KyselyDb,
-  macroCompetences: MacroCompetenceDto[],
-) =>
+const upsertSkills = (db: KyselyDb, skills: SkillDto[]) =>
   db
-    .insertInto("public_macro_competences_data")
+    .insertInto("public_skills_data")
     .values(
-      macroCompetences.map(({ code, label, type }) => ({
+      skills.map(({ code, label, type }) => ({
         code,
         libelle: label,
         type,
@@ -189,43 +185,42 @@ const upsertMacroCompetences = (
     )
     .execute();
 
-const deleteObsoleteMacroCompetencesNotUsedByOffers = (
+const deleteObsoleteSkillsNotUsedByOffers = (
   db: KyselyDb,
-  macroCompetences: MacroCompetenceDto[],
+  skills: SkillDto[],
 ) =>
   db
-    .deleteFrom("public_macro_competences_data")
+    .deleteFrom("public_skills_data")
     .where(
       "code",
       "not in",
-      macroCompetences.map(({ code }) => code),
+      skills.map(({ code }) => code),
     )
     .where(({ exists, not, selectFrom }) =>
       not(
         exists(
-          selectFrom("immersion_offers_macro_competences")
-            .select("code_macro_competence")
+          selectFrom("immersion_offers__skills")
+            .select("skill_code")
             .whereRef(
-              "immersion_offers_macro_competences.code_macro_competence",
+              "immersion_offers__skills.skill_code",
               "=",
-              "public_macro_competences_data.code",
+              "public_skills_data.code",
             ),
         ),
       ),
     )
     .execute();
 
-const insertRomesMacroCompetences =
-  (db: KyselyDb) => (romesMacroCompetences: RomeMacroCompetence[]) =>
-    db
-      .insertInto("public_romes_macro_competences")
-      .values(
-        romesMacroCompetences.map(({ romeCode, macroCompetenceCode }) => ({
-          code_rome: romeCode,
-          code_macro_competence: macroCompetenceCode,
-        })),
-      )
-      .execute();
+const insertRomesSkills = (db: KyselyDb) => (romesSkills: RomeSkill[]) =>
+  db
+    .insertInto("public_romes__skills")
+    .values(
+      romesSkills.map(({ romeCode, skillCode }) => ({
+        code_rome: romeCode,
+        skill_code: skillCode,
+      })),
+    )
+    .execute();
 
 const insertAppellations =
   (db: KyselyDb) => (appellations: AppellationWithShortLabel[]) =>
@@ -278,15 +273,15 @@ handleCRONScript({
   handleResults: ({
     numberOfAppellations,
     numberOfRomes,
-    numberOfMacroCompetences,
-    numberOfRomesMacroCompetences,
+    numberOfSkills,
+    numberOfRomesSkills,
   }) =>
     [
-      "Updated successfully rome, appellations and macro competences data from ROME-4 API",
+      "Updated successfully rome, appellations and skills data from ROME-4 API",
       `Number of romes: ${numberOfRomes}`,
       `Number of appellations: ${numberOfAppellations}`,
-      `Number of macro competences: ${numberOfMacroCompetences}`,
-      `Number of romes macro competences links: ${numberOfRomesMacroCompetences}`,
+      `Number of skills: ${numberOfSkills}`,
+      `Number of romes skills links: ${numberOfRomesSkills}`,
     ].join("\n"),
   logger,
   monitorConfig: {

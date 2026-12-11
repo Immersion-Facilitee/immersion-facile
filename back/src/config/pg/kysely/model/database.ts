@@ -14,8 +14,8 @@ import type {
   DiscussionStatus,
   Email,
   EstablishmentUserRightStatus,
+  FTSkillKind,
   ImmersionDuration,
-  MacroCompetenceType,
   OtpChallengePurpose,
   PhoneStatus,
   SiretDto,
@@ -55,7 +55,7 @@ export interface Database {
   groups: Groups;
   immersion_assessments: ImmersionAssessments;
   immersion_offers: ImmersionOffers;
-  immersion_offers_macro_competences: ImmersionOffersMacroCompetences;
+  immersion_offers__skills: ImmersionOffersSkills;
   marketing_establishment_contacts: MarketingEstablishmentContacts;
   notifications_email_attachments: NotificationsEmailAttachments;
   notifications_email_recipients: NotificationsEmailRecipients;
@@ -74,9 +74,9 @@ export interface Database {
   public_naf_rev2_niveaux: PublicNafRev2Niveaux;
   public_naf_rev2_sections: PublicNafRev2Sections;
   public_naf_rev2_sous_classes: PublicNafRev2SousClasses;
-  public_macro_competences_data: PublicMacroCompetencesData;
+  public_skills_data: PublicSkillsData;
   public_romes_data: PublicRomesData;
-  public_romes_macro_competences: PublicRomesMacroCompetences;
+  public_romes__skills: PublicRomesSkills;
   searches_made__appellation_code: SearchesMadeAppellationCode;
   searches_made__naf_code: SearchesMadeNafCode;
   searches_made: SearchesMade;
@@ -580,15 +580,15 @@ interface PublicRomesData {
   libelle_rome_tsvector: string | null;
 }
 
-interface PublicMacroCompetencesData {
+interface PublicSkillsData {
   code: string;
   libelle: string;
-  type: MacroCompetenceType;
+  type: FTSkillKind;
 }
 
-interface PublicRomesMacroCompetences {
+interface PublicRomesSkills {
   code_rome: string;
-  code_macro_competence: string;
+  skill_code: string;
 }
 
 interface EstablishmentsLocationPositions {
@@ -607,10 +607,10 @@ type EstablishmentsLocationInfos = {
   lon: number;
 };
 
-interface ImmersionOffersMacroCompetences {
+interface ImmersionOffersSkills {
   siret: string;
   appellation_code: number;
-  code_macro_competence: string;
+  skill_code: string;
 }
 
 interface ImmersionOffers {

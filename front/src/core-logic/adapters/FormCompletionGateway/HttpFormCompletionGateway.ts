@@ -5,9 +5,9 @@ import {
   type FormCompletionRoutes,
   type GetSiretEstablishmentDtoResponse,
   type GetSiretInfoError,
-  type MacroCompetenceDto,
   type RomeCode,
   type SiretDto,
+  type SkillDto,
   siretApiMissingEstablishmentMessage,
   tooManySirenRequestsSiretErrorMessage,
 } from "shared";
@@ -42,12 +42,10 @@ export class HttpFormCompletionGateway implements FormCompletionGateway {
     );
   }
 
-  public getMacroCompetencesOfRome$(
-    romeCode: RomeCode,
-  ): Observable<MacroCompetenceDto[]> {
+  public getSkillsOfRome$(romeCode: RomeCode): Observable<SkillDto[]> {
     return from(
       this.httpClient
-        .getMacroCompetencesOfRome({ queryParams: { romeCode } })
+        .getSkillsOfRome({ queryParams: { romeCode } })
         .then((response) =>
           match(response)
             .with({ status: 200 }, ({ body }) => body)

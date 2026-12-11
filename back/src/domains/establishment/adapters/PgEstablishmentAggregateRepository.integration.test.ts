@@ -2643,9 +2643,9 @@ describe("PgEstablishmentAggregateRepository", () => {
       });
     });
 
-    describe("offer macro competences", () => {
+    describe("offer skills", () => {
       const siret = "33333333333333";
-      const testMacroCompetences = [
+      const testSkills = [
         {
           code: "TEST-SF-1",
           libelle: "Savoir-faire de test 1",
@@ -2670,8 +2670,8 @@ describe("PgEstablishmentAggregateRepository", () => {
 
       beforeAll(async () => {
         await kyselyDb
-          .insertInto("public_macro_competences_data")
-          .values([...testMacroCompetences])
+          .insertInto("public_skills_data")
+          .values([...testSkills])
           .onConflict((oc) => oc.column("code").doNothing())
           .execute();
       });
@@ -2679,11 +2679,11 @@ describe("PgEstablishmentAggregateRepository", () => {
       afterAll(async () => {
         await kyselyDb.deleteFrom("immersion_offers").execute();
         await kyselyDb
-          .deleteFrom("public_macro_competences_data")
+          .deleteFrom("public_skills_data")
           .where(
             "code",
             "in",
-            testMacroCompetences.map(({ code }) => code),
+            testSkills.map(({ code }) => code),
           )
           .execute();
       });

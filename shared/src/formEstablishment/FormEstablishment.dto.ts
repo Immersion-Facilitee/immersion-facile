@@ -13,8 +13,8 @@ import type { NafDto } from "../naf/naf.dto";
 import type { PhoneNumber } from "../phone/phone.dto";
 import type { WithRemoteWorkMode } from "../remoteWorkMode/remoteWorkMode.dto";
 import type { EstablishmentRole } from "../role/role.dto";
-import type { MacroCompetenceCode } from "../romeAndAppellationDtos/macroCompetence.dto";
 import type { AppellationAndRomeDto } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillCode } from "../romeAndAppellationDtos/skill.dto";
 import type { SiretDto } from "../siret/siret";
 import type { Flavor } from "../typeFlavors";
 import { includesTypeGuard } from "../typeGuard";
@@ -36,8 +36,8 @@ export type WithImmersionActivities = {
 export const maxOfferSkills = 3;
 
 export type OfferSkills = {
-  hardSkills?: MacroCompetenceCode[];
-  softSkills?: MacroCompetenceCode[];
+  hardSkills?: SkillCode[];
+  softSkills?: SkillCode[];
 };
 
 export type EstablishmentFormOffer = AppellationAndRomeDto &

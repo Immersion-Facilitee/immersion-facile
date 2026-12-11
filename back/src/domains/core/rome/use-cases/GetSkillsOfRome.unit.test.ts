@@ -2,23 +2,20 @@ import {
   BadRequestError,
   expectPromiseToFailWithError,
   expectToEqual,
-  type MacroCompetenceDto,
+  type SkillDto,
 } from "shared";
 import { createInMemoryUow } from "../../unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../unit-of-work/adapters/InMemoryUowPerformer";
 import { InMemoryRomeRepository } from "../adapters/InMemoryRomeRepository";
-import {
-  type GetMacroCompetencesOfRome,
-  makeGetMacroCompetencesOfRome,
-} from "./GetMacroCompetencesOfRome";
+import { type GetSkillsOfRome, makeGetSkillsOfRome } from "./GetSkillsOfRome";
 
-describe("GetMacroCompetencesOfRome", () => {
+describe("GetSkillsOfRome", () => {
   let romeRepository: InMemoryRomeRepository;
-  let getMacroCompetencesOfRome: GetMacroCompetencesOfRome;
+  let getSkillsOfRome: GetSkillsOfRome;
 
   beforeEach(() => {
     romeRepository = new InMemoryRomeRepository();
-    getMacroCompetencesOfRome = makeGetMacroCompetencesOfRome({
+    getSkillsOfRome = makeGetSkillsOfRome({
       uowPerformer: new InMemoryUowPerformer({
         ...createInMemoryUow(),
         romeRepository,
@@ -26,8 +23,8 @@ describe("GetMacroCompetencesOfRome", () => {
     });
   });
 
-  it("returns the macro competences of the requested rome", async () => {
-    const macroCompetences: MacroCompetenceDto[] = [
+  it("returns the skills of the requested rome", async () => {
+    const skills: SkillDto[] = [
       {
         code: "300393",
         label: "Accueillir des clients",
@@ -39,23 +36,20 @@ describe("GetMacroCompetencesOfRome", () => {
         type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
       },
     ];
-    romeRepository.macroCompetencesOfRome = macroCompetences;
+    romeRepository.skillsOfRome = skills;
 
-    expectToEqual(
-      await getMacroCompetencesOfRome.execute({ romeCode: "D1106" }),
-      macroCompetences,
-    );
-    expectToEqual(romeRepository.requestedMacroCompetencesRomeCodes, ["D1106"]);
+    expectToEqual(await getSkillsOfRome.execute({ romeCode: "D1106" }), skills);
+    expectToEqual(romeRepository.requestedSkillsRomeCodes, ["D1106"]);
   });
 
   it("rejects an invalid rome code without querying the repository", async () => {
     await expectPromiseToFailWithError(
-      getMacroCompetencesOfRome.execute({ romeCode: "not-a-rome" }),
+      getSkillsOfRome.execute({ romeCode: "not-a-rome" }),
       new BadRequestError(
-        "Schema validation failed in usecase GetMacroCompetencesOfRome. See issues for details.",
+        "Schema validation failed in usecase GetSkillsOfRome. See issues for details.",
         ["romeCode : Code ROME incorrect"],
       ),
     );
-    expectToEqual(romeRepository.requestedMacroCompetencesRomeCodes, []);
+    expectToEqual(romeRepository.requestedSkillsRomeCodes, []);
   });
 });

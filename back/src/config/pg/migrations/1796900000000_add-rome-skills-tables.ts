@@ -1,7 +1,7 @@
 import type { MigrationBuilder } from "node-pg-migrate";
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
-  pgm.createTable("public_macro_competences_data", {
+  pgm.createTable("public_skills_data", {
     code: { type: "varchar(10)", primaryKey: true },
     libelle: { type: "text", notNull: true },
     type: {
@@ -12,7 +12,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
     },
   });
 
-  pgm.createTable("public_romes_macro_competences", {
+  pgm.createTable("public_romes__skills", {
     code_rome: {
       type: "char(5)",
       notNull: true,
@@ -20,19 +20,19 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       references: "public_romes_data(code_rome)",
       onDelete: "CASCADE",
     },
-    code_macro_competence: {
+    skill_code: {
       type: "varchar(10)",
       notNull: true,
       primaryKey: true,
-      references: "public_macro_competences_data(code)",
+      references: "public_skills_data(code)",
       onDelete: "CASCADE",
     },
   });
 
-  pgm.createIndex("public_romes_macro_competences", "code_macro_competence");
+  pgm.createIndex("public_romes__skills", "skill_code");
 }
 
 export async function down(pgm: MigrationBuilder): Promise<void> {
-  pgm.dropTable("public_romes_macro_competences");
-  pgm.dropTable("public_macro_competences_data");
+  pgm.dropTable("public_romes__skills");
+  pgm.dropTable("public_skills_data");
 }

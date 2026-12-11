@@ -16,11 +16,11 @@ import {
   type FitForDisableWorkerOption,
   type GroupSlug,
   type LocationId,
-  type MacroCompetenceCode,
   type NafCode,
   type RemoteWorkMode,
   type RomeCode,
   type SiretDto,
+  type SkillCode,
 } from "shared";
 import {
   jsonBuildObject,
@@ -43,7 +43,7 @@ import type {
   UpdateEstablishmentsWithInseeDataParams,
 } from "../ports/EstablishmentAggregateRepository";
 import {
-  offerMacroCompetencesOfType,
+  offerSkillsOfType,
   searchImmersionResultsQuery,
 } from "./PgEstablishmentAggregateRepository.sql";
 
@@ -122,7 +122,7 @@ export class PgEstablishmentAggregateRepository
       )
       .execute();
 
-    await insertOffersMacroCompetences(this.transaction, offersWithSiret);
+    await insertOffersSkills(this.transaction, offersWithSiret);
   }
 
   public async delete(siret: string): Promise<void> {
@@ -702,7 +702,7 @@ export class PgEstablishmentAggregateRepository
         )
         .execute();
 
-    await insertOffersMacroCompetences(
+    await insertOffersSkills(
       this.transaction,
       offersToAdd.map((offer) => ({ ...offer, siret })),
     );
@@ -755,29 +755,27 @@ const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
   sameCodes(a.hardSkills, b.hardSkills) &&
   sameCodes(a.softSkills, b.softSkills);
 
-const sameCodes = (
-  a: MacroCompetenceCode[] = [],
-  b: MacroCompetenceCode[] = [],
-): boolean => equals([...a].sort(), [...b].sort());
+const sameCodes = (a: SkillCode[] = [], b: SkillCode[] = []): boolean =>
+  equals([...a].sort(), [...b].sort());
 
-const insertOffersMacroCompetences = async (
+const insertOffersSkills = async (
   transaction: KyselyDb,
   offersWithSiret: OfferWithSiret[],
 ): Promise<void> => {
-  const offersMacroCompetences = offersWithSiret.flatMap(
+  const offersSkills = offersWithSiret.flatMap(
     ({ siret, appellationCode, hardSkills = [], softSkills = [] }) =>
       [...hardSkills, ...softSkills].map((code) => ({
         siret,
         appellation_code: Number.parseInt(appellationCode, 10),
-        code_macro_competence: code,
+        skill_code: code,
       })),
   );
 
-  if (offersMacroCompetences.length === 0) return;
+  if (offersSkills.length === 0) return;
 
   await transaction
-    .insertInto("immersion_offers_macro_competences")
-    .values(offersMacroCompetences)
+    .insertInto("immersion_offers__skills")
+    .values(offersSkills)
     .execute();
 };
 
@@ -972,11 +970,8 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
               .whereRef("io.siret", "=", "e.siret")
               .select(({ ref }) =>
                 jsonBuildObject({
-                  hardSkills: offerMacroCompetencesOfType(
-                    "MACRO-SAVOIR-FAIRE",
-                    "code",
-                  ),
-                  softSkills: offerMacroCompetencesOfType(
+                  hardSkills: offerSkillsOfType("MACRO-SAVOIR-FAIRE", "code"),
+                  softSkills: offerSkillsOfType(
                     "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
                     "code",
                   ),

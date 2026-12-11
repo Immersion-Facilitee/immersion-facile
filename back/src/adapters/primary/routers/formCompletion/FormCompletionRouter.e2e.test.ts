@@ -6,7 +6,7 @@ import {
   expectToEqual,
   type FormCompletionRoutes,
   formCompletionRoutes,
-  type MacroCompetenceDto,
+  type SkillDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -67,9 +67,9 @@ describe("formCompletion Routes", () => {
     });
   });
 
-  describe(`${displayRouteName(formCompletionRoutes.getMacroCompetencesOfRome)}`, () => {
-    it("200 - returns the macro competences of the rome", async () => {
-      const macroCompetences: MacroCompetenceDto[] = [
+  describe(`${displayRouteName(formCompletionRoutes.getSkillsOfRome)}`, () => {
+    it("200 - returns the skills of the rome", async () => {
+      const skills: SkillDto[] = [
         {
           code: "300393",
           label: "Accueillir des clients",
@@ -81,24 +81,23 @@ describe("formCompletion Routes", () => {
           type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
         },
       ];
-      inMemoryUow.romeRepository.macroCompetencesOfRome = macroCompetences;
+      inMemoryUow.romeRepository.skillsOfRome = skills;
 
-      const response = await httpClient.getMacroCompetencesOfRome({
+      const response = await httpClient.getSkillsOfRome({
         queryParams: { romeCode: "D1102" },
       });
 
       expectHttpResponseToEqual(response, {
         status: 200,
-        body: macroCompetences,
+        body: skills,
       });
-      expectToEqual(
-        inMemoryUow.romeRepository.requestedMacroCompetencesRomeCodes,
-        ["D1102"],
-      );
+      expectToEqual(inMemoryUow.romeRepository.requestedSkillsRomeCodes, [
+        "D1102",
+      ]);
     });
 
     it("400 - rejects an invalid rome code", async () => {
-      const response = await httpClient.getMacroCompetencesOfRome({
+      const response = await httpClient.getSkillsOfRome({
         queryParams: { romeCode: "not-a-rome" },
       });
 
@@ -107,7 +106,7 @@ describe("formCompletion Routes", () => {
         body: {
           status: 400,
           message:
-            "Shared-route schema 'queryParamsSchema' was not respected in adapter 'express'.\nRoute: GET /macro-competences",
+            "Shared-route schema 'queryParamsSchema' was not respected in adapter 'express'.\nRoute: GET /skills",
           issues: ["romeCode : Code ROME incorrect"],
         },
       });
