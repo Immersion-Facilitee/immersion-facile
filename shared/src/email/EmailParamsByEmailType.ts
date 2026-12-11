@@ -310,6 +310,7 @@ export type EmailParamsByEmailType = {
     conventionsToReview: number;
     newConventions: number;
     validatedConventions: number;
+    validatedConventionsPeriodLabel: string;
     domain: string;
   };
   CONVENTION_TRANSFERRED_AGENCY_NOTIFICATION: {
