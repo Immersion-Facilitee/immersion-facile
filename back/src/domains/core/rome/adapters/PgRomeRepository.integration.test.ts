@@ -102,6 +102,79 @@ describe("Postgres implementation of Rome Gateway", () => {
     });
   });
 
+  describe("getSkillsOfRome", () => {
+    beforeEach(async () => {
+      await db.deleteFrom("public_skills_data").execute();
+      await db
+        .insertInto("public_skills_data")
+        .values([
+          {
+            code: "300001",
+            libelle: "Pétrir la pâte",
+            type: "MACRO-SAVOIR-FAIRE",
+          },
+          {
+            code: "300002",
+            libelle: "Couper la viande",
+            type: "MACRO-SAVOIR-FAIRE",
+          },
+          {
+            code: "400001",
+            libelle: "Faire preuve de rigueur",
+            type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+          },
+          {
+            code: "400002",
+            libelle: "Travailler en équipe",
+            type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+          },
+        ])
+        .execute();
+      await db
+        .insertInto("public_romes__skills")
+        .values([
+          { code_rome: "D1102", skill_code: "300001" },
+          { code_rome: "D1101", skill_code: "300002" },
+        ])
+        .execute();
+    });
+
+    afterAll(async () => {
+      await db.deleteFrom("public_skills_data").execute();
+    });
+
+    it("gets the savoir-faire of the rome and every savoir-etre, sorted by label", async () => {
+      expectToEqual(await pgRomeRepository.getSkillsOfRome("D1102"), [
+        {
+          code: "400001",
+          label: "Faire preuve de rigueur",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+        { code: "300001", label: "Pétrir la pâte", type: "MACRO-SAVOIR-FAIRE" },
+        {
+          code: "400002",
+          label: "Travailler en équipe",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ]);
+    });
+
+    it("gets only the savoir-etre when the rome has no savoir-faire", async () => {
+      expectToEqual(await pgRomeRepository.getSkillsOfRome("A1203"), [
+        {
+          code: "400001",
+          label: "Faire preuve de rigueur",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+        {
+          code: "400002",
+          label: "Travailler en équipe",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ]);
+    });
+  });
+
   describe("searchRome", () => {
     it("Searches match in appellation and returns distinct rome", async () => {
       expectToEqual(await pgRomeRepository.searchRome("boulangere"), [

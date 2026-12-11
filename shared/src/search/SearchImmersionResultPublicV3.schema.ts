@@ -19,6 +19,7 @@ import {
   appellationLabelSchema,
   romeLabelSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
+import { skillLabelsSchema } from "../romeAndAppellationDtos/skill.schema";
 import {
   numberOfEmployeesRangeSchema,
   siretSchema,
@@ -31,7 +32,10 @@ import {
 } from "../utils/string.schema";
 import { zUuidLike } from "../utils/uuid";
 import { type ZodSchemaWithInputMatchingOutput, zBoolean } from "../zodUtils";
-import type { SearchImmersionResultPublicV3 } from "./SearchImmersionResultPublicV3.dto";
+import type {
+  SearchImmersionResultPublicV3,
+  SearchImmersionResultWithSkillsPublicV3,
+} from "./SearchImmersionResultPublicV3.dto";
 
 const searchImmersionResultPublicV3SchemaCommon = z.object({
   rome: romeCodeSchema,
@@ -69,10 +73,19 @@ const searchImmersionResultPublicV3SchemaCommon = z.object({
   locationId: zUuidLike.or(z.null()),
 });
 
-export const searchImmersionResultPublicV3Schema: ZodSchemaWithInputMatchingOutput<SearchImmersionResultPublicV3> =
+const searchImmersionResultPublicV3Object =
   searchImmersionResultPublicV3SchemaCommon.extend({
     ...remoteWorkModeShape,
     isAvailable: zBoolean,
+  });
+
+export const searchImmersionResultPublicV3Schema: ZodSchemaWithInputMatchingOutput<SearchImmersionResultPublicV3> =
+  searchImmersionResultPublicV3Object;
+
+export const searchImmersionResultWithSkillsPublicV3Schema: ZodSchemaWithInputMatchingOutput<SearchImmersionResultWithSkillsPublicV3> =
+  searchImmersionResultPublicV3Object.extend({
+    hardSkillLabels: skillLabelsSchema.optional(),
+    softSkillLabels: skillLabelsSchema.optional(),
   });
 
 export const paginatedSearchResultsPublicV3Schema = createPaginatedSchema(

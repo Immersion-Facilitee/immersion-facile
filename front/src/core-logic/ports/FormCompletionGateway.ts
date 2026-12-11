@@ -3,7 +3,9 @@ import type {
   AppellationAndRomeDto,
   AppellationSearchInputParams,
   GetSiretEstablishmentDtoResponse,
+  RomeCode,
   SiretDto,
+  SkillDto,
 } from "shared";
 
 export interface FormCompletionGateway {
@@ -14,4 +16,5 @@ export interface FormCompletionGateway {
   getAppellationDtoMatching$(
     params: AppellationSearchInputParams,
   ): Observable<AppellationAndRomeDto[]>;
+  getSkillsOfRome$(romeCode: RomeCode): Observable<SkillDto[]>;
 }

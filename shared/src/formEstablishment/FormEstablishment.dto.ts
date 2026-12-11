@@ -14,6 +14,7 @@ import type { PhoneNumber } from "../phone/phone.dto";
 import type { WithRemoteWorkMode } from "../remoteWorkMode/remoteWorkMode.dto";
 import type { EstablishmentRole } from "../role/role.dto";
 import type { AppellationAndRomeDto } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillCode } from "../romeAndAppellationDtos/skill.dto";
 import type { SiretDto } from "../siret/siret";
 import type { Flavor } from "../typeFlavors";
 import { includesTypeGuard } from "../typeGuard";
@@ -32,9 +33,17 @@ export type WithImmersionActivities = {
   immersionActivities?: ImmersionActivities;
 };
 
+export const maxOfferSkills = 3;
+
+export type OfferSkills = {
+  hardSkills?: SkillCode[];
+  softSkills?: SkillCode[];
+};
+
 export type EstablishmentFormOffer = AppellationAndRomeDto &
   WithRemoteWorkMode &
-  WithImmersionActivities;
+  WithImmersionActivities &
+  OfferSkills;
 
 const contactModes = ["EMAIL", "PHONE", "IN_PERSON"] as const;
 export type ContactMode = (typeof contactModes)[number];

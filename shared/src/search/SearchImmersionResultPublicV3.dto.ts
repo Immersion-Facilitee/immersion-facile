@@ -15,6 +15,7 @@ import type {
   RomeCode,
   RomeLabel,
 } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillLabel } from "../romeAndAppellationDtos/skill.dto";
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
 import type { InternalOfferDto, OfferAppellationDto } from "./Offer.dto";
@@ -45,6 +46,14 @@ export type SearchImmersionResultPublicV3 = {
   remoteWorkMode: RemoteWorkMode;
   isAvailable: boolean;
 };
+
+export type SearchImmersionOfferSkillLabels = {
+  hardSkillLabels?: SkillLabel[];
+  softSkillLabels?: SkillLabel[];
+};
+
+export type SearchImmersionResultWithSkillsPublicV3 =
+  SearchImmersionResultPublicV3 & SearchImmersionOfferSkillLabels;
 
 export const domainToSearchImmersionResultPublicV3 = ({
   rome,
@@ -96,4 +105,12 @@ export const domainToSearchImmersionResultPublicV3 = ({
   createdAt,
   remoteWorkMode,
   isAvailable,
+});
+
+export const domainToSearchImmersionResultWithSkillsPublicV3 = (
+  offer: InternalOfferDto,
+): SearchImmersionResultWithSkillsPublicV3 => ({
+  ...domainToSearchImmersionResultPublicV3(offer),
+  hardSkillLabels: offer.hardSkillLabels,
+  softSkillLabels: offer.softSkillLabels,
 });

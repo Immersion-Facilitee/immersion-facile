@@ -17,6 +17,7 @@ import type {
   RomeCode,
   RomeLabel,
 } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillLabel } from "../romeAndAppellationDtos/skill.dto";
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
 
@@ -53,9 +54,15 @@ export type WithIsAvailable = {
 
 export type ExternalOfferDto = CommonOfferDto;
 
+export type OfferSkillLabels = {
+  hardSkillLabels?: SkillLabel[];
+  softSkillLabels?: SkillLabel[];
+};
+
 export type InternalOfferDto = CommonOfferDto &
   WithIsAvailable &
-  WithRemoteWorkMode;
+  WithRemoteWorkMode &
+  OfferSkillLabels;
 
 export type OfferDto = InternalOfferDto | ExternalOfferDto;
 

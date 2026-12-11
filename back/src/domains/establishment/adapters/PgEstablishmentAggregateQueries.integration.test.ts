@@ -216,6 +216,87 @@ describe("PgEstablishmentAggregateQueries", () => {
         },
       );
     });
+
+    describe("offer skills", () => {
+      const testSkills = [
+        {
+          code: "TEST-SF-1",
+          libelle: "Savoir-faire de test B",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SF-2",
+          libelle: "Savoir-faire de test A",
+          type: "MACRO-SAVOIR-FAIRE",
+        },
+        {
+          code: "TEST-SE-1",
+          libelle: "Savoir-être de test",
+          type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+        },
+      ] as const;
+      const { siret } =
+        establishmentWithOfferA1101_AtPositionWithTwoLocations.establishment;
+      const { appellationCode } =
+        establishmentWithOfferA1101_AtPositionWithTwoLocations.offers[0];
+
+      beforeAll(async () => {
+        await kyselyDb
+          .insertInto("public_skills_data")
+          .values([...testSkills])
+          .onConflict((oc) => oc.column("code").doNothing())
+          .execute();
+      });
+
+      afterAll(async () => {
+        await kyselyDb.deleteFrom("immersion_offers").execute();
+        await kyselyDb
+          .deleteFrom("public_skills_data")
+          .where(
+            "code",
+            "in",
+            testSkills.map(({ code }) => code),
+          )
+          .execute();
+      });
+
+      it("returns no skill labels when offer has no skills", async () => {
+        const searchResult =
+          await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(
+            siret,
+            appellationCode,
+          );
+
+        expectToEqual(searchResult?.hardSkillLabels, undefined);
+        expectToEqual(searchResult?.softSkillLabels, undefined);
+      });
+
+      it("returns hard and soft skill labels of the offer sorted by label", async () => {
+        await kyselyDb
+          .insertInto("immersion_offers__skills")
+          .values(
+            testSkills.map(({ code }) => ({
+              siret,
+              appellation_code: Number.parseInt(appellationCode, 10),
+              skill_code: code,
+            })),
+          )
+          .execute();
+
+        const searchResult =
+          await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(
+            siret,
+            appellationCode,
+          );
+
+        expectToEqual(searchResult?.hardSkillLabels, [
+          "Savoir-faire de test A",
+          "Savoir-faire de test B",
+        ]);
+        expectToEqual(searchResult?.softSkillLabels, ["Savoir-être de test"]);
+      });
+    });
+
     it("Returns first reconstructed SearchImmersionResultDto for given siret, appellationCode but no location id", async () => {
       expectToEqual(
         await pgEstablishmentAggregateQueries.getSearchResultBySearchQuery(

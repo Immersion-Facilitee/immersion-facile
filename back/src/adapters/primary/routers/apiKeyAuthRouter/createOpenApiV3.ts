@@ -2,6 +2,7 @@ import {
   type ContactEstablishmentPublicV3Dto,
   publicApiV3SearchEstablishmentRoutes,
   type SearchImmersionResultPublicV3,
+  type SearchImmersionResultWithSkillsPublicV3,
 } from "shared";
 import { createOpenApiGenerator } from "shared-routes/openapi";
 
@@ -76,6 +77,16 @@ const searchImmersionResult: SearchImmersionResultPublicV3 = {
   remoteWorkMode: "ON_SITE",
   isAvailable: true,
 };
+
+const searchImmersionResultWithSkills: SearchImmersionResultWithSkillsPublicV3 =
+  {
+    ...searchImmersionResult,
+    hardSkillLabels: [
+      "Concevoir des modèles de vêtements",
+      "Réaliser des croquis et des maquettes",
+    ],
+    softSkillLabels: ["Faire preuve de créativité, d'inventivité"],
+  };
 
 const withAuthorizationHeader = {
   authorization: {
@@ -249,7 +260,7 @@ export const createOpenApiSpecV3 = (envType: string) =>
           responses: {
             "200": {
               description: "Opération réussie",
-              example: searchImmersionResult,
+              example: searchImmersionResultWithSkills,
             },
             "400": {
               description: "Dans le cas d'une requête invalide",

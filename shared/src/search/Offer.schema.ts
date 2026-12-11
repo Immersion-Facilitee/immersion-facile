@@ -18,6 +18,7 @@ import {
   appellationLabelSchema,
   romeLabelSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
+import { skillLabelsSchema } from "../romeAndAppellationDtos/skill.schema";
 import {
   numberOfEmployeesRangeSchema,
   siretSchema,
@@ -83,6 +84,8 @@ export const internalOfferSchema: ZodSchemaWithInputMatchingOutput<InternalOffer
   commonOfferSchema.extend({
     ...remoteWorkModeShape,
     isAvailable: zBoolean,
+    hardSkillLabels: skillLabelsSchema.optional(),
+    softSkillLabels: skillLabelsSchema.optional(),
   });
 
 export const externalOfferSchema: ZodSchemaWithInputMatchingOutput<ExternalOfferDto> =

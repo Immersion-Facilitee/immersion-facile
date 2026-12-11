@@ -3,6 +3,7 @@ import type {
   AppellationCode,
   RomeCode,
   RomeDto,
+  SkillDto,
 } from "shared";
 
 export interface RomeRepository {
@@ -18,4 +19,5 @@ export interface RomeRepository {
   getAppellationAndRomeLegacyV3: (
     appellationCode: AppellationCode,
   ) => Promise<AppellationAndRomeDto | undefined>;
+  getSkillsOfRome: (romeCode: RomeCode) => Promise<SkillDto[]>;
 }

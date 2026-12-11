@@ -17,6 +17,7 @@ import {
   remoteWorkModes,
 } from "shared";
 import { AppellationAutocomplete } from "src/app/components/forms/autocomplete/AppellationAutocomplete";
+import { OfferSkillsFields } from "src/app/components/forms/establishment/sections/offer/OfferSkillsFields";
 import type { Mode } from "src/app/routes/routes.hooks";
 import { appellationSlice } from "src/core-logic/domain/appellation/appellation.slice";
 
@@ -147,6 +148,10 @@ export const OfferFields = <T extends CurrentOffer>({
                 appellationLabel: appellation.appellationLabel,
                 romeCode: appellation.romeCode,
                 romeLabel: appellation.romeLabel,
+                hardSkills:
+                  appellation.romeCode === offer.romeCode
+                    ? offer.hardSkills
+                    : [],
               })
             }
             onAppellationClear={() =>
@@ -156,6 +161,7 @@ export const OfferFields = <T extends CurrentOffer>({
                 appellationLabel: "",
                 romeCode: "",
                 romeLabel: "",
+                hardSkills: [],
               })
             }
             stateRelatedMessage={
@@ -231,6 +237,34 @@ export const OfferFields = <T extends CurrentOffer>({
                 ? "La description des activités semble invalide"
                 : undefined
             }
+          />
+        </Accordion>
+        <Accordion
+          id={ids.skillsAccordion}
+          label={
+            <AccordionLabel
+              title="3. Compétences et qualités attendues"
+              badge={
+                <OfferSectionStatusBadge
+                  isRequired={false}
+                  isCompleted={
+                    !!offer.hardSkills?.length || !!offer.softSkills?.length
+                  }
+                />
+              }
+            />
+          }
+        >
+          <OfferSkillsFields
+            noSkillsCheckboxId={ids.noSkillsCheckbox}
+            hardSkillsSelectId={ids.hardSkillsSelect}
+            softSkillsSelectId={ids.softSkillsSelect}
+            romeCode={offer.romeCode}
+            skills={{
+              hardSkills: offer.hardSkills,
+              softSkills: offer.softSkills,
+            }}
+            onSkillsChange={(skills) => onOfferChange({ ...offer, ...skills })}
           />
         </Accordion>
       </div>

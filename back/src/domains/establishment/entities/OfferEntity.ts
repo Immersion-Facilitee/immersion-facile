@@ -1,4 +1,9 @@
-import type { ImmersionActivities, RemoteWorkMode, RomeCode } from "shared";
+import type {
+  ImmersionActivities,
+  OfferSkills,
+  RemoteWorkMode,
+  RomeCode,
+} from "shared";
 
 export type OfferEntity = {
   appellationCode: string;
@@ -8,4 +13,4 @@ export type OfferEntity = {
   createdAt: Date;
   romeCode: RomeCode;
   romeLabel: string;
-};
+} & OfferSkills;

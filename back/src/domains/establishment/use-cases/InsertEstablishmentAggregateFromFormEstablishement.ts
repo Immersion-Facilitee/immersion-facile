@@ -1,6 +1,5 @@
 import {
   type ConnectedUser,
-  type EstablishmentFormOffer,
   errors,
   withFormEstablishmentSchema,
 } from "shared";
@@ -10,10 +9,10 @@ import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import { rejectsSiretIfNotAnOpenCompany } from "../../core/sirene/helpers/rejectsSiretIfNotAnOpenCompany";
 import type { SiretGateway } from "../../core/sirene/ports/SiretGateway";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
-import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
 import type { UuidGenerator } from "../../core/uuid-generator/ports/UuidGenerator";
 import { makeEstablishmentAggregate } from "../helpers/makeEstablishmentAggregate";
+import { makeValidatedOffers } from "../helpers/makeValidatedOffers";
 
 export type InsertEstablishmentAggregateFromForm = ReturnType<
   typeof makeInsertEstablishmentAggregateFromForm
@@ -110,28 +109,3 @@ export const makeInsertEstablishmentAggregateFromForm = useCaseBuilder(
       );
     },
   );
-
-const makeValidatedOffers = async (
-  uow: UnitOfWork,
-  offers: EstablishmentFormOffer[],
-): Promise<EstablishmentFormOffer[]> => {
-  const appellations =
-    await uow.romeRepository.getAppellationAndRomeDtosFromAppellationCodesIfExist(
-      offers.map(({ appellationCode }) => appellationCode),
-    );
-
-  return offers.map(
-    ({ appellationCode, remoteWorkMode, immersionActivities }) => {
-      const appelationAndRome = appellations.find(
-        (appelation) => appelation.appellationCode === appellationCode,
-      );
-      if (!appelationAndRome)
-        throw errors.rome.missingAppellation({ appellationCode });
-      return {
-        ...appelationAndRome,
-        remoteWorkMode,
-        immersionActivities,
-      };
-    },
-  );
-};

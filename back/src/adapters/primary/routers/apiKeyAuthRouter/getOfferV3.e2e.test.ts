@@ -7,6 +7,8 @@ import {
   type PublicApiV3SearchEstablishmentRoutes,
   publicApiV3SearchEstablishmentRoutes,
   type SearchImmersionResultPublicV3,
+  type SearchImmersionResultWithSkillsPublicV3,
+  type SkillDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -46,6 +48,49 @@ const otherLocation: Location = {
   },
   position: { lat: 39.8666, lon: 8.3333 },
 };
+
+const hardSkill: SkillDto = {
+  code: "SF-1",
+  label: "Concevoir des modèles",
+  type: "MACRO-SAVOIR-FAIRE",
+};
+const softSkill: SkillDto = {
+  code: "SE-1",
+  label: "Faire preuve de créativité",
+  type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+};
+
+const expectedOfferWithoutLocationId = {
+  rome: styliste.romeCode,
+  naf: defaultNafCode,
+  siret: "78000403200019",
+  name: "Company inside repository",
+  voluntaryToImmersion: true,
+  locationId: otherLocation.id,
+  numberOfEmployeeRange: "10-19",
+  address: otherLocation.address,
+  contactMode: "EMAIL",
+  romeLabel: TEST_ROME_LABEL,
+  establishmentScore: 15,
+  appellations: [
+    {
+      appellationLabel: styliste.appellationLabel,
+      appellationCode: styliste.appellationCode,
+    },
+  ],
+  nafLabel: "FAKE",
+  additionalInformation: "",
+  website: "",
+  position: {
+    lat: otherLocation.position.lat,
+    lon: otherLocation.position.lon,
+  },
+  createdAt: expect.any(String),
+  updatedAt: expect.any(String),
+  fitForDisabledWorkers: "no",
+  remoteWorkMode: "ON_SITE",
+  isAvailable: true,
+} satisfies SearchImmersionResultPublicV3;
 
 describe("Route to get ImmersionSearchResultDto by siret, appellation code and location Id - /v3/offers/:siret/:appellationCode/:locationId", () => {
   let request: SuperTest<Test>;
@@ -101,6 +146,8 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
             .withRomeCode(styliste.romeCode)
             .withAppellationCode(styliste.appellationCode)
             .withAppellationLabel(styliste.appellationLabel)
+            .withHardSkills([hardSkill.code])
+            .withSoftSkills([softSkill.code])
             .build(),
         ])
         .build(),
@@ -173,37 +220,22 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
       .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)
       .set("Authorization", authToken);
 
+    expectToEqual(response.body, expectedOfferWithoutLocationId);
+    expect(response.status).toBe(200);
+  });
+
+  it("returns the hard and soft skill labels of the offer", async () => {
+    inMemoryUow.romeRepository.skillsReferential = [hardSkill, softSkill];
+
+    const response = await request
+      .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)
+      .set("Authorization", authToken);
+
     expectToEqual(response.body, {
-      rome: styliste.romeCode,
-      naf: defaultNafCode,
-      siret: "78000403200019",
-      name: "Company inside repository",
-      voluntaryToImmersion: true,
-      locationId: otherLocation.id,
-      numberOfEmployeeRange: "10-19",
-      address: otherLocation.address,
-      contactMode: "EMAIL",
-      romeLabel: TEST_ROME_LABEL,
-      establishmentScore: 15,
-      appellations: [
-        {
-          appellationLabel: styliste.appellationLabel,
-          appellationCode: styliste.appellationCode,
-        },
-      ],
-      nafLabel: "FAKE",
-      additionalInformation: "",
-      website: "",
-      position: {
-        lat: otherLocation.position.lat,
-        lon: otherLocation.position.lon,
-      },
-      createdAt: expect.any(String),
-      updatedAt: expect.any(String),
-      fitForDisabledWorkers: "no",
-      remoteWorkMode: "ON_SITE",
-      isAvailable: true,
-    } satisfies SearchImmersionResultPublicV3);
+      ...expectedOfferWithoutLocationId,
+      hardSkillLabels: [hardSkill.label],
+      softSkillLabels: [softSkill.label],
+    } satisfies SearchImmersionResultWithSkillsPublicV3);
     expect(response.status).toBe(200);
   });
 

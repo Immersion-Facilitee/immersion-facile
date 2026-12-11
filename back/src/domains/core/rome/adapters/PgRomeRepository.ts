@@ -3,8 +3,10 @@ import {
   type AppellationAndRomeDto,
   type AppellationCode,
   castError,
+  type RomeCode,
   type RomeDto,
   removeDiacritics,
+  type SkillDto,
 } from "shared";
 import type { KyselyDb } from "../../../../config/pg/kysely/kyselyUtils";
 import { createLogger } from "../../../../utils/logger";
@@ -14,6 +16,27 @@ const logger = createLogger(__filename);
 
 export class PgRomeRepository implements RomeRepository {
   constructor(private transaction: KyselyDb) {}
+
+  public async getSkillsOfRome(romeCode: RomeCode): Promise<SkillDto[]> {
+    return this.transaction
+      .selectFrom("public_skills_data")
+      .where((eb) =>
+        eb.or([
+          eb("type", "=", "MACRO-SAVOIR-ETRE-PROFESSIONNEL"),
+          eb(
+            "code",
+            "in",
+            eb
+              .selectFrom("public_romes__skills")
+              .where("code_rome", "=", romeCode)
+              .select("skill_code"),
+          ),
+        ]),
+      )
+      .select(["code", "libelle as label", "type"])
+      .orderBy("libelle")
+      .execute();
+  }
 
   public appellationToCodeMetier(
     romeCodeAppellation: AppellationCode,

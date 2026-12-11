@@ -20,6 +20,7 @@ import {
   type RemoteWorkMode,
   type RomeCode,
   type SiretDto,
+  type SkillCode,
 } from "shared";
 import {
   jsonBuildObject,
@@ -41,7 +42,10 @@ import type {
   RepositorySearchImmersionResult,
   UpdateEstablishmentsWithInseeDataParams,
 } from "../ports/EstablishmentAggregateRepository";
-import { searchImmersionResultsQuery } from "./PgEstablishmentAggregateRepository.sql";
+import {
+  offerSkillsOfType,
+  searchImmersionResultsQuery,
+} from "./PgEstablishmentAggregateRepository.sql";
 
 const logger = createLogger(__filename);
 export class PgEstablishmentAggregateRepository
@@ -117,6 +121,8 @@ export class PgEstablishmentAggregateRepository
         })),
       )
       .execute();
+
+    await insertOffersSkills(this.transaction, offersWithSiret);
   }
 
   public async delete(siret: string): Promise<void> {
@@ -695,6 +701,11 @@ export class PgEstablishmentAggregateRepository
           }),
         )
         .execute();
+
+    await insertOffersSkills(
+      this.transaction,
+      offersToAdd.map((offer) => ({ ...offer, siret })),
+    );
   }
 
   async #insertLocations(establishment: EstablishmentEntity) {
@@ -740,7 +751,33 @@ const makeImmersionOfferValues = (
 });
 
 const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
-  equals(makeImmersionOfferValues(a), makeImmersionOfferValues(b));
+  equals(makeImmersionOfferValues(a), makeImmersionOfferValues(b)) &&
+  sameCodes(a.hardSkills, b.hardSkills) &&
+  sameCodes(a.softSkills, b.softSkills);
+
+const sameCodes = (a: SkillCode[] = [], b: SkillCode[] = []): boolean =>
+  equals([...a].sort(), [...b].sort());
+
+const insertOffersSkills = async (
+  transaction: KyselyDb,
+  offersWithSiret: OfferWithSiret[],
+): Promise<void> => {
+  const offersSkills = offersWithSiret.flatMap(
+    ({ siret, appellationCode, hardSkills = [], softSkills = [] }) =>
+      [...hardSkills, ...softSkills].map((code) => ({
+        siret,
+        appellation_code: Number.parseInt(appellationCode, 10),
+        skill_code: code,
+      })),
+  );
+
+  if (offersSkills.length === 0) return;
+
+  await transaction
+    .insertInto("immersion_offers__skills")
+    .values(offersSkills)
+    .execute();
+};
 
 const objectsDeepEqual = <T>(a: T, b: T) =>
   equals(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))); // replacing with clone() would does not work here
@@ -933,6 +970,11 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
               .whereRef("io.siret", "=", "e.siret")
               .select(({ ref }) =>
                 jsonBuildObject({
+                  hardSkills: offerSkillsOfType("MACRO-SAVOIR-FAIRE", "code"),
+                  softSkills: offerSkillsOfType(
+                    "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+                    "code",
+                  ),
                   romeCode: ref("pad.code_rome"),
                   romeLabel: ref("prd.libelle_rome"),
                   remoteWorkMode: ref("io.remote_work_mode"),

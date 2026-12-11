@@ -14,6 +14,7 @@ import {
   type RomeDto,
   type SiretDto,
   type SiretEstablishmentDto,
+  type SkillDto,
   siretApiMissingEstablishmentMessage,
   siretApiUnexpectedErrorErrorMessage,
   siretSchema,
@@ -84,6 +85,31 @@ export class SimulatedFormCompletionGateway implements FormCompletionGateway {
         appellationLabel: "Veudeuse - Veudeur",
       },
     ];
+  }
+
+  public getSkillsOfRome$(): Observable<SkillDto[]> {
+    return of([
+      {
+        code: "300001",
+        label: "Accueillir et conseiller les clients",
+        type: "MACRO-SAVOIR-FAIRE",
+      },
+      {
+        code: "300002",
+        label: "Préparer des produits alimentaires",
+        type: "MACRO-SAVOIR-FAIRE",
+      },
+      {
+        code: "400001",
+        label: "Faire preuve de rigueur et de précision",
+        type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+      },
+      {
+        code: "400002",
+        label: "Travailler en équipe",
+        type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+      },
+    ]);
   }
 
   public getRomeDtoMatching(searchText: string): Observable<RomeDto[]> {
