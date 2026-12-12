@@ -23,7 +23,7 @@ import {
   domElementIds,
   type FlatGetConventionsWithErroredBroadcastFeedbackParams,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isFunctionalBroadcastFeedbackError,
   NUMBER_ITEM_TO_DISPLAY_IN_PAGINATED_PAGE,
 } from "shared";
@@ -397,11 +397,11 @@ export const ConventionsWithBroadcastErrorList = ({
             title={
               <>
                 <span>
-                  {getFormattedFirstnameAndLastname({
-                    firstname:
-                      conventionWithBroadcastFeedback.beneficiary.firstname,
-                    lastname:
-                      conventionWithBroadcastFeedback.beneficiary.lastname,
+                  {getFormattedFirstNameAndLastName({
+                    firstName:
+                      conventionWithBroadcastFeedback.beneficiary.firstName,
+                    lastName:
+                      conventionWithBroadcastFeedback.beneficiary.lastName,
                   })}
                 </span>
                 <Badge className={fr.cx("fr-badge--error", "fr-mx-2v")} small>
@@ -497,8 +497,8 @@ const getBroadcastFeedbackFooter = ({
   "agencyName" | "agencyReferent"
 >) =>
   agencyReferent
-    ? `Conseiller : ${getFormattedFirstnameAndLastname({
-        firstname: agencyReferent.firstname,
-        lastname: agencyReferent.lastname,
+    ? `Conseiller : ${getFormattedFirstNameAndLastName({
+        firstName: agencyReferent.firstName,
+        lastName: agencyReferent.lastName,
       })} (${agencyName})`
     : agencyName;

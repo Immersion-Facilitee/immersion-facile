@@ -9,7 +9,7 @@ import {
   type DiscussionKind,
   type Email,
   expectToEqual,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   type TemplatedEmail,
 } from "shared";
@@ -213,8 +213,8 @@ describe("ContactRequestReminder", () => {
             {
               sender: "establishment",
               email: establishmentAdmin.email,
-              firstname: establishmentAdmin.firstName,
-              lastname: establishmentAdmin.lastName,
+              firstName: establishmentAdmin.firstName,
+              lastName: establishmentAdmin.lastName,
               sentAt: subDays(now, 10).toISOString(),
               attachments: [],
               message: "",
@@ -230,8 +230,8 @@ describe("ContactRequestReminder", () => {
             {
               sender: "establishment",
               email: establishmentAdmin.email,
-              firstname: establishmentAdmin.firstName,
-              lastname: establishmentAdmin.lastName,
+              firstName: establishmentAdmin.firstName,
+              lastName: establishmentAdmin.lastName,
               sentAt: subDays(now, 8).toISOString(),
               attachments: [],
               message: "",
@@ -254,8 +254,8 @@ describe("ContactRequestReminder", () => {
             {
               sender: "establishment",
               email: establishmentAdmin.email,
-              firstname: establishmentAdmin.firstName,
-              lastname: establishmentAdmin.lastName,
+              firstName: establishmentAdmin.firstName,
+              lastName: establishmentAdmin.lastName,
               sentAt: subDays(now, 9).toISOString(),
               attachments: [],
               message: "",
@@ -264,8 +264,8 @@ describe("ContactRequestReminder", () => {
             {
               sender: "establishment",
               email: establishmentAdmin.email,
-              firstname: establishmentAdmin.firstName,
-              lastname: establishmentAdmin.lastName,
+              firstName: establishmentAdmin.firstName,
+              lastName: establishmentAdmin.lastName,
               sentAt: subDays(now, 8).toISOString(),
               attachments: [],
               message: "",
@@ -434,11 +434,11 @@ const makeEstablishmentContactRequestReminder = ({
     discussionId: discussion.id,
     recipient: {
       kind: "potentialBeneficiary",
-      firstname: getFormattedFirstnameAndLastname({
-        firstname: discussion.potentialBeneficiary.firstName,
+      firstName: getFormattedFirstNameAndLastName({
+        firstName: discussion.potentialBeneficiary.firstName,
       }),
-      lastname: getFormattedFirstnameAndLastname({
-        lastname: discussion.potentialBeneficiary.lastName,
+      lastName: getFormattedFirstNameAndLastName({
+        lastName: discussion.potentialBeneficiary.lastName,
       }),
     },
     replyDomain: `reply.${domain}`,
@@ -448,11 +448,11 @@ const makeEstablishmentContactRequestReminder = ({
     kind: "ESTABLISHMENT_CONTACT_REQUEST_REMINDER",
     params: {
       appellationLabel: cartographeAppellationAndRome.appellationLabel,
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: discussion.potentialBeneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: discussion.potentialBeneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: discussion.potentialBeneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: discussion.potentialBeneficiary.lastName,
       }),
       beneficiaryReplyToEmail: replyEmail,
       domain,
@@ -462,9 +462,9 @@ const makeEstablishmentContactRequestReminder = ({
     sender: immersionFacileNoReplyEmailSender,
     replyTo: {
       email: replyEmail,
-      name: getFormattedFirstnameAndLastname({
-        firstname: discussion.potentialBeneficiary.firstName,
-        lastname: discussion.potentialBeneficiary.lastName,
+      name: getFormattedFirstNameAndLastName({
+        firstName: discussion.potentialBeneficiary.firstName,
+        lastName: discussion.potentialBeneficiary.lastName,
       }),
     },
   };

@@ -6,7 +6,7 @@ import {
   type Email,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type SignatoryRole,
 } from "shared";
 import { toAgencyWithRights } from "../../../../utils/agency";
@@ -100,11 +100,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             recipients: [convention.signatories.beneficiary.email],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -115,11 +115,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
             },
           },
@@ -130,11 +130,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             ],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -145,12 +145,12 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname:
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.establishmentRepresentative.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname:
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.establishmentRepresentative.lastName,
               }),
             },
@@ -176,11 +176,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             recipients: [convention.signatories.beneficiary.email],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -191,11 +191,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification: NO_JUSTIFICATION,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
             },
           },
@@ -206,11 +206,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             ],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -221,12 +221,12 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification: NO_JUSTIFICATION,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname:
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.establishmentRepresentative.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname:
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.establishmentRepresentative.lastName,
               }),
             },
@@ -274,11 +274,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             recipients: [convention.signatories.beneficiary.email],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -289,11 +289,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
             },
           },
@@ -304,11 +304,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             ],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -319,12 +319,12 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               internshipKind: convention.internshipKind,
               justification,
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname:
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.establishmentRepresentative.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname:
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.establishmentRepresentative.lastName,
               }),
             },
@@ -337,11 +337,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             ],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -354,16 +354,16 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               justification,
               signatoryFirstName: convention.signatories
                 .beneficiaryRepresentative
-                ? getFormattedFirstnameAndLastname({
-                    firstname:
+                ? getFormattedFirstNameAndLastName({
+                    firstName:
                       convention.signatories.beneficiaryRepresentative
                         .firstName,
                   })
                 : "",
               signatoryLastName: convention.signatories
                 .beneficiaryRepresentative
-                ? getFormattedFirstnameAndLastname({
-                    lastname:
+                ? getFormattedFirstNameAndLastName({
+                    lastName:
                       convention.signatories.beneficiaryRepresentative.lastName,
                   })
                 : "",
@@ -377,11 +377,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
             ],
             params: {
               agencyLogoUrl: agency.logoUrl ?? undefined,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               conventionId: convention.id,
@@ -394,16 +394,16 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               justification,
               signatoryFirstName: convention.signatories
                 .beneficiaryCurrentEmployer
-                ? getFormattedFirstnameAndLastname({
-                    firstname:
+                ? getFormattedFirstNameAndLastName({
+                    firstName:
                       convention.signatories.beneficiaryCurrentEmployer
                         .firstName,
                   })
                 : "",
               signatoryLastName: convention.signatories
                 .beneficiaryCurrentEmployer
-                ? getFormattedFirstnameAndLastname({
-                    lastname:
+                ? getFormattedFirstNameAndLastName({
+                    lastName:
                       convention.signatories.beneficiaryCurrentEmployer
                         .lastName,
                   })
@@ -444,11 +444,11 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
         .build();
       const commonEmailParams = {
         agencyLogoUrl: agency.logoUrl ?? undefined,
-        beneficiaryFirstName: getFormattedFirstnameAndLastname({
-          firstname: convention.signatories.beneficiary.firstName,
+        beneficiaryFirstName: getFormattedFirstNameAndLastName({
+          firstName: convention.signatories.beneficiary.firstName,
         }),
-        beneficiaryLastName: getFormattedFirstnameAndLastname({
-          lastname: convention.signatories.beneficiary.lastName,
+        beneficiaryLastName: getFormattedFirstNameAndLastName({
+          lastName: convention.signatories.beneficiary.lastName,
         }),
         businessName: convention.businessName,
         conventionId: convention.id,
@@ -473,12 +473,12 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
                 "establishment-representative",
                 convention.signatories.establishmentRepresentative.email,
               ),
-              signatoryFirstName: getFormattedFirstnameAndLastname({
-                firstname:
+              signatoryFirstName: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.establishmentRepresentative.firstName,
               }),
-              signatoryLastName: getFormattedFirstnameAndLastname({
-                lastname:
+              signatoryLastName: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.establishmentRepresentative.lastName,
               }),
             },
@@ -498,16 +498,16 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               signatoryFirstName: convention.signatories
                 .beneficiaryRepresentative
-                ? getFormattedFirstnameAndLastname({
-                    firstname:
+                ? getFormattedFirstNameAndLastName({
+                    firstName:
                       convention.signatories.beneficiaryRepresentative
                         .firstName,
                   })
                 : "",
               signatoryLastName: convention.signatories
                 .beneficiaryRepresentative
-                ? getFormattedFirstnameAndLastname({
-                    lastname:
+                ? getFormattedFirstNameAndLastName({
+                    lastName:
                       convention.signatories.beneficiaryRepresentative.lastName,
                   })
                 : "",
@@ -528,16 +528,16 @@ describe("NotifySignatoriesThatConventionSubmittedNeedsSignatureAfterModificatio
               ),
               signatoryFirstName: convention.signatories
                 .beneficiaryCurrentEmployer
-                ? getFormattedFirstnameAndLastname({
-                    firstname:
+                ? getFormattedFirstNameAndLastName({
+                    firstName:
                       convention.signatories.beneficiaryCurrentEmployer
                         .firstName,
                   })
                 : "",
               signatoryLastName: convention.signatories
                 .beneficiaryCurrentEmployer
-                ? getFormattedFirstnameAndLastname({
-                    lastname:
+                ? getFormattedFirstNameAndLastName({
+                    lastName:
                       convention.signatories.beneficiaryCurrentEmployer
                         .lastName,
                   })

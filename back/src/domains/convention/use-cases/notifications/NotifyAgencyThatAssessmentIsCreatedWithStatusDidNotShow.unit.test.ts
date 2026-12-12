@@ -7,7 +7,7 @@ import {
   expectPromiseToFailWithError,
   type FtConnectIdentity,
   type FtConnectImmersionAdvisorDto,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   reasonableSchedule,
 } from "shared";
 import { toAgencyWithRights } from "../../../../utils/agency";
@@ -139,16 +139,16 @@ describe("NotifyAgencyThatAssessmentIsCreatedWithStatusDidNotShow", () => {
           {
             kind: "ASSESSMENT_CREATED_WITH_STATUS_DID_NOT_SHOW_AGENCY_NOTIFICATION",
             params: {
-              agencyReferentName: getFormattedFirstnameAndLastname(
+              agencyReferentName: getFormattedFirstNameAndLastName(
                 convention.agencyReferent ?? {},
               ),
               immersionObjective: convention.immersionObjective,
               conventionId: convention.id,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: convention.businessName,
               internshipKind: convention.internshipKind,
@@ -225,16 +225,16 @@ describe("NotifyAgencyThatAssessmentIsCreatedWithStatusDidNotShow", () => {
             {
               kind: "ASSESSMENT_CREATED_WITH_STATUS_DID_NOT_SHOW_AGENCY_NOTIFICATION",
               params: {
-                agencyReferentName: getFormattedFirstnameAndLastname(
+                agencyReferentName: getFormattedFirstNameAndLastName(
                   convention.agencyReferent ?? {},
                 ),
                 immersionObjective: convention.immersionObjective,
                 conventionId: convention.id,
-                beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                  firstname: convention.signatories.beneficiary.firstName,
+                beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                  firstName: convention.signatories.beneficiary.firstName,
                 }),
-                beneficiaryLastName: getFormattedFirstnameAndLastname({
-                  lastname: convention.signatories.beneficiary.lastName,
+                beneficiaryLastName: getFormattedFirstNameAndLastName({
+                  lastName: convention.signatories.beneficiary.lastName,
                 }),
                 businessName: convention.businessName,
                 internshipKind: convention.internshipKind,

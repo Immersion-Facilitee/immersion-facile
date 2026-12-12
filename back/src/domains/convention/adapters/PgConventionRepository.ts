@@ -17,6 +17,7 @@ import {
   falsyToNull,
   type KyselyDb,
 } from "../../../config/pg/kysely/kyselyUtils";
+import { toPersistedValidators } from "../../../utils/persistedPersonName";
 import { getOrCreatePhoneIds } from "../../core/phone-number/adapters/pgPhoneHelper";
 import type { ConventionRepository } from "../ports/ConventionRepository";
 import { getConventionDtoById } from "./pgConventionSql";
@@ -148,8 +149,8 @@ export class PgConventionRepository implements ConventionRepository {
         id: conventionId,
         status,
         agency_id: agencyId,
-        agency_referent_first_name: agencyReferent?.firstname ?? null,
-        agency_referent_last_name: agencyReferent?.lastname ?? null,
+        agency_referent_first_name: agencyReferent?.firstName ?? null,
+        agency_referent_last_name: agencyReferent?.lastName ?? null,
         date_submission: dateSubmission,
         date_start: dateStart,
         date_end: dateEnd,
@@ -179,7 +180,7 @@ export class PgConventionRepository implements ConventionRepository {
         status_justification: statusJustification,
         renewed_from: renewed?.from,
         renewed_justification: renewed?.justification,
-        validators: sql`${convention.validators}`,
+        validators: sql`${toPersistedValidators(convention.validators)}`,
         acquisition_campaign: convention.acquisitionCampaign,
         acquisition_keyword: convention.acquisitionKeyword,
         acquisition_medium: convention.acquisitionMedium,
@@ -607,8 +608,8 @@ export class PgConventionRepository implements ConventionRepository {
         status: convention.status,
         agency_id: convention.agencyId,
         agency_referent_first_name:
-          convention.agencyReferent?.firstname ?? null,
-        agency_referent_last_name: convention.agencyReferent?.lastname ?? null,
+          convention.agencyReferent?.firstName ?? null,
+        agency_referent_last_name: convention.agencyReferent?.lastName ?? null,
         date_submission: convention.dateSubmission,
         date_start: convention.dateStart,
         date_end: convention.dateEnd,
@@ -638,7 +639,7 @@ export class PgConventionRepository implements ConventionRepository {
         beneficiary_current_employer_id,
         beneficiary_representative_id,
         business_advantages: convention.businessAdvantages,
-        validators: sql`${convention.validators}`,
+        validators: sql`${toPersistedValidators(convention.validators)}`,
         establishment_number_employees:
           convention.establishmentNumberEmployeesRange,
       })

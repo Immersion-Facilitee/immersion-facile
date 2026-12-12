@@ -147,8 +147,8 @@ describe("PgDiscussionRepository", () => {
                   sender: "establishment",
                   message: "",
                   subject: "Subject",
-                  firstname: "",
-                  lastname: "",
+                  firstName: "",
+                  lastName: "",
                   email: "crepes@breizh.bzh",
                   attachments: [],
                   sentAt: subDays(new Date(), 9).toISOString(),
@@ -170,8 +170,8 @@ describe("PgDiscussionRepository", () => {
                   liceret intolerabili volueritis si fuisse volueritis causa sic alicuius nisi optimo utrum Ceteris qui vel 
                   necessario tribuo existimare accusare existimare vel hac meo descendisset.`,
                   subject: "ESTABLISHMENT LARGE subject",
-                  firstname: "Nilly",
-                  lastname: "Nyolo",
+                  firstName: "Nilly",
+                  lastName: "Nyolo",
                   email: "sdmlkdif@mail.com",
                   attachments: [
                     {
@@ -502,8 +502,8 @@ describe("PgDiscussionRepository", () => {
               sentAt: new Date("2023-11-11").toISOString(),
               sender: "establishment",
               email: "crepes@breizh.bzh",
-              firstname: "",
-              lastname: "",
+              firstName: "",
+              lastName: "",
               attachments: [],
             },
           ])
@@ -520,8 +520,8 @@ describe("PgDiscussionRepository", () => {
               sentAt: new Date("2022-11-11").toISOString(),
               sender: "establishment",
               email: "test@test.com",
-              firstname: "",
-              lastname: "",
+              firstName: "",
+              lastName: "",
               attachments: [
                 {
                   link: "dlskfjsdmlfsdmlfjsdmlfj",
@@ -688,8 +688,8 @@ describe("PgDiscussionRepository", () => {
       describe("discussion archiving process", () => {
         const exchangeFromEstablishment: Exchange = {
           email: "crepes@breizh.bzh",
-          firstname: "",
-          lastname: "",
+          firstName: "",
+          lastName: "",
           sender: "establishment",
           message: "",
           subject: "Subject",
@@ -2208,8 +2208,8 @@ describe("PgDiscussionRepository", () => {
               {
                 sender: "establishment",
                 email: "crepes@breizh.bzh",
-                firstname: "",
-                lastname: "",
+                firstName: "",
+                lastName: "",
                 message: "",
                 attachments: [],
                 sentAt: new Date().toISOString(),
@@ -2309,8 +2309,8 @@ describe("PgDiscussionRepository", () => {
           const sentByEstablishment: SpecificExchangeSender<"establishment"> = {
             sender: "establishment",
             email: "mail@mail.com",
-            firstname: "billy",
-            lastname: "idol",
+            firstName: "billy",
+            lastName: "idol",
           };
 
           const date = new Date("2024-08-02 00:00:00");
@@ -2756,8 +2756,8 @@ describe("PgDiscussionRepository", () => {
               sender: "establishment",
               message: "default message",
               email: "fake@mail.com",
-              firstname: "Fake",
-              lastname: "Person",
+              firstName: "Fake",
+              lastName: "Person",
               attachments: [],
             },
           ])
@@ -3701,8 +3701,8 @@ describe("PgDiscussionRepository", () => {
               sentAt: subMonths(now, 12).toISOString(),
               sender: "establishment",
               email: "ladalle@estamineyyyyy.com",
-              firstname: "Vianey",
-              lastname: "Du Maroille",
+              firstName: "Vianey",
+              lastName: "Du Maroille",
               attachments: [],
             },
           ])
@@ -3746,8 +3746,8 @@ describe("PgDiscussionRepository", () => {
               sentAt: subMonths(now, 4).toISOString(),
               sender: "establishment",
               email: "ladalle@estamineyyyyy.com",
-              firstname: "Vianey",
-              lastname: "Du Maroille",
+              firstName: "Vianey",
+              lastName: "Du Maroille",
               attachments: [],
             },
           ])
@@ -3864,8 +3864,8 @@ describe("PgDiscussionRepository", () => {
             message: "Hello",
             sentAt: addDays(since, 1).toISOString(),
             sender: "establishment",
-            firstname: "Estab",
-            lastname: "Contact",
+            firstName: "Estab",
+            lastName: "Contact",
             email: userA.email,
             attachments: [],
           },
@@ -3882,8 +3882,8 @@ describe("PgDiscussionRepository", () => {
             message: "Hello",
             sentAt: addDays(since, -1).toISOString(),
             sender: "establishment",
-            firstname: "Estab",
-            lastname: "Contact",
+            firstName: "Estab",
+            lastName: "Contact",
             email: userB.email,
             attachments: [],
           },

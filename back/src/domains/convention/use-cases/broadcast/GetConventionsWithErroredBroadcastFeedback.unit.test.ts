@@ -77,8 +77,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
       businessAddress: "123 Rue de la Paix, 75000 Paris, France",
     })
     .withAgencyReferent({
-      firstname: "John",
-      lastname: "Doe",
+      firstName: "John",
+      lastName: "Doe",
     })
     .withSourceConventionDraftId("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee")
     .withStatus("READY_TO_SIGN")
@@ -90,8 +90,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
     .withAgencyId(agencyId1)
     .withDateSubmission("2025-01-02T00:00:00.000Z")
     .withAgencyReferent({
-      firstname: "Anne",
-      lastname: "Tro",
+      firstName: "Anne",
+      lastName: "Tro",
     })
     .build();
 
@@ -186,8 +186,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -218,8 +218,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention2.id,
           status: convention2.status,
           beneficiary: {
-            firstname: convention2.signatories.beneficiary.firstName,
-            lastname: convention2.signatories.beneficiary.lastName,
+            firstName: convention2.signatories.beneficiary.firstName,
+            lastName: convention2.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: unmanagedErrorFeedback,
           agencyReferent: convention2.agencyReferent ?? null,
@@ -230,8 +230,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -268,8 +268,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention2.id,
           status: convention2.status,
           beneficiary: {
-            firstname: convention2.signatories.beneficiary.firstName,
-            lastname: convention2.signatories.beneficiary.lastName,
+            firstName: convention2.signatories.beneficiary.firstName,
+            lastName: convention2.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: unmanagedErrorFeedback,
           agencyReferent: convention2.agencyReferent ?? null,
@@ -355,8 +355,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention2.id,
           status: convention2.status,
           beneficiary: {
-            firstname: convention2.signatories.beneficiary.firstName,
-            lastname: convention2.signatories.beneficiary.lastName,
+            firstName: convention2.signatories.beneficiary.firstName,
+            lastName: convention2.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: unmanagedErrorFeedback,
           agencyReferent: convention2.agencyReferent ?? null,
@@ -367,8 +367,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -400,8 +400,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -427,8 +427,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
       searchLabel: "source convention draft ID",
       searchFilter: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
     },
-    { searchLabel: "beneficiary firstname", searchFilter: "cam" },
-    { searchLabel: "beneficiary lastname", searchFilter: "moulins" },
+    { searchLabel: "beneficiary firstName", searchFilter: "cam" },
+    { searchLabel: "beneficiary lastName", searchFilter: "moulins" },
     { searchLabel: "fullname", searchFilter: "camille desmoulins" },
     {
       searchLabel: "beneficiary email",
@@ -456,11 +456,11 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
       searchFilter: "tutor",
     },
     {
-      searchLabel: "agency referent firstname",
+      searchLabel: "agency referent firstName",
       searchFilter: "john",
     },
     {
-      searchLabel: "agency referent lastname",
+      searchLabel: "agency referent lastName",
       searchFilter: "do",
     },
     {
@@ -482,8 +482,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -518,8 +518,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
           id: convention1.id,
           status: convention1.status,
           beneficiary: {
-            firstname: convention1.signatories.beneficiary.firstName,
-            lastname: convention1.signatories.beneficiary.lastName,
+            firstName: convention1.signatories.beneficiary.firstName,
+            lastName: convention1.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback: managedErrorFeedback,
           agencyReferent: convention1.agencyReferent ?? null,
@@ -667,8 +667,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
             id: cancelledConventionId,
             status: "CANCELLED",
             beneficiary: {
-              firstname: cancelledConvention.signatories.beneficiary.firstName,
-              lastname: cancelledConvention.signatories.beneficiary.lastName,
+              firstName: cancelledConvention.signatories.beneficiary.firstName,
+              lastName: cancelledConvention.signatories.beneficiary.lastName,
             },
             lastBroadcastFeedback: errorBroadcast,
             agencyReferent: null,
@@ -768,8 +768,8 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
             id: cancelledConventionId,
             status: "CANCELLED",
             beneficiary: {
-              firstname: cancelledConvention.signatories.beneficiary.firstName,
-              lastname: cancelledConvention.signatories.beneficiary.lastName,
+              firstName: cancelledConvention.signatories.beneficiary.firstName,
+              lastName: cancelledConvention.signatories.beneficiary.lastName,
             },
             lastBroadcastFeedback: partnerErrorBroadcast,
             agencyReferent: null,
@@ -964,9 +964,9 @@ describe("GetConventionsWithErroredBroadcastFeedback", () => {
             id: otherFranceTravailConvention.id,
             status: otherFranceTravailConvention.status,
             beneficiary: {
-              firstname:
+              firstName:
                 otherFranceTravailConvention.signatories.beneficiary.firstName,
-              lastname:
+              lastName:
                 otherFranceTravailConvention.signatories.beneficiary.lastName,
             },
             lastBroadcastFeedback: otherFranceTravailErrorFeedback,

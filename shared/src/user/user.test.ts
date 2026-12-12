@@ -29,7 +29,7 @@ describe("lastnameSchema & firstnameSchema", () => {
     );
   });
 
-  describe("lastname Errors", () => {
+  describe("lastName Errors", () => {
     it.each([
       {
         input: "123",
@@ -87,12 +87,12 @@ describe("lastnameSchema & firstnameSchema", () => {
           } as $ZodIssue,
         ]),
       },
-    ])("rejects invalid lastname '%s'", ({ input, error }) => {
+    ])("rejects invalid lastName '%s'", ({ input, error }) => {
       expect(() => lastnameSchema.parse(input)).toThrow(error);
     });
   });
 
-  describe("firstname Errors", () => {
+  describe("firstName Errors", () => {
     it.each([
       {
         input: "123",
@@ -150,7 +150,7 @@ describe("lastnameSchema & firstnameSchema", () => {
           } as $ZodIssue,
         ]),
       },
-    ])("rejects invalid firstname '%s'", ({ input, error }) => {
+    ])("rejects invalid firstName '%s'", ({ input, error }) => {
       expect(() => firstnameSchema.parse(input)).toThrow(error);
     });
   });

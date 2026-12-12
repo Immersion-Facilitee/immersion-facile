@@ -273,8 +273,8 @@ export const ConventionManageActions = ({
     }
 
     if (
-      "firstname" in params &&
-      "lastname" in params &&
+      "firstName" in params &&
+      "lastName" in params &&
       !("status" in params)
     ) {
       dispatch(

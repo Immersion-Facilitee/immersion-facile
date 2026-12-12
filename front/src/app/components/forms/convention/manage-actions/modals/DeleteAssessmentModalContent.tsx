@@ -6,7 +6,7 @@ import {
   type ConventionDto,
   type DeleteAssessmentRequestDto,
   deleteAssessmentRequestDtoSchema,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { makeFieldError } from "src/app/hooks/formContents.hooks";
 import { useFormModal } from "src/app/utils/createFormModal";
@@ -33,9 +33,9 @@ export const DeleteAssessmentModalContent = ({
   const { formId } = useFormModal();
   const getFieldError = makeFieldError(formState);
 
-  const beneficiaryName = getFormattedFirstnameAndLastname({
-    firstname: convention.signatories.beneficiary.firstName,
-    lastname: convention.signatories.beneficiary.lastName,
+  const beneficiaryName = getFormattedFirstNameAndLastName({
+    firstName: convention.signatories.beneficiary.firstName,
+    lastName: convention.signatories.beneficiary.lastName,
   });
 
   const immersionLabel =

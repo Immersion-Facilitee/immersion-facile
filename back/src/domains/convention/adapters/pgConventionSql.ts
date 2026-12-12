@@ -28,6 +28,10 @@ import {
 } from "../../../config/pg/kysely/kyselyUtils";
 import type { Database } from "../../../config/pg/kysely/model/database";
 import { createLogger } from "../../../utils/logger";
+import {
+  type ConventionDtoFromDatabase,
+  conventionDtoFromDatabase,
+} from "../../../utils/persistedPersonName";
 
 export const hasEmptyArrayFilter = (filters: object): boolean =>
   Object.values(filters).some(
@@ -67,7 +71,7 @@ export type ConventionBaseQueryBuilder = SelectQueryBuilder<
 export type ConventionQueryBuilder = SelectQueryBuilder<
   ConventionQueryBuilderDb,
   ConventionFromTables,
-  { dto: ConventionDto }
+  { dto: ConventionDtoFromDatabase }
 >;
 
 type InferSelectQueryBuilder<T> =
@@ -219,8 +223,8 @@ const createConventionSelection = (
           .then(null)
           .else(
             jsonBuildObject({
-              firstname: ref("conventions.agency_referent_first_name"),
-              lastname: ref("conventions.agency_referent_last_name"),
+              firstName: ref("conventions.agency_referent_first_name"),
+              lastName: ref("conventions.agency_referent_last_name"),
             }),
           )
           .end(),
@@ -541,7 +545,7 @@ export const getConventionDtoById = async (
   return validateAndParseZodSchema({
     schemaName: "conventionSchema",
     inputSchema: conventionSchema,
-    schemaParsingInput: pgConvention.dto,
+    schemaParsingInput: conventionDtoFromDatabase(pgConvention.dto),
     id: pgConvention.dto.id,
     logger: createLogger(__filename),
   });

@@ -133,8 +133,8 @@ describe("EditCounsellorName", () => {
         usecase.execute(
           {
             conventionId,
-            firstname: "ali",
-            lastname: "baba",
+            firstName: "ali",
+            lastName: "baba",
           },
           connectedUserPayload,
         ),
@@ -159,8 +159,8 @@ describe("EditCounsellorName", () => {
           usecase.execute(
             {
               conventionId,
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
             unexistingUserPayload,
           ),
@@ -180,8 +180,8 @@ describe("EditCounsellorName", () => {
           usecase.execute(
             {
               conventionId,
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
             {
               userId: connectedUser.id,
@@ -214,8 +214,8 @@ describe("EditCounsellorName", () => {
             usecase.execute(
               {
                 conventionId,
-                firstname: "ali",
-                lastname: "baba",
+                firstName: "ali",
+                lastName: "baba",
               },
               {
                 userId: connectedUser.id,
@@ -249,8 +249,8 @@ describe("EditCounsellorName", () => {
           usecase.execute(
             {
               conventionId: conventionWithAgencyRefersTo.id,
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
             {
               userId: connectedUser.id,
@@ -292,8 +292,8 @@ describe("EditCounsellorName", () => {
           await usecase.execute(
             {
               conventionId,
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
             {
               userId: connectedUser.id,
@@ -304,8 +304,8 @@ describe("EditCounsellorName", () => {
             {
               ...convention,
               agencyReferent: {
-                firstname: "ali",
-                lastname: "baba",
+                firstName: "ali",
+                lastName: "baba",
               },
             },
           ]);
@@ -313,8 +313,8 @@ describe("EditCounsellorName", () => {
             {
               ...convention,
               agencyReferent: {
-                firstname: "ali",
-                lastname: "baba",
+                firstName: "ali",
+                lastName: "baba",
               },
             },
           ]);
@@ -333,11 +333,11 @@ describe("EditCounsellorName", () => {
         },
       );
 
-      it("edit counsellor names with empty firstname and lastname", async () => {
+      it("edit counsellor names with empty firstName and lastName", async () => {
         const conventionWithAgencyReferent = new ConventionDtoBuilder(
           convention,
         )
-          .withAgencyReferent({ firstname: "ali", lastname: "baba" })
+          .withAgencyReferent({ firstName: "ali", lastName: "baba" })
           .build();
         uow.conventionRepository.setConventions([conventionWithAgencyReferent]);
         uow.userRepository.users = [connectedUser];
@@ -355,8 +355,8 @@ describe("EditCounsellorName", () => {
         await usecase.execute(
           {
             conventionId,
-            firstname: "",
-            lastname: "",
+            firstName: "",
+            lastName: "",
           },
           {
             userId: connectedUser.id,
@@ -367,8 +367,8 @@ describe("EditCounsellorName", () => {
           {
             ...convention,
             agencyReferent: {
-              firstname: "",
-              lastname: "",
+              firstName: "",
+              lastName: "",
             },
           },
         ]);
@@ -412,8 +412,8 @@ describe("EditCounsellorName", () => {
           await usecase.execute(
             {
               conventionId,
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
             {
               userId: connectedUser.id,
@@ -424,8 +424,8 @@ describe("EditCounsellorName", () => {
             {
               ...initialConvention,
               agencyReferent: {
-                firstname: "ali",
-                lastname: "baba",
+                firstName: "ali",
+                lastName: "baba",
               },
             },
           ]);
@@ -468,8 +468,8 @@ describe("EditCounsellorName", () => {
         await usecase.execute(
           {
             conventionId: conventionWithAgencyRefersTo.id,
-            firstname: "ali",
-            lastname: "baba",
+            firstName: "ali",
+            lastName: "baba",
           },
           backofficeAdminPayload,
         );
@@ -478,8 +478,8 @@ describe("EditCounsellorName", () => {
           {
             ...conventionWithAgencyRefersTo,
             agencyReferent: {
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
           },
         ]);
@@ -525,8 +525,8 @@ describe("EditCounsellorName", () => {
         await usecase.execute(
           {
             conventionId: conventionWithAgencyRefersTo.id,
-            firstname: "ali",
-            lastname: "baba",
+            firstName: "ali",
+            lastName: "baba",
           },
           counsellorPayload,
         );
@@ -535,8 +535,8 @@ describe("EditCounsellorName", () => {
           {
             ...conventionWithAgencyRefersTo,
             agencyReferent: {
-              firstname: "ali",
-              lastname: "baba",
+              firstName: "ali",
+              lastName: "baba",
             },
           },
         ]);
@@ -585,8 +585,8 @@ describe("EditCounsellorName", () => {
         usecase.execute(
           {
             conventionId,
-            firstname: "ali",
-            lastname: "baba",
+            firstName: "ali",
+            lastName: "baba",
           },
           { userId: connectedUser.id },
         ),

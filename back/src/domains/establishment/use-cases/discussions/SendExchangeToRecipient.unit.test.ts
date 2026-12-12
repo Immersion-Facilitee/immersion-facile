@@ -125,8 +125,8 @@ describe("SendExchangeToRecipient", () => {
     attachments: Attachment[],
   ): EstablishmentExchange => ({
     sender: "establishment",
-    firstname: admin.firstName,
-    lastname: admin.lastName,
+    firstName: admin.firstName,
+    lastName: admin.lastName,
     email: admin.email,
     sentAt: addHours(now, -1).toISOString(),
     message,
@@ -213,8 +213,8 @@ describe("SendExchangeToRecipient", () => {
               },
               recipients: [discussion.potentialBeneficiary.email],
               replyTo: {
-                email: `${lastEstablishmentExchange.firstname.toLocaleLowerCase()}_${lastEstablishmentExchange.lastname.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
-                name: `${lastEstablishmentExchange.firstname} ${lastEstablishmentExchange.lastname} - ${discussion.businessName}`,
+                email: `${lastEstablishmentExchange.firstName.toLocaleLowerCase()}_${lastEstablishmentExchange.lastName.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
+                name: `${lastEstablishmentExchange.firstName} ${lastEstablishmentExchange.lastName} - ${discussion.businessName}`,
               },
               sender: discussionEmailSender,
               attachments: [
@@ -373,8 +373,8 @@ describe("SendExchangeToRecipient", () => {
               },
               recipients: [discussion.potentialBeneficiary.email],
               replyTo: {
-                email: `${lastEstablishmentExchange.firstname.toLocaleLowerCase()}_${lastEstablishmentExchange.lastname.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
-                name: `${lastEstablishmentExchange.firstname} ${lastEstablishmentExchange.lastname} - ${discussion.businessName}`,
+                email: `${lastEstablishmentExchange.firstName.toLocaleLowerCase()}_${lastEstablishmentExchange.lastName.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
+                name: `${lastEstablishmentExchange.firstName} ${lastEstablishmentExchange.lastName} - ${discussion.businessName}`,
               },
               sender: discussionEmailSender,
               attachments: [
@@ -429,8 +429,8 @@ describe("SendExchangeToRecipient", () => {
               },
               recipients: [discussion.potentialBeneficiary.email],
               replyTo: {
-                email: `${lastExchange.firstname.toLocaleLowerCase()}_${lastExchange.lastname.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
-                name: `${lastExchange.firstname} ${lastExchange.lastname} - ${discussion.businessName}`,
+                email: `${lastExchange.firstName.toLocaleLowerCase()}_${lastExchange.lastName.toLocaleLowerCase()}__${discussion.id}_e@reply.my-domain.com`,
+                name: `${lastExchange.firstName} ${lastExchange.lastName} - ${discussion.businessName}`,
               },
               sender: discussionEmailSender,
               attachments: [],
@@ -439,7 +439,7 @@ describe("SendExchangeToRecipient", () => {
         });
       });
 
-      it("sends email even if firstname or lastname has special caracters usually not supported in emails", async () => {
+      it("sends email even if firstName or lastName has special caracters usually not supported in emails", async () => {
         const discussion = new DiscussionBuilder(
           discussionWithSiretAndAppellation,
         )

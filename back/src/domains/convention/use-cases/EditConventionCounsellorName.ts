@@ -67,8 +67,8 @@ export const makeEditConventionCounsellorName = useCaseBuilder(
     const updatedConvention: ConventionDto = {
       ...convention,
       agencyReferent: {
-        firstname: inputParams.firstname,
-        lastname: inputParams.lastname,
+        firstName: inputParams.firstName,
+        lastName: inputParams.lastName,
       },
     };
 

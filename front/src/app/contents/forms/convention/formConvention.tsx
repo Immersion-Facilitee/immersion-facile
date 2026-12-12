@@ -105,13 +105,13 @@ const conventionSection = ({
         ? "Veuillez sélectionner une structure d'accompagnement"
         : "Veuillez sélectionner un point orientation",
   },
-  "agencyReferent.firstname": {
+  "agencyReferent.firstName": {
     label: "Prénom du conseiller",
     id: conventionSectionIds.agencyReferentFirstName,
     hintText:
       "Si vous la connaissez, indiquez la personne qui prescrit l’immersion (accompagnateur du candidat ou conseiller entreprise par exemple).",
   },
-  "agencyReferent.lastname": {
+  "agencyReferent.lastName": {
     label: "Nom du conseiller",
     id: conventionSectionIds.agencyReferentLastName,
   },
@@ -953,8 +953,8 @@ export const makeFormUiSections = ({
     "agencyDepartment",
     "agencyKind",
     "agencyId",
-    "agencyReferent.firstname",
-    "agencyReferent.lastname",
+    "agencyReferent.firstName",
+    "agencyReferent.lastName",
   ],
   [
     ...keys({

@@ -181,8 +181,8 @@ describe("Discussions", () => {
               specificExchangeSender: {
                 sender: "establishment",
                 email: "establishment@mail.com",
-                firstname: "billy",
-                lastname: "idol",
+                firstName: "billy",
+                lastName: "idol",
               },
             }),
             createExchange({
@@ -214,8 +214,8 @@ describe("Discussions", () => {
               specificExchangeSender: {
                 sender: "establishment",
                 email: "establishment@mail.com",
-                firstname: "billy",
-                lastname: "idol",
+                firstName: "billy",
+                lastName: "idol",
               },
             }),
           ])
@@ -243,8 +243,8 @@ describe("Discussions", () => {
               specificExchangeSender: {
                 sender: "establishment",
                 email: "establishment@mail.com",
-                firstname: "billy",
-                lastname: "idol",
+                firstName: "billy",
+                lastName: "idol",
               },
             }),
           ])
@@ -272,8 +272,8 @@ describe("Discussions", () => {
               specificExchangeSender: {
                 sender: "establishment",
                 email: "establishment@mail.com",
-                firstname: "billy",
-                lastname: "idol",
+                firstName: "billy",
+                lastName: "idol",
               },
             }),
             createExchange({
@@ -505,8 +505,8 @@ describe("Discussions", () => {
             subject: "Sujet",
             message: "message",
             sender: "establishment",
-            firstname: "John",
-            lastname: "Doe",
+            firstName: "John",
+            lastName: "Doe",
             email: "john.doe@establishment.com",
             sentAt: new Date("2024-01-01").toISOString(),
             attachments: [],
@@ -592,8 +592,8 @@ describe("Discussions", () => {
         exchanges: [
           {
             subject: "aze",
-            firstname: "aze",
-            lastname: "aze",
+            firstName: "aze",
+            lastName: "aze",
             sender: "establishment",
             sentAt: "2026-05-03",
             attachments: [],
@@ -614,8 +614,8 @@ describe("makeExchangeEmailSchema", () => {
     const email = "firstname_lastname__discussionId_e@reply.domain.com";
     const result = makeExchangeEmailSchema("reply.domain.com").parse(email);
     expectToEqual(result, {
-      firstname: "firstname",
-      lastname: "lastname",
+      firstName: "firstname",
+      lastName: "lastname",
       discussionId: "discussionId",
       rawRecipientKind: "e",
     });
@@ -624,8 +624,8 @@ describe("makeExchangeEmailSchema", () => {
     const email = "firstname_lastname__discussionId_bob@reply.domain.com";
     const result = makeExchangeEmailSchema("reply.domain.com").parse(email);
     expectToEqual(result, {
-      firstname: "firstname",
-      lastname: "lastname",
+      firstName: "firstname",
+      lastName: "lastname",
       discussionId: "discussionId",
       rawRecipientKind: "bob",
     });

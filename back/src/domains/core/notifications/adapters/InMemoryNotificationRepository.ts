@@ -8,7 +8,7 @@ import {
   errors,
   expectToEqual,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type Notification,
   type NotificationId,
   type NotificationKind,
@@ -310,15 +310,15 @@ export const expectEmailSignatoryConfirmationSignatureRequestMatchingConvention 
       params: {
         conventionId: convention.id,
         internshipKind: convention.internshipKind,
-        signatoryName: getFormattedFirstnameAndLastname({
-          firstname: signatory.firstName,
-          lastname: signatory.lastName,
+        signatoryName: getFormattedFirstNameAndLastName({
+          firstName: signatory.firstName,
+          lastName: signatory.lastName,
         }),
         signatoryEmail: signatory.email,
         signatoryPhoneNumber: signatory.phone,
-        beneficiaryName: getFormattedFirstnameAndLastname({
-          firstname: beneficiary.firstName,
-          lastname: beneficiary.lastName,
+        beneficiaryName: getFormattedFirstNameAndLastName({
+          firstName: beneficiary.firstName,
+          lastName: beneficiary.lastName,
         }),
         conventionSignatureLink,
         agencyLogoUrl: agency.logoUrl ?? undefined,
@@ -340,11 +340,11 @@ export const expectNotifyConventionRejected = (
       agencyName: agency.name,
       conventionId: convention.id,
       internshipKind: convention.internshipKind,
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       businessName: getDisplayedBusinessName(convention),
       rejectionReason: convention.statusJustification || "",
@@ -368,11 +368,11 @@ export const expectNotifyConventionCancelled = (
       agencyName: agency.name,
       conventionId: convention.id,
       internshipKind: convention.internshipKind,
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       businessName: getDisplayedBusinessName(convention),
       signature: agency.signature,

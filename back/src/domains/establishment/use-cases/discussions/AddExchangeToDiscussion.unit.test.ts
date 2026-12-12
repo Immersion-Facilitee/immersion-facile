@@ -247,8 +247,8 @@ describe("AddExchangeToDiscussion", () => {
                   message: (firstInboundParsingItem.RawHtmlBody ?? "").trim(), // zStringMinLength1Max1024 is performing a trim!
                   sender: "establishment",
                   email: contactUserEstablishment1.email,
-                  firstname: contactUserEstablishment1.firstName,
-                  lastname: contactUserEstablishment1.lastName,
+                  firstName: contactUserEstablishment1.firstName,
+                  lastName: contactUserEstablishment1.lastName,
                   sentAt: "2023-06-28T08:06:52.000Z",
                   subject: firstInboundParsingItem.Subject,
                   attachments:
@@ -323,8 +323,8 @@ describe("AddExchangeToDiscussion", () => {
                   message: "Hello",
                   sender: "establishment",
                   email: adminConnectedUserEstablishment1.email,
-                  firstname: adminConnectedUserEstablishment1.firstName,
-                  lastname: adminConnectedUserEstablishment1.lastName,
+                  firstName: adminConnectedUserEstablishment1.firstName,
+                  lastName: adminConnectedUserEstablishment1.lastName,
                   sentAt: "2021-09-01T10:10:00.000Z",
                   subject:
                     "Réponse de My default business name à votre demande d'immersion",
@@ -396,8 +396,8 @@ describe("AddExchangeToDiscussion", () => {
                 {
                   sender: "establishment",
                   email: contactUserEstablishment1.email,
-                  firstname: contactUserEstablishment1.firstName,
-                  lastname: contactUserEstablishment1.lastName,
+                  firstName: contactUserEstablishment1.firstName,
+                  lastName: contactUserEstablishment1.lastName,
                   subject: "Sans objet",
                   message: (firstInboundParsingItem.RawHtmlBody ?? "").trim(),
                   sentAt: new Date(
@@ -471,8 +471,8 @@ describe("AddExchangeToDiscussion", () => {
             message: "Hello without sentAt and subject",
             sender: "establishment",
             email: adminUserEstablishment1.email,
-            firstname: adminUserEstablishment1.firstName,
-            lastname: adminUserEstablishment1.lastName,
+            firstName: adminUserEstablishment1.firstName,
+            lastName: adminUserEstablishment1.lastName,
             subject:
               "Réponse de My default business name à votre demande d'immersion",
             sentAt: "2021-09-01T10:10:00.000Z",
@@ -531,8 +531,8 @@ describe("AddExchangeToDiscussion", () => {
                   link: attachment.DownloadToken,
                 })) ?? [],
               email: adminUserEstablishment1.email,
-              firstname: adminUserEstablishment1.firstName,
-              lastname: adminUserEstablishment1.lastName,
+              firstName: adminUserEstablishment1.firstName,
+              lastName: adminUserEstablishment1.lastName,
               message: (firstInboundParsingItem.RawHtmlBody ?? "").trim(),
               sender: "establishment",
               subject: firstInboundParsingItem.Subject,
@@ -613,8 +613,8 @@ describe("AddExchangeToDiscussion", () => {
 
             const expectedNewExchange: Exchange = {
               email: adminUserEstablishment1.email,
-              firstname: adminConnectedUserEstablishment1.firstName,
-              lastname: adminConnectedUserEstablishment1.lastName,
+              firstName: adminConnectedUserEstablishment1.firstName,
+              lastName: adminConnectedUserEstablishment1.lastName,
               subject:
                 "Réponse de My default business name à votre demande d'immersion",
               message,

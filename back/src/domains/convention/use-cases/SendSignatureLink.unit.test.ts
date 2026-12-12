@@ -13,7 +13,7 @@ import {
   expectObjectInArrayToMatch,
   expectPromiseToFailWithError,
   expectToEqual,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type Notification,
   reasonableSchedule,
   type SignatoryRole,
@@ -543,19 +543,19 @@ describe("Send signature link", () => {
           params: {
             conventionId: convention.id,
             internshipKind: convention.internshipKind,
-            signatoryName: getFormattedFirstnameAndLastname({
-              firstname:
+            signatoryName: getFormattedFirstNameAndLastName({
+              firstName:
                 convention.signatories.establishmentRepresentative.firstName,
-              lastname:
+              lastName:
                 convention.signatories.establishmentRepresentative.lastName,
             }),
             signatoryEmail:
               convention.signatories.establishmentRepresentative.email,
             signatoryPhoneNumber:
               convention.signatories.establishmentRepresentative.phone,
-            beneficiaryName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             conventionSignatureLink: makeShortLinkUrl(config, "shortLink"),
             agencyLogoUrl: undefined,
@@ -1112,15 +1112,15 @@ describe("Send signature link", () => {
                 params: {
                   conventionId: convention.id,
                   internshipKind: convention.internshipKind,
-                  signatoryName: getFormattedFirstnameAndLastname({
-                    firstname: recipient.firstName,
-                    lastname: recipient.lastName,
+                  signatoryName: getFormattedFirstNameAndLastName({
+                    firstName: recipient.firstName,
+                    lastName: recipient.lastName,
                   }),
                   signatoryEmail: recipient.email,
                   signatoryPhoneNumber: recipient.phone,
-                  beneficiaryName: getFormattedFirstnameAndLastname({
-                    firstname: convention.signatories.beneficiary.firstName,
-                    lastname: convention.signatories.beneficiary.lastName,
+                  beneficiaryName: getFormattedFirstNameAndLastName({
+                    firstName: convention.signatories.beneficiary.firstName,
+                    lastName: convention.signatories.beneficiary.lastName,
                   }),
                   conventionSignatureLink: fakeGenerateOtpLinkUrlFn({
                     purpose: "manageConvention",

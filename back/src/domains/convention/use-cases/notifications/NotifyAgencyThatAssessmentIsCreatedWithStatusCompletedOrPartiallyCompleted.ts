@@ -5,7 +5,7 @@ import {
   executeInSequence,
   frontRoutes,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
   withAssessmentSchema,
 } from "shared";
@@ -77,14 +77,14 @@ export const makeNotifyAgencyThatAssessmentIsCreatedWithStatusCompletedOrPartial
             kind: "ASSESSMENT_CREATED_WITH_STATUS_COMPLETED_AGENCY_NOTIFICATION",
             recipients: [email],
             params: {
-              agencyReferentName: getFormattedFirstnameAndLastname(
+              agencyReferentName: getFormattedFirstNameAndLastName(
                 convention.agencyReferent ?? {},
               ),
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
               businessName: getDisplayedBusinessName(convention),
               conventionId: convention.id,

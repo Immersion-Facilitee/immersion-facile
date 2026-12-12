@@ -9,7 +9,7 @@ import {
   type ArchivedConventionRequestHandledStatus,
   type ArchivedConventionRequestToReviewDto,
   domElementIds,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   toDisplayedDate,
 } from "shared";
 import { Feedback } from "src/app/components/feedback/Feedback";
@@ -145,9 +145,9 @@ const makeArchivedConventionListLine = (
 ): React.ReactNode[] => [
   <>
     <strong>
-      {getFormattedFirstnameAndLastname({
-        firstname: archivedConventionRequest.requester.firstname,
-        lastname: archivedConventionRequest.requester.lastname,
+      {getFormattedFirstNameAndLastName({
+        firstName: archivedConventionRequest.requester.firstName,
+        lastName: archivedConventionRequest.requester.lastName,
       })}
     </strong>
     <br />

@@ -11,7 +11,7 @@ import {
   errors,
   executeInSequence,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   validatedConventionStatuses,
   withDateRangeSchema,
@@ -253,11 +253,11 @@ const makeBeneficiaryNotification = (
     recipients: [convention.signatories.beneficiary.email],
     sender: immersionFacileNoReplyEmailSender,
     params: {
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       businessName: getDisplayedBusinessName(convention),
       conventionId: convention.id,
@@ -284,16 +284,16 @@ const makeTutorAssessmentNotification = (
     sender: assessmentEmailSender,
     params: {
       agencyLogoUrl: agency.logoUrl ?? undefined,
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       conventionId: convention.id,
-      establishmentTutorName: getFormattedFirstnameAndLastname({
-        firstname: convention.establishmentTutor.firstName,
-        lastname: convention.establishmentTutor.lastName,
+      establishmentTutorName: getFormattedFirstNameAndLastName({
+        firstName: convention.establishmentTutor.firstName,
+        lastName: convention.establishmentTutor.lastName,
       }),
       assessmentCreationLink,
       internshipKind: convention.internshipKind,

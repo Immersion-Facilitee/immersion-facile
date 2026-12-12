@@ -15,7 +15,7 @@ import {
   conventionDateStartSchema,
   conventionIdSchema,
   conventionStatusSchema,
-  withOptionalFirstnameAndLastnameSchema,
+  withOptionalFirstNameAndLastNameSchema,
 } from "./convention.schema";
 
 export const agencyUserConventionListDtoSchema: ZodSchemaWithInputMatchingOutput<AgencyUserConventionListDto> =
@@ -26,7 +26,7 @@ export const agencyUserConventionListDtoSchema: ZodSchemaWithInputMatchingOutput
     dateEnd: conventionDateEndSchema,
     businessName: businessNameSchema,
     agencyName: z.string(),
-    agencyReferent: withOptionalFirstnameAndLastnameSchema.optional(),
+    agencyReferent: withOptionalFirstNameAndLastNameSchema.optional(),
     assessment: conventionAssessmentFieldsSchema,
     beneficiary: z.object({
       firstName: firstnameMandatorySchema,

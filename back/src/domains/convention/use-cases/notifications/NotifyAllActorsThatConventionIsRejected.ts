@@ -1,7 +1,7 @@
 import {
   errors,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   withConventionSchema,
 } from "shared";
 import { agencyWithRightToAgencyDto } from "../../../../utils/agency";
@@ -43,11 +43,11 @@ export const makeNotifyAllActorsThatConventionIsRejected = useCaseBuilder(
           agencyName: agency.name,
           conventionId: convention.id,
           internshipKind: convention.internshipKind,
-          beneficiaryFirstName: getFormattedFirstnameAndLastname({
-            firstname: beneficiary.firstName,
+          beneficiaryFirstName: getFormattedFirstNameAndLastName({
+            firstName: beneficiary.firstName,
           }),
-          beneficiaryLastName: getFormattedFirstnameAndLastname({
-            lastname: beneficiary.lastName,
+          beneficiaryLastName: getFormattedFirstNameAndLastName({
+            lastName: beneficiary.lastName,
           }),
           businessName: getDisplayedBusinessName(convention),
           rejectionReason: convention.statusJustification || "",

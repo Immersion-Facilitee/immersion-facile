@@ -11,7 +11,7 @@ import {
   type ConventionSupportedJwt,
   domElementIds,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   hasAllowedRoleOnAssessment,
   type Role,
 } from "shared";
@@ -207,10 +207,10 @@ export const AssessmentContent = ({
             pageHeader={
               <PageHeader
                 className={fr.cx("fr-mb-0")}
-                title={`Bilan ${convention.internshipKind === "immersion" ? "de l'immersion" : "du mini-stage"} de ${getFormattedFirstnameAndLastname(
+                title={`Bilan ${convention.internshipKind === "immersion" ? "de l'immersion" : "du mini-stage"} de ${getFormattedFirstNameAndLastName(
                   {
-                    firstname: convention.signatories.beneficiary.firstName,
-                    lastname: convention.signatories.beneficiary.lastName,
+                    firstName: convention.signatories.beneficiary.firstName,
+                    lastName: convention.signatories.beneficiary.lastName,
                   },
                 )}`}
               />

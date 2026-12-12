@@ -6,7 +6,7 @@ import {
   type ConventionId,
   errors,
   executeInSequence,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   localization,
 } from "shared";
@@ -180,19 +180,19 @@ const createTutorNotification = ({
   templatedContent: {
     kind: "ASSESSMENT_ESTABLISHMENT_REMINDER",
     params: {
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       conventionId: convention.id,
       internshipKind: convention.internshipKind,
-      establishmentTutorFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.establishmentTutor.firstName,
+      establishmentTutorFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.establishmentTutor.firstName,
       }),
-      establishmentTutorLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.establishmentTutor.lastName,
+      establishmentTutorLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.establishmentTutor.lastName,
       }),
       assessmentCreationLink,
       recipientEmail: convention.establishmentTutor.email,

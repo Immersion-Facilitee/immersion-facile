@@ -20,7 +20,7 @@ import {
   domElementIds,
   errors,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isConventionRenewed,
   isStringDate,
   makeSiretDescriptionLink,
@@ -208,9 +208,9 @@ export const ConventionDocumentContent = ({
             ? `${title} relative à la mise en œuvre d'une période de mise en situation en milieu professionnel`
             : `${title} de mini-stage`
         }
-        beneficiaryName={getFormattedFirstnameAndLastname({
-          firstname: beneficiary.firstName,
-          lastname: beneficiary.lastName,
+        beneficiaryName={getFormattedFirstNameAndLastName({
+          firstName: beneficiary.firstName,
+          lastName: beneficiary.lastName,
         })}
         businessName={getDisplayedBusinessName(convention)}
         internshipKind={internshipKind}
@@ -240,9 +240,9 @@ export const ConventionDocumentContent = ({
         <ul>
           <li>
             <strong>
-              {getFormattedFirstnameAndLastname({
-                firstname: beneficiary.firstName,
-                lastname: beneficiary.lastName,
+              {getFormattedFirstNameAndLastName({
+                firstName: beneficiary.firstName,
+                lastName: beneficiary.lastName,
               })}
             </strong>{" "}
             né(e) le{" "}
@@ -274,9 +274,9 @@ export const ConventionDocumentContent = ({
           {beneficiaryRepresentative && (
             <li>
               <strong>
-                {getFormattedFirstnameAndLastname({
-                  firstname: beneficiaryRepresentative.firstName,
-                  lastname: beneficiaryRepresentative.lastName,
+                {getFormattedFirstNameAndLastName({
+                  firstName: beneficiaryRepresentative.firstName,
+                  lastName: beneficiaryRepresentative.lastName,
                 })}
               </strong>{" "}
               en qualité de{" "}
@@ -290,9 +290,9 @@ export const ConventionDocumentContent = ({
           {beneficiaryCurrentEmployer && (
             <li>
               <strong>
-                {getFormattedFirstnameAndLastname({
-                  firstname: beneficiaryCurrentEmployer.firstName,
-                  lastname: beneficiaryCurrentEmployer.lastName,
+                {getFormattedFirstNameAndLastName({
+                  firstName: beneficiaryCurrentEmployer.firstName,
+                  lastName: beneficiaryCurrentEmployer.lastName,
                 })}
               </strong>{" "}
               en qualité de{" "}
@@ -311,9 +311,9 @@ export const ConventionDocumentContent = ({
           {establishmentRepresentative && (
             <li>
               <strong>
-                {getFormattedFirstnameAndLastname({
-                  firstname: establishmentRepresentative.firstName,
-                  lastname: establishmentRepresentative.lastName,
+                {getFormattedFirstNameAndLastName({
+                  firstName: establishmentRepresentative.firstName,
+                  lastName: establishmentRepresentative.lastName,
                 })}
               </strong>{" "}
               en qualité de{" "}
@@ -389,11 +389,11 @@ export const ConventionDocumentContent = ({
               <li>
                 conseiller France Travail (anciennement Pôle emploi) référent :{" "}
                 <strong>
-                  {getFormattedFirstnameAndLastname({
-                    firstname:
+                  {getFormattedFirstNameAndLastName({
+                    firstName:
                       convention.signatories.beneficiary.federatedIdentity
                         .payload.advisor?.firstName,
-                    lastname:
+                    lastName:
                       convention.signatories.beneficiary.federatedIdentity
                         .payload.advisor?.lastName,
                   })}
@@ -405,7 +405,7 @@ export const ConventionDocumentContent = ({
               Pré-validée par : <strong>{convention.agencyName}</strong>{" "}
               représenté par :{" "}
               <strong>
-                {getFormattedFirstnameAndLastname(
+                {getFormattedFirstNameAndLastName(
                   convention.validators.agencyCounsellor,
                 )}
               </strong>{" "}
@@ -421,7 +421,7 @@ export const ConventionDocumentContent = ({
               </strong>{" "}
               représenté par :{" "}
               <strong>
-                {getFormattedFirstnameAndLastname(
+                {getFormattedFirstNameAndLastName(
                   convention.validators.agencyValidator,
                 )}
               </strong>
@@ -537,16 +537,16 @@ export const ConventionDocumentContent = ({
         <p className={fr.cx("fr-mt-2w")}>Encadrement :</p>
         <p>
           <strong>
-            {getFormattedFirstnameAndLastname({
-              firstname: beneficiary.firstName,
-              lastname: beneficiary.lastName,
+            {getFormattedFirstNameAndLastName({
+              firstName: beneficiary.firstName,
+              lastName: beneficiary.lastName,
             })}
           </strong>{" "}
           sera encadré(e) par{" "}
           <strong>
-            {getFormattedFirstnameAndLastname({
-              firstname: convention.establishmentTutor.firstName,
-              lastname: convention.establishmentTutor.lastName,
+            {getFormattedFirstNameAndLastName({
+              firstName: convention.establishmentTutor.firstName,
+              lastName: convention.establishmentTutor.lastName,
             })}
           </strong>{" "}
           occupant la fonction{" "}
@@ -561,23 +561,23 @@ export const ConventionDocumentContent = ({
         </p>
 
         <p>
-          {getFormattedFirstnameAndLastname({
-            firstname: beneficiary.firstName,
-            lastname: beneficiary.lastName,
+          {getFormattedFirstNameAndLastName({
+            firstName: beneficiary.firstName,
+            lastName: beneficiary.lastName,
           })}
           {beneficiaryRepresentative && (
             <span>
               ,{" "}
-              {getFormattedFirstnameAndLastname({
-                firstname: beneficiaryRepresentative.firstName,
-                lastname: beneficiaryRepresentative.lastName,
+              {getFormattedFirstNameAndLastName({
+                firstName: beneficiaryRepresentative.firstName,
+                lastName: beneficiaryRepresentative.lastName,
               })}
             </span>
           )}{" "}
           et{" "}
-          {getFormattedFirstnameAndLastname({
-            firstname: establishmentRepresentative.firstName,
-            lastname: establishmentRepresentative.lastName,
+          {getFormattedFirstNameAndLastName({
+            firstName: establishmentRepresentative.firstName,
+            lastName: establishmentRepresentative.lastName,
           })}{" "}
           en signant cette convention, s'engagent à respecter les obligations
           réglementaires{" "}
@@ -609,9 +609,9 @@ export const ConventionDocumentContent = ({
             <li>
               √ Le bénéficiaire,{" "}
               <strong>
-                {getFormattedFirstnameAndLastname({
-                  firstname: beneficiary.firstName,
-                  lastname: beneficiary.lastName,
+                {getFormattedFirstNameAndLastName({
+                  firstName: beneficiary.firstName,
+                  lastName: beneficiary.lastName,
                 })}
               </strong>{" "}
               (signé le{" "}
@@ -627,9 +627,9 @@ export const ConventionDocumentContent = ({
               <li>
                 √ Le représentant légal du bénéficiaire,{" "}
                 <strong>
-                  {getFormattedFirstnameAndLastname({
-                    firstname: beneficiaryRepresentative.firstName,
-                    lastname: beneficiaryRepresentative.lastName,
+                  {getFormattedFirstNameAndLastName({
+                    firstName: beneficiaryRepresentative.firstName,
+                    lastName: beneficiaryRepresentative.lastName,
                   })}
                 </strong>{" "}
                 (signé le{" "}
@@ -652,9 +652,9 @@ export const ConventionDocumentContent = ({
                 √ Le représentant de l'entreprise employant actuellement le
                 bénéficiaire,{" "}
                 <strong>
-                  {getFormattedFirstnameAndLastname({
-                    firstname: beneficiaryCurrentEmployer.firstName,
-                    lastname: beneficiaryCurrentEmployer.lastName,
+                  {getFormattedFirstNameAndLastName({
+                    firstName: beneficiaryCurrentEmployer.firstName,
+                    lastName: beneficiaryCurrentEmployer.lastName,
                   })}
                 </strong>{" "}
                 (signé le{" "}
@@ -674,9 +674,9 @@ export const ConventionDocumentContent = ({
             <li>
               √ Le représentant de l'entreprise d'accueil,{" "}
               <strong>
-                {getFormattedFirstnameAndLastname({
-                  firstname: establishmentRepresentative.firstName,
-                  lastname: establishmentRepresentative.lastName,
+                {getFormattedFirstNameAndLastName({
+                  firstName: establishmentRepresentative.firstName,
+                  lastName: establishmentRepresentative.lastName,
                 })}
               </strong>{" "}
               (signé le{" "}

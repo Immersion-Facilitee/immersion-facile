@@ -164,8 +164,8 @@ describe("ConnectedUserConventionsToManage", () => {
           id: convention.id,
           dateEnd: convention.dateEnd,
           beneficiary: {
-            firstname: convention.signatories.beneficiary.firstName,
-            lastname: convention.signatories.beneficiary.lastName,
+            firstName: convention.signatories.beneficiary.firstName,
+            lastName: convention.signatories.beneficiary.lastName,
           },
           assessment: null,
           agencyId: convention.agencyId,
@@ -241,8 +241,8 @@ describe("ConnectedUserConventionsToManage", () => {
               id: convention.id,
               dateEnd: convention.dateEnd,
               beneficiary: {
-                firstname: convention.signatories.beneficiary.firstName,
-                lastname: convention.signatories.beneficiary.lastName,
+                firstName: convention.signatories.beneficiary.firstName,
+                lastName: convention.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: convention.agencyId,
@@ -339,8 +339,8 @@ describe("ConnectedUserConventionsToManage", () => {
               id: convention.id,
               dateEnd: convention.dateEnd,
               beneficiary: {
-                firstname: convention.signatories.beneficiary.firstName,
-                lastname: convention.signatories.beneficiary.lastName,
+                firstName: convention.signatories.beneficiary.firstName,
+                lastName: convention.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: convention.agencyId,
@@ -432,8 +432,8 @@ describe("ConnectedUserConventionsToManage", () => {
               id: convention.id,
               dateEnd: convention.dateEnd,
               beneficiary: {
-                firstname: convention.signatories.beneficiary.firstName,
-                lastname: convention.signatories.beneficiary.lastName,
+                firstName: convention.signatories.beneficiary.firstName,
+                lastName: convention.signatories.beneficiary.lastName,
               },
               assessment: null,
               agencyId: convention.agencyId,
