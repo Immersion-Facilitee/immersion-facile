@@ -45,8 +45,8 @@ export const makeEmptyConventionInitialValues = ({
   immersionAppellation?: AppellationAndRomeDto;
   immersionAddress?: string;
 }): CreateConventionPresentationInitialValues => {
-  const dateStart = new Date();
-  const dateEnd = addDays(dateStart, 1);
+  const dateStart = toDateUTCString(new Date());
+  const dateEnd = toDateUTCString(addDays(new Date(dateStart), 1));
   const initialForm: CreateConventionPresentationInitialValues = {
     id: uuidV4(),
     agencyDepartment: agencyDepartment,
@@ -56,11 +56,11 @@ export const makeEmptyConventionInitialValues = ({
       firstname: agencyReferentFirstName,
       lastname: agencyReferentLastName,
     },
-    dateStart: dateStart.toISOString(),
-    dateEnd: dateEnd.toISOString(),
+    dateStart,
+    dateEnd,
     schedule: reasonableSchedule({
-      start: dateStart,
-      end: dateEnd,
+      start: new Date(dateStart),
+      end: new Date(dateEnd),
     }),
     siret,
     immersionAddress: immersionAddress,
