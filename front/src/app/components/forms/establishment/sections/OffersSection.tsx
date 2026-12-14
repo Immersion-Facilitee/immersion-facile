@@ -222,6 +222,7 @@ const FirstOfferSection = ({ mode }: { mode: Mode }): ReactNode => {
         }
         hasRemoteWorkModeError={!!firstOfferErrors?.remoteWorkMode}
         hasImmersionActivitiesError={!!firstOfferErrors?.immersionActivities}
+        hasSpecialConditionsError={!!firstOfferErrors?.specialConditions}
       />
     </>
   );

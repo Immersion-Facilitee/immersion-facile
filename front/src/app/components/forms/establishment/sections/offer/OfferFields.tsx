@@ -17,6 +17,11 @@ import {
   remoteWorkModes,
 } from "shared";
 import { AppellationAutocomplete } from "src/app/components/forms/autocomplete/AppellationAutocomplete";
+import {
+  areSpecialConditionsCompleted,
+  emptySpecialConditions,
+  SpecialConditionsFields,
+} from "src/app/components/forms/establishment/sections/offer/SpecialConditionsFields";
 import type { Mode } from "src/app/routes/routes.hooks";
 import { appellationSlice } from "src/core-logic/domain/appellation/appellation.slice";
 
@@ -39,6 +44,7 @@ type OfferFieldsProps<T extends CurrentOffer> = {
   hasAppellationError: boolean;
   hasRemoteWorkModeError: boolean;
   hasImmersionActivitiesError: boolean;
+  hasSpecialConditionsError: boolean;
   mode: Mode;
   offer: T;
   onOfferChange: (offer: T) => void;
@@ -77,10 +83,12 @@ export const OfferFields = <T extends CurrentOffer>({
   hasAppellationError,
   hasRemoteWorkModeError,
   hasImmersionActivitiesError,
+  hasSpecialConditionsError,
 }: OfferFieldsProps<T>): ReactNode => {
   const dispatch = useDispatch();
   const initialOffer = useRef(offer).current;
   const ids = domElementIds.formEstablishment[mode];
+  const specialConditions = offer.specialConditions ?? emptySpecialConditions;
 
   useEffect(() => {
     if (initialOffer.appellationCode)
@@ -230,6 +238,29 @@ export const OfferFields = <T extends CurrentOffer>({
               hasImmersionActivitiesError
                 ? "La description des activités semble invalide"
                 : undefined
+            }
+          />
+        </Accordion>
+        <Accordion
+          id={ids.offerSpecialConditionsAccordion}
+          label={
+            <AccordionLabel
+              title="4. Conditions particulières"
+              badge={
+                <OfferSectionStatusBadge
+                  isRequired={false}
+                  isCompleted={areSpecialConditionsCompleted(specialConditions)}
+                />
+              }
+            />
+          }
+        >
+          <SpecialConditionsFields
+            mode={mode}
+            specialConditions={specialConditions}
+            hasSpecialConditionsError={hasSpecialConditionsError}
+            onSpecialConditionsChange={(specialConditions) =>
+              onOfferChange({ ...offer, specialConditions })
             }
           />
         </Accordion>

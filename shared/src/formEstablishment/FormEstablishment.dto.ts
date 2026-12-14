@@ -32,9 +32,38 @@ export type WithImmersionActivities = {
   immersionActivities?: ImmersionActivities;
 };
 
+export const specialConditionKinds = [
+  "schedule",
+  "environment",
+  "loadCarrying",
+  "mobility",
+  "noise",
+  "frenchLevel",
+  "other",
+] as const;
+
+export type SpecialConditionKind = (typeof specialConditionKinds)[number];
+
+export const maxSpecialConditions = 6;
+
+export type SpecialCondition = {
+  kind: SpecialConditionKind;
+  description: string;
+};
+
+export type SpecialConditions = {
+  hasNoSpecialCondition: boolean;
+  conditions: SpecialCondition[];
+};
+
+export type WithSpecialConditions = {
+  specialConditions?: SpecialConditions;
+};
+
 export type EstablishmentFormOffer = AppellationAndRomeDto &
   WithRemoteWorkMode &
-  WithImmersionActivities;
+  WithImmersionActivities &
+  WithSpecialConditions;
 
 const contactModes = ["EMAIL", "PHONE", "IN_PERSON"] as const;
 export type ContactMode = (typeof contactModes)[number];

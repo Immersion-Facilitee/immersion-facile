@@ -97,11 +97,19 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
           },
         ])
         .withOffers([
-          new OfferEntityBuilder()
-            .withRomeCode(styliste.romeCode)
-            .withAppellationCode(styliste.appellationCode)
-            .withAppellationLabel(styliste.appellationLabel)
-            .build(),
+          {
+            ...new OfferEntityBuilder()
+              .withRomeCode(styliste.romeCode)
+              .withAppellationCode(styliste.appellationCode)
+              .withAppellationLabel(styliste.appellationLabel)
+              .build(),
+            specialConditions: {
+              hasNoSpecialCondition: false,
+              conditions: [
+                { kind: "schedule", description: "Présence le samedi" },
+              ],
+            },
+          },
         ])
         .build(),
     );

@@ -44,6 +44,7 @@ export const OfferEditionForm = ({
         }
         hasRemoteWorkModeError={!!errors.remoteWorkMode}
         hasImmersionActivitiesError={!!errors.immersionActivities}
+        hasSpecialConditionsError={!!errors.specialConditions}
       />
       <Button type="submit" iconId="fr-icon-save-line" id={submitButtonId}>
         Enregistrer les modifications

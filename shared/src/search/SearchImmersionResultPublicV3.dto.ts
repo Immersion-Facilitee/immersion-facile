@@ -17,12 +17,12 @@ import type {
 } from "../romeAndAppellationDtos/romeAndAppellation.dto";
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
-import type { InternalOfferDto, OfferAppellationDto } from "./Offer.dto";
+import type { InternalOfferDto, PublicOfferAppellationDto } from "./Offer.dto";
 
 export type SearchImmersionResultPublicV3 = {
   rome: RomeCode;
   romeLabel: RomeLabel;
-  appellations: OfferAppellationDto[];
+  appellations: PublicOfferAppellationDto[];
   establishmentScore: number;
   naf: NafCode;
   nafLabel: NafSousClasseLabel;
@@ -74,7 +74,13 @@ export const domainToSearchImmersionResultPublicV3 = ({
 }: InternalOfferDto): SearchImmersionResultPublicV3 => ({
   rome,
   romeLabel,
-  appellations,
+  appellations: appellations.map(
+    ({ appellationCode, appellationLabel, immersionActivities }) => ({
+      appellationCode,
+      appellationLabel,
+      ...(immersionActivities ? { immersionActivities } : {}),
+    }),
+  ),
   establishmentScore,
   naf,
   nafLabel,

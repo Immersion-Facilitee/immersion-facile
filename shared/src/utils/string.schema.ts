@@ -37,7 +37,7 @@ export const makeHardenedStringSchema = ({
   );
 
 const MAX_8_TEXT_INPUT = 8;
-const MAX_255_TEXT_INPUT = 255;
+export const MAX_255_TEXT_INPUT = 255;
 const MAX_800_TEXT_INPUT = 800;
 export const MAX_1024_TEXT_INPUT = 1024;
 const MAX_1800_TEXT_INPUT = 1800;

@@ -1,13 +1,14 @@
 import { fr } from "@codegouvfr/react-dsfr";
 import DOMPurify from "dompurify";
 import type { ReactNode } from "react";
-import { ContentCard } from "react-design-system";
+import { ContentCard, LabelContent } from "react-design-system";
 import {
-  type ImmersionActivities,
   makeAppellationInformationUrl,
   makeNafClassInformationUrl,
+  type OfferAppellationDto,
   type OfferDto,
 } from "shared";
+import { specialConditionContents } from "src/app/contents/forms/establishment/formEstablishment";
 import { searchResultContent } from "src/app/contents/search/content";
 import { addLineBreakOnNewLines } from "src/app/utils/html.utils";
 import { useStyles } from "tss-react/dsfr";
@@ -25,10 +26,10 @@ type JobInformationLink = {
   href: string;
 };
 
-const getImmersionActivities = ({
+const getSingleAppellation = ({
   appellations,
-}: OfferDto): ImmersionActivities | undefined =>
-  appellations.length === 1 ? appellations[0].immersionActivities : undefined;
+}: OfferDto): OfferAppellationDto | undefined =>
+  appellations.length === 1 ? appellations[0] : undefined;
 
 export const SearchResultJob = ({
   searchResult,
@@ -68,20 +69,55 @@ export const SearchResultJob = ({
       {label}
     </a>
   );
-  const immersionActivities = getImmersionActivities(searchResult);
-  const immersionActivitiesSection = immersionActivities ? (
+  const singleAppellation = getSingleAppellation(searchResult);
+  const immersionActivities = singleAppellation?.immersionActivities;
+  const specialConditions =
+    singleAppellation?.specialConditions?.conditions ?? [];
+  const hasJobDetails = !!immersionActivities || specialConditions.length > 0;
+  const immersionActivitiesSection = hasJobDetails ? (
     <>
-      <h3 className={fr.cx("fr-text--md", "fr-mb-1w")}>
-        {searchResultContent.job.immersionActivitiesTitle}
-      </h3>
-      <p
-        className={fr.cx("fr-mb-0")}
-        dangerouslySetInnerHTML={{
-          __html: DOMPurify.sanitize(
-            addLineBreakOnNewLines(immersionActivities),
-          ),
-        }}
-      />
+      {immersionActivities && (
+        <>
+          <h3 className={fr.cx("fr-text--md", "fr-mb-1w")}>
+            {searchResultContent.job.immersionActivitiesTitle}
+          </h3>
+          <p
+            className={fr.cx("fr-mb-0")}
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(
+                addLineBreakOnNewLines(immersionActivities),
+              ),
+            }}
+          />
+        </>
+      )}
+      {specialConditions.length > 0 && (
+        <>
+          <h3
+            className={fr.cx(
+              "fr-text--md",
+              "fr-mb-1w",
+              !!immersionActivities && "fr-mt-2w",
+            )}
+          >
+            {searchResultContent.job.specialConditionsTitle}
+          </h3>
+          <ul className={fr.cx("fr-raw-list", "fr-grid-row", "fr-m-n1v")}>
+            {specialConditions.map(({ kind, description }, index) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: conditions have no stable id and can share the same kind
+                key={index}
+                className={fr.cx("fr-col-12", "fr-col-sm-6", "fr-p-1v")}
+              >
+                <LabelContent
+                  label={specialConditionContents[kind].label}
+                  content={description}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   ) : null;
 

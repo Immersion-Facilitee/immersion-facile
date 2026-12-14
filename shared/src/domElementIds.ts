@@ -697,6 +697,14 @@ export const domElementIds = {
       offerJobAccordion: "im-form-create-establishment__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-create-establishment__offer-immersion-activities-accordion",
+      offerSpecialConditionsAccordion:
+        "im-form-create-establishment__offer-special-conditions-accordion",
+      noSpecialCondition: "im-form-create-establishment__no-special-condition",
+      addSpecialConditionButton:
+        "im-form-create-establishment__add-special-condition-button",
+      specialCondition: "im-form-create-establishment__special-condition",
+      removeSpecialConditionButton:
+        "im-form-create-establishment__remove-special-condition-button",
       website: "im-form-create-establishment__website",
       additionalInformation:
         "im-form-create-establishment__additional-information",
@@ -773,6 +781,14 @@ export const domElementIds = {
       offerJobAccordion: "im-form-edit-establishment__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-edit-establishment__offer-immersion-activities-accordion",
+      offerSpecialConditionsAccordion:
+        "im-form-edit-establishment__offer-special-conditions-accordion",
+      noSpecialCondition: "im-form-edit-establishment__no-special-condition",
+      addSpecialConditionButton:
+        "im-form-edit-establishment__add-special-condition-button",
+      specialCondition: "im-form-edit-establishment__special-condition",
+      removeSpecialConditionButton:
+        "im-form-edit-establishment__remove-special-condition-button",
       website: "im-form-edit-establishment__website",
       additionalInformation:
         "im-form-edit-establishment__additional-information",
@@ -860,6 +876,15 @@ export const domElementIds = {
         "im-form-manage-establishment-admin__offer-job-accordion",
       offerImmersionActivitiesAccordion:
         "im-form-manage-establishment-admin__offer-immersion-activities-accordion",
+      offerSpecialConditionsAccordion:
+        "im-form-manage-establishment-admin__offer-special-conditions-accordion",
+      noSpecialCondition:
+        "im-form-manage-establishment-admin__no-special-condition",
+      addSpecialConditionButton:
+        "im-form-manage-establishment-admin__add-special-condition-button",
+      specialCondition: "im-form-manage-establishment-admin__special-condition",
+      removeSpecialConditionButton:
+        "im-form-manage-establishment-admin__remove-special-condition-button",
       website: "im-form-manage-establishment-admin__website",
       additionalInformation:
         "im-form-manage-establishment-admin__additional-information",
