@@ -266,7 +266,7 @@ const makeNavTopGroupLinks = (): NavTopGroupLinks[] => [
     title: "Outils et démarches",
     links: [
       {
-        label: "Accéder à une convention archivée",
+        label: "Désarchiver une convention de plus de 2 ans",
         ...frontRoutes.archivedConventionRequest().link,
         id: navTopGroupLinksIds.archivedConventionRequest,
       },
