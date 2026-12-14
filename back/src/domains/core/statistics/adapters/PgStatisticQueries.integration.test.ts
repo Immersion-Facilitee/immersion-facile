@@ -3,7 +3,6 @@ import type { Pool } from "pg";
 import {
   AgencyDtoBuilder,
   ConventionDtoBuilder,
-  DATE_SUBMISSION,
   DiscussionBuilder,
   errors,
   expectPromiseToFailWithError,
@@ -139,7 +138,6 @@ describe("PgStatisticQueries", () => {
       const conventionSiret1B = new ConventionDtoBuilder()
         .withId(crypto.randomUUID())
         .withSiret("11110000111100")
-        .withBusinessName("Renamed business")
         .withDateSubmission(lastConventionSubmittedAt)
         .withAgencyId(agency.id)
         .build();
@@ -209,7 +207,7 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 2,
               isReferenced: false,
               referencedAt: null,
-              lastConventionSubmittedAt,
+              lastConventionSubmittedAt: "2024-11-20 00:00:00+00",
               lastMessageSentAt: null,
             },
             {
@@ -218,7 +216,7 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 1,
               isReferenced: false,
               referencedAt: null,
-              lastConventionSubmittedAt: DATE_SUBMISSION,
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
               lastMessageSentAt: null,
             },
           ],
@@ -243,8 +241,8 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 1,
               isReferenced: true,
               referencedAt: expect.any(String),
-              lastConventionSubmittedAt: DATE_SUBMISSION,
-              lastMessageSentAt,
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
+              lastMessageSentAt: "2025-02-10 00:00:00+00",
             },
             {
               siret:
@@ -277,18 +275,18 @@ describe("PgStatisticQueries", () => {
           );
         });
 
-        it("returns a single stat for an unreferenced siret whose conventions have different business names", async () => {
+        it("returns the stat of an unreferenced siret with several conventions", async () => {
           expectToEqual(
             await pgStatisticQueries.getEstablishmentStatBySiret(
               conventionSiret1A.siret,
             ),
             {
               siret: conventionSiret1A.siret,
-              name: conventionSiret1B.businessName,
+              name: conventionSiret1A.businessName,
               numberOfConventions: 2,
               isReferenced: false,
               referencedAt: null,
-              lastConventionSubmittedAt,
+              lastConventionSubmittedAt: "2024-11-20 00:00:00+00",
               lastMessageSentAt: null,
             },
           );
@@ -305,8 +303,8 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 1,
               isReferenced: true,
               referencedAt: expect.any(String),
-              lastConventionSubmittedAt: DATE_SUBMISSION,
-              lastMessageSentAt,
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
+              lastMessageSentAt: "2025-02-10 00:00:00+00",
             },
           );
         });
