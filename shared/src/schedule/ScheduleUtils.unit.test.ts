@@ -1165,6 +1165,43 @@ jeudi : 09:00-12:45, 13:15-17:00`,
       ]);
     });
 
+    it("should include the last day when dateStart has a time", () => {
+      const interval = {
+        start: new Date("2026-12-07T07:39:48.030Z"),
+        end: new Date("2026-12-11T00:00:00.000Z"),
+      };
+      const schedule = new ScheduleDtoBuilder()
+        .withDateInterval(interval)
+        .withComplexSchedule([
+          makeDailySchedule(new Date("2026-12-07T07:39:48.030Z"), [
+            { start: "10:00", end: "14:45" },
+          ]),
+          makeDailySchedule(new Date("2026-12-08T07:39:48.030Z"), [
+            { start: "19:00", end: "23:00" },
+          ]),
+          makeDailySchedule(new Date("2026-12-09T07:39:48.030Z"), [
+            { start: "10:00", end: "14:45" },
+          ]),
+          makeDailySchedule(new Date("2026-12-10T07:39:48.030Z"), [
+            { start: "18:00", end: "23:00" },
+          ]),
+          makeDailySchedule(new Date("2026-12-11T07:39:48.030Z"), [
+            { start: "09:00", end: "14:45" },
+          ]),
+        ])
+        .build();
+
+      const weeklySchedule = makeWeeklySchedule(schedule, interval);
+
+      expectArraysToEqual(weeklySchedule[0]?.schedule, [
+        "lundi : 10:00-14:45",
+        "mardi : 19:00-23:00",
+        "mercredi : 10:00-14:45",
+        "jeudi : 18:00-23:00",
+        "vendredi : 09:00-14:45",
+      ]);
+    });
+
     it("should make a weekly schedule on one week that starts a wednesday", () => {
       const interval = {
         start: new Date("2025-05-21"), //mercredi

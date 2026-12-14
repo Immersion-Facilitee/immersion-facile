@@ -19,6 +19,7 @@ import { arrayFromNumber } from "../utils";
 import {
   convertLocaleDateToUtcTimezoneDate,
   type DateString,
+  toDateUTCString,
 } from "../utils/date";
 import {
   type DailyScheduleDto,
@@ -116,10 +117,11 @@ export const makeWeeklySchedule = (
         end: isEndingWeek ? interval.end : new Date(weekEnd),
       },
       schedule: weekSchedule
-        .filter(
-          (daySchedule) =>
-            new Date(daySchedule.date) >= interval.start &&
-            new Date(daySchedule.date) <= interval.end,
+        .filter((daySchedule) =>
+          isWithinInterval(new Date(daySchedule.date), {
+            start: new Date(toDateUTCString(interval.start)),
+            end: new Date(`${toDateUTCString(interval.end)}T23:59:59.999Z`),
+          }),
         )
         .map(
           (daySchedule) =>
@@ -568,7 +570,12 @@ const makeWeeklyPrettyPrint = (
   ...week
     .filter(({ timePeriods, date }) => {
       const shouldRemoveDay = !timePeriods && !displayFreeDays;
-      return isWithinInterval(new Date(date), interval) && !shouldRemoveDay;
+      return (
+        isWithinInterval(new Date(date), {
+          start: new Date(toDateUTCString(interval.start)),
+          end: new Date(`${toDateUTCString(interval.end)}T23:59:59.999Z`),
+        }) && !shouldRemoveDay
+      );
     })
     .map(
       ({ date, timePeriods }) =>
