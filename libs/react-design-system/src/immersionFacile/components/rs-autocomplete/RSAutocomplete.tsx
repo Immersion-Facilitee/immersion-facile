@@ -9,6 +9,7 @@ import Select, {
   type OptionProps,
   type OptionsOrGroups,
   type Props as SelectProps,
+  type StylesConfig,
 } from "react-select";
 import { useStyles } from "tss-react/dsfr";
 import type { Capitalize } from "../../utils";
@@ -136,6 +137,21 @@ const frenchAriaLiveMessages = {
 const frenchScreenReaderStatus = ({ count }: { count: number }): string =>
   `${count} résultat${count !== 1 ? "s" : ""} disponible${count !== 1 ? "s" : ""}`;
 
+const inheritInputVisibilityFromParent = <
+  Option,
+  Group extends GroupBase<Option>,
+>({
+  styles,
+}: {
+  styles?: StylesConfig<Option, false, Group>;
+}): StylesConfig<Option, false, Group> => ({
+  ...styles,
+  input: (base, props) => ({
+    ...(styles?.input?.(base, props) ?? base),
+    visibility: props.isDisabled ? "hidden" : "inherit",
+  }),
+});
+
 export const RSAutocomplete = <T, L>({
   state,
   stateRelatedMessage,
@@ -227,6 +243,9 @@ export const RSAutocomplete = <T, L>({
         hideSelectedOptions
         isClearable
         id={`${selectProps?.inputId}-wrapper`}
+        styles={inheritInputVisibilityFromParent({
+          styles: selectProps?.styles,
+        })}
       />
       {state === "info" && (
         <p className="fr-info-text">{stateRelatedMessage}</p>
