@@ -1553,12 +1553,20 @@ const Version20261214CguContent = () => (
       Les structures qui le peuvent en application de l’article 4.1 des
       présentes conditions générales d’utilisation, doivent créer leur premier
       compte par une personne habilitée au sein de la structure et qui aura un
-      rôle « Responsable ». La personne doit saisir un obligatoirement un
-      courriel professionnel et y joindre un SIRET. Il désigne les comptes qui
-      auront la fonction valideurs de conventions et peut attribuer d'autres
-      droits à tout compte rattaché à cette structure : lecteur - prévalideur -
-      administrateur. Il peut retirer ces droits ou les modifier dans les mêmes
-      conditions.
+      rôle « Responsable ». La personne doit obligatoirement saisir un numéro de
+      téléphone et un courriel professionnel, et y joindre un SIRET. Il désigne
+      les comptes qui auront la fonction valideurs de conventions et peut
+      attribuer d'autres droits à tout compte rattaché à cette structure :
+      lecteur - prévalideur - administrateur. Il peut retirer ces droits ou les
+      modifier dans les mêmes conditions.
+    </p>
+    <p>
+      Si la création de compte concerne un prescripteur, les administrateurs
+      d’Immersion Facilitée vérifient la cohérence entre le courriel et
+      l’organisme, ainsi que le SIRET. En cas d’incohérence, la demande est
+      rejetée. La décision est communiquée et en présente les raisons. Ce rejet
+      est sans préjudice d’une exclusion de compte consécutive à une usurpation
+      de l’identité d’une personne physique ou de la personne morale.
     </p>
     <p>
       Si la création de compte concerne un organisme d’accompagnement, les
