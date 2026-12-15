@@ -46,7 +46,7 @@ const dashboardByName: Record<DashboardName, MetabaseDashboard> = {
     id: 138,
     endpoint: "v1",
   },
-  statsEstablishmentDetails: { kind: "dashboard", id: 223, endpoint: "v1" },
+  statsEstablishmentDetails: { kind: "dashboard", id: 45, endpoint: "v2" },
   agencyManagement: { kind: "dashboard", id: 2, endpoint: "v2" },
   establishmentManagement: { kind: "dashboard", id: 13, endpoint: "v2" },
 };
