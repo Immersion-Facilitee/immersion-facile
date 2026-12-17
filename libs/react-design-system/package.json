@@ -31,7 +31,7 @@
     "scss-mapper": "workspace:*",
     "storybook": "10.6.3",
     "tss-react": "^4.5.2",
-    "vite": "8.1.6",
+    "vite": "8.1.7",
     "type-route": "^1.0.0",
     "typescript": "^7.0.2"
   }
