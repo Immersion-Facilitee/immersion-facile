@@ -5,14 +5,15 @@ import type { Request } from "express";
 import type { QueryResult } from "kysely";
 import pino, { type Logger, type LoggerOptions } from "pino";
 import { complement, isNil, pickBy } from "ramda";
-import type {
-  AgencyId,
-  ApiConsumerId,
-  ConventionId,
-  FtExternalId,
-  LegacySearchQueryParamsDto,
-  SiretDto,
-  UserId,
+import {
+  type AgencyId,
+  type ApiConsumerId,
+  brevoWebhookSecretHeaderName,
+  type ConventionId,
+  type FtExternalId,
+  type LegacySearchQueryParamsDto,
+  type SiretDto,
+  type UserId,
 } from "shared";
 import type { HttpResponse } from "shared-routes";
 import type { AuthorisationStatus } from "../config/bootstrap/authMiddleware";
@@ -40,6 +41,10 @@ const devTransport: LoggerOptions["transport"] = {
 
 const rootLogger = pino({
   level,
+  redact: [
+    `req.headers["${brevoWebhookSecretHeaderName}"]`,
+    `headers["${brevoWebhookSecretHeaderName}"]`,
+  ],
   base: {
     pid: process.pid,
     hostname: process.env.CONTAINER ?? os.hostname(),

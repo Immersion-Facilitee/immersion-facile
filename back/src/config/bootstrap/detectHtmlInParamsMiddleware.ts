@@ -4,6 +4,7 @@ import { doesObjectContainsHTML, technicalRoutes } from "shared";
 const excludedRoutes: string[] = [
   technicalRoutes.htmlToPdf.url,
   technicalRoutes.inboundEmailParsing.url,
+  technicalRoutes.brevoEmailDeliveryWebhook.url,
 ];
 
 export const detectHtmlInParamsMiddleware = (

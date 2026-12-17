@@ -136,6 +136,7 @@ import {
   makeSaveNotificationAndRelatedEvent,
   makeSaveNotificationsBatchAndRelatedEvent,
 } from "../../domains/core/notifications/helpers/Notification";
+import { makeAddNotificationDeliveryEvent } from "../../domains/core/notifications/useCases/AddNotificationDeliveryEvent";
 import { makeSendNotification } from "../../domains/core/notifications/useCases/SendNotification";
 import { makeHtmlToPdf } from "../../domains/core/pdf-generation/use-cases/HtmlToPdf";
 import { makeUpdateInvalidPhone } from "../../domains/core/phone-number/use-cases/UpdateInvalidPhone";
@@ -303,6 +304,10 @@ export const createUseCases = ({
         notificationGateway: gateways.notification,
         timeGateway,
       },
+    }),
+    addNotificationDeliveryEvent: makeAddNotificationDeliveryEvent({
+      uowPerformer,
+      deps: { timeGateway },
     }),
 
     markPartnersErroredConventionAsHandled:

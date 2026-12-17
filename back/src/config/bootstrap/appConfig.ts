@@ -631,6 +631,10 @@ export class AppConfig {
     };
   }
 
+  public get brevoWebhookSecret() {
+    return this.#throwIfNotDefinedOrDefault("BREVO_WEBHOOK_SECRET");
+  }
+
   public get tallySignatureSecret() {
     return this.#throwIfNotDefinedOrDefault("TALLY_SIGNATURE_SECRET");
   }

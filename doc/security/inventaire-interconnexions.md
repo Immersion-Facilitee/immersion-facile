@@ -20,6 +20,7 @@
 | C-03 | CCI / CMA / Campus CCI | Externe | Entrant (embed) | iframe | Formulaire de convention embarqué | Équipes web CCI/CMA | `front/scalingo/nginx.conf.erb` (`frame-ancestors`) |
 | C-04 | 1élève1stage | Externe | Entrant | REST API v3 | Contact établissement (payload spécifique) | **À renseigner** | DTOs / OpenAPI v3 |
 | C-05 | Brevo (inbound email) | Externe | Entrant | Webhook POST `/inbound-email-parsing` | Parsing d’e-mails entrants (réponses / pièces jointes) | Brevo support + équipe IF | `technicalRoutes`, `INBOUND_EMAIL_ALLOWED_IPS` |
+| C-05b | Brevo (délivrabilité) | Externe | Entrant | Webhook POST `/brevo-webhooks/email-delivery-events`, header secret | État de délivrabilité des e-mails transactionnels (délivré, bounce, bloqué, spam…) | Brevo support + équipe IF | `technicalRoutes`, `BREVO_WEBHOOK_SECRET` |
 | C-06 | Tally (NPS / support) | Externe | Entrant | Webhook POST signé | NPS post-convention, demandes délégation, tickets Crisp | Tally + produit IF | `technicalRoutes`, `TALLY_SIGNATURE_SECRET` |
 | C-07 | ProConnect | Externe | Bidirectionnel | OAuth2 / OIDC | Authentification agences / entreprises / admins | ProConnect / DINUM | `ProConnectOAuthGateway`, `PRO_CONNECT_*` |
 | C-08 | France Travail Connect (ex-PE Connect) | Externe | Bidirectionnel | OAuth2 + APIs FT | Authentification bénéficiaire ; infos conseiller / civilité | France Travail / pe.io | `HttpFtConnectGateway`, `PE_CONNECT_*`, `POLE_EMPLOI_*` |

@@ -7,6 +7,7 @@ import {
   DiscussionBuilder,
   type DiscussionId,
   displayRouteName,
+  type EmailNotification,
   errors,
   expectHttpResponseToEqual,
   expectObjectsToMatch,
@@ -39,6 +40,7 @@ describe("technical router", () => {
   const discussionId = "11111111-1111-4111-9111-111111111111";
   const domain = "immersion-facile.beta.gouv.fr";
   const tallySecret = "tally-secret";
+  const brevoWebhookSecret = "brevo-webhook-secret";
 
   const npsTallyBody = {
     eventType: "FORM_SUBMISSION",
@@ -128,6 +130,7 @@ describe("technical router", () => {
           INBOUND_EMAIL_ALLOWED_IPS: "130.10.10.10,::ffff:127.0.0.1",
           DOMAIN: domain,
           TALLY_SIGNATURE_SECRET: tallySecret,
+          BREVO_WEBHOOK_SECRET: brevoWebhookSecret,
         }).build(),
       ));
     httpClient = createSupertestSharedClient(technicalRoutes, request);
@@ -601,6 +604,105 @@ describe("technical router", () => {
           message: "Missmatch Tally signature",
           status: 403,
         },
+        status: 403,
+      });
+    });
+  });
+
+  describe("Brevo email delivery webhook", () => {
+    const emailNotification: EmailNotification = {
+      id: "11111111-1111-4111-9111-111111111111",
+      kind: "email",
+      createdAt: "2026-12-17T09:59:00.000Z",
+      followedIds: {},
+      templatedContent: {
+        kind: "TEST_EMAIL",
+        recipients: ["bob@mail.com"],
+        params: { input1: "", input2: "", url: "http://" },
+      },
+    };
+    beforeEach(() => {
+      inMemoryUow.notificationRepository.notifications = [emailNotification];
+    });
+
+    it(`${displayRouteName(
+      technicalRoutes.brevoEmailDeliveryWebhook,
+    )} 200 and stores the delivery event of the notification`, async () => {
+      const brevoHardBounceBody = {
+        event: "hard_bounce",
+        email: "bob@mail.com",
+        "X-Mailin-custom": emailNotification.id,
+        "message-id": "<a1b2c3.4d5e@smtp-relay.mailin.fr>",
+        ts_event: 1_797_500_000,
+        reason: "550 5.1.1 <bob@mail.com>: Recipient address rejected",
+      };
+
+      const response = await httpClient.brevoEmailDeliveryWebhook({
+        headers: { "brevo-webhook-secret": brevoWebhookSecret },
+        body: brevoHardBounceBody,
+      });
+
+      expectHttpResponseToEqual(response, { body: "", status: 200 });
+      expectToEqual(inMemoryUow.notificationRepository.notifications, [
+        {
+          ...emailNotification,
+          deliveryEvents: [
+            {
+              type: "hard-bounce",
+              recipient: "bob@mail.com",
+              occurredAt: "2026-12-17T09:33:20.000Z",
+              reason: "550 5.1.1 <bob@mail.com>: Recipient address rejected",
+            },
+          ],
+        },
+      ]);
+    });
+
+    it(`${displayRouteName(
+      technicalRoutes.brevoEmailDeliveryWebhook,
+    )} 200 and ignores events not linked to a notification`, async () => {
+      const response = await httpClient.brevoEmailDeliveryWebhook({
+        headers: { "brevo-webhook-secret": brevoWebhookSecret },
+        body: { event: "delivered", email: "bob@mail.com" },
+      });
+
+      expectHttpResponseToEqual(response, { body: "", status: 200 });
+      expectToEqual(inMemoryUow.notificationRepository.notifications, [
+        emailNotification,
+      ]);
+    });
+
+    it(`${displayRouteName(
+      technicalRoutes.brevoEmailDeliveryWebhook,
+    )} 403 when secret does not match`, async () => {
+      const response = await httpClient.brevoEmailDeliveryWebhook({
+        headers: { "brevo-webhook-secret": "wrong-secret" },
+        body: {
+          event: "delivered",
+          email: "bob@mail.com",
+          "X-Mailin-custom": emailNotification.id,
+        },
+      });
+
+      expectHttpResponseToEqual(response, {
+        body: { message: "Mismatch Brevo webhook secret", status: 403 },
+        status: 403,
+      });
+      expectToEqual(inMemoryUow.notificationRepository.notifications, [
+        emailNotification,
+      ]);
+    });
+
+    it(`${displayRouteName(
+      technicalRoutes.brevoEmailDeliveryWebhook,
+    )} 403 without secret`, async () => {
+      const response = await httpClient.brevoEmailDeliveryWebhook({
+        headers: {},
+        body: { event: "delivered", email: "bob@mail.com" },
+      });
+
+      expectHttpResponseToEqual(response, {
+        body: { message: "Mismatch Brevo webhook secret", status: 403 },
         status: 403,
       });
     });

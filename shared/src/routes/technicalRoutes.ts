@@ -10,6 +10,8 @@ import { htmlToPdfRequestSchema } from "../file/htmlToPdf";
 import { withOptionalAuthorizationHeaders } from "../headers";
 import { httpErrorSchema } from "../httpClient/httpErrors.schema";
 import { brevoInboundBodySchema } from "../inboundEmailParsing/brevoInbound.schema";
+import { brevoWebhookSecretHeaderName } from "../notifications/brevoDeliveryWebhook.dto";
+import { brevoEmailWebhookBodySchema } from "../notifications/brevoDeliveryWebhook.schema";
 import { makeHardenedStringSchema } from "../utils/string.schema";
 import {
   emptyObjectSchema,
@@ -82,6 +84,19 @@ export const technicalRoutes = defineRoutes({
       200: expressEmptyResponseBody,
       400: httpErrorSchema,
       403: emptyObjectSchema,
+    },
+  }),
+  brevoEmailDeliveryWebhook: defineRoute({
+    method: "post",
+    url: "/brevo-webhooks/email-delivery-events",
+    headersSchema: z
+      .object({ [brevoWebhookSecretHeaderName]: z.string().optional() })
+      .loose(),
+    requestBodySchema: brevoEmailWebhookBodySchema,
+    responses: {
+      200: expressEmptyResponseBody,
+      400: httpErrorSchema,
+      403: httpErrorSchema,
     },
   }),
   validateEmail: defineRoute({

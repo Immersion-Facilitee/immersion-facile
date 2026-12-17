@@ -1,8 +1,9 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { Router } from "express";
 import { IpFilter } from "express-ipfilter";
 import multer from "multer";
 import {
+  brevoWebhookSecretHeaderName,
   errors,
   ForbiddenError,
   type TallyForm,
@@ -16,6 +17,7 @@ import type { AppDependencies } from "../../../../config/bootstrap/createAppDepe
 import { sendHttpResponse } from "../../../../config/helpers/sendHttpResponse";
 import { sendRedirectResponse } from "../../../../config/helpers/sendRedirectResponse";
 import { getGenericAuthOrThrow } from "../../../../domains/core/authentication/connected-user/entities/user.helper";
+import { brevoEmailWebhookBodyToDeliveryEvent } from "../../../../domains/core/notifications/helpers/brevoDeliveryWebhook";
 import {
   getDiscussionParamsFromEmail,
   getSubjectFromEmail,
@@ -64,9 +66,12 @@ export const createTechnicalRouter = (
     technicalRouter,
     {
       onInputValidationError: (schemaFailure, route) => {
-        if (route.url === technicalRoutes.inboundEmailParsing.url) {
+        if (
+          route.url === technicalRoutes.inboundEmailParsing.url ||
+          route.url === technicalRoutes.brevoEmailDeliveryWebhook.url
+        ) {
           logger.error({
-            message: `Inbound email parsing failed : ${route.method.toUpperCase()} ${
+            message: `Brevo webhook input validation failed : ${route.method.toUpperCase()} ${
               route.url
             }`,
             error: new Error(JSON.stringify(schemaFailure)),
@@ -126,6 +131,18 @@ export const createTechnicalRouter = (
           )
           .then((_result) => {}),
       ),
+  );
+
+  technicalSharedRouter.brevoEmailDeliveryWebhook(async (req, res) =>
+    sendHttpResponse(req, res, async () => {
+      throwIfWrongBrevoWebhookSecret(
+        req.headers[brevoWebhookSecretHeaderName],
+        deps.config.brevoWebhookSecret,
+      );
+      const deliveryEvent = brevoEmailWebhookBodyToDeliveryEvent(req.body);
+      if (deliveryEvent)
+        await deps.useCases.addNotificationDeliveryEvent.execute(deliveryEvent);
+    }),
   );
 
   technicalSharedRouter.openApiSpec(corsPolicy, async (req, res) =>
@@ -218,6 +235,21 @@ export const createTechnicalRouter = (
   );
 
   return technicalRouter;
+};
+
+const throwIfWrongBrevoWebhookSecret = (
+  receivedSecret: string | string[] | undefined,
+  brevoWebhookSecret: string,
+): void => {
+  const received = Buffer.from(
+    typeof receivedSecret === "string" ? receivedSecret : "",
+  );
+  const expected = Buffer.from(brevoWebhookSecret);
+  if (
+    received.length !== expected.length ||
+    !timingSafeEqual(received, expected)
+  )
+    throw new ForbiddenError("Mismatch Brevo webhook secret");
 };
 
 const throwErrorIfWrongTallySignature = (
