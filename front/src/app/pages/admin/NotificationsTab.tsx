@@ -6,13 +6,16 @@ import { keys } from "ramda";
 import { type ReactNode, useEffect, useState } from "react";
 import { Loader } from "react-design-system";
 import { useDispatch } from "react-redux";
-import type {
-  EmailNotification,
-  EmailVariables,
-  Notification,
-  NotificationKind,
-  SmsNotification,
-  SmsVariables,
+import {
+  type EmailNotification,
+  type EmailVariables,
+  type Notification,
+  type NotificationDeliveryEventType,
+  type NotificationKind,
+  type NotificationState,
+  type SmsNotification,
+  type SmsVariables,
+  toDisplayedDate,
 } from "shared";
 import { TextCell } from "src/app/components/admin/TextCell";
 import { BackofficeDashboardTabContent } from "src/app/components/layout/BackofficeDashboardTabContent";
@@ -106,9 +109,39 @@ const DisplayedNotification = ({
       }`}
     >
       <TextCell title="Type" contents={notification.templatedContent.kind} />
+      <TextCell
+        title="Envoi à Brevo"
+        contents={
+          notification.state
+            ? displayNotificationState(notification.state)
+            : "Inconnu"
+        }
+      />
       {children}
     </Accordion>
   );
+};
+
+const deliveryEventTypeLabels: Record<NotificationDeliveryEventType, string> = {
+  delivered: "Délivré",
+  deferred: "Différé",
+  "soft-bounce": "Soft bounce",
+  "hard-bounce": "Hard bounce",
+  blocked: "Bloqué",
+  "invalid-email": "Email invalide",
+  spam: "Signalé comme spam",
+  unsubscribed: "Désinscrit",
+};
+
+const displayDate = (date: string): string =>
+  toDisplayedDate({ date: new Date(date), withHours: true });
+
+const displayNotificationState = (state: NotificationState): string => {
+  if (state.status === "to-be-send")
+    return `En attente d'envoi depuis le ${displayDate(state.occurredAt)}`;
+  if (state.status === "accepted")
+    return `Accepté par Brevo le ${displayDate(state.occurredAt)}`;
+  return `Erreur ${state.httpStatus} le ${displayDate(state.occurredAt)} : ${state.message}`;
 };
 
 const Sms = ({ sms }: { sms: SmsNotification }) => (
@@ -155,6 +188,27 @@ const Email = ({ email }: { email: EmailNotification }) => (
     />
     <TextCell title="CC" contents={email.templatedContent.cc?.join(", ")} />
     <TextCell title="BCC" contents={email.templatedContent.bcc?.join(", ")} />
+    <TextCell
+      title="Délivrabilité"
+      contents={
+        email.deliveryEvents?.length ? (
+          <ul className={fr.cx("fr-text--xs")}>
+            {email.deliveryEvents.map((deliveryEvent) => (
+              <li
+                key={`${deliveryEvent.occurredAt}-${deliveryEvent.recipient}-${deliveryEvent.type}-${deliveryEvent.reason}`}
+              >
+                {displayDate(deliveryEvent.occurredAt)} -{" "}
+                {deliveryEvent.recipient} :{" "}
+                <strong>{deliveryEventTypeLabels[deliveryEvent.type]}</strong>
+                {deliveryEvent.reason ? ` (${deliveryEvent.reason})` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          "Aucun événement reçu (pas de suivi pour les emails envoyés avant l'activation du webhook Brevo)"
+        )
+      }
+    />
     <TextCell
       title="Paramètres"
       contents={
