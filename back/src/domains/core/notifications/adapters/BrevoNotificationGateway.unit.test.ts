@@ -363,6 +363,24 @@ describe("BrevoNotificationGateway unit", () => {
       expect(sentEmails[0]?.body.to?.[1].email).toBe("jean-louis@hotmail.fr");
       expect(sentEmails[0]?.body.cc?.[0].email).toBe("cc@live.fr");
       expect(sentEmails[0]?.body.bcc?.[0].email).toBe("bcc@live.fr");
+      expect(sentEmails[0]?.body.headers).toBeUndefined();
+    });
+
+    it("should send the notification id in the X-Mailin-custom header, sent back by Brevo webhooks", async () => {
+      const notificationId = "11111111-1111-4111-1111-111111111111";
+
+      await notificationGateway.sendEmail(
+        {
+          kind: "TEST_EMAIL",
+          recipients: ["toto-test@mail.fr"],
+          params: { input1: "", input2: "", url: "http://" },
+        },
+        notificationId,
+      );
+
+      expectToEqual(sentEmails[0]?.body.headers, {
+        "X-Mailin-custom": notificationId,
+      });
     });
 
     it("should throw when no recipients at all : to, cc , bcc", async () => {

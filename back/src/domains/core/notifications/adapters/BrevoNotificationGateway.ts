@@ -111,6 +111,9 @@ export class BrevoNotificationGateway implements NotificationGateway {
       ...(bcc.length ? { bcc } : {}),
       ...(email.replyTo ? { replyTo: email.replyTo } : {}),
       ...(email.attachments ? { attachment: email.attachments } : {}),
+      ...(notificationId
+        ? { headers: { "X-Mailin-custom": notificationId } }
+        : {}),
       ...configureGenerateHtmlFromTemplate(
         emailTemplatesByName,
         "internshipKind" in email.params &&

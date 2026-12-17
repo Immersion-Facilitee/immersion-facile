@@ -31,6 +31,7 @@ export type SendTransactEmailRequestBody = {
   subject: string;
   tags?: string[];
   attachment?: EmailAttachment[];
+  headers?: { "X-Mailin-custom": string };
 };
 
 export const sendTransactEmailRequestBodySchema: ZodSchemaWithInputMatchingOutput<SendTransactEmailRequestBody> =
@@ -44,6 +45,7 @@ export const sendTransactEmailRequestBodySchema: ZodSchemaWithInputMatchingOutpu
     subject: z.string(),
     tags: z.array(z.string()).optional(),
     attachment: z.array(emailAttachmentSchema).optional(),
+    headers: z.object({ "X-Mailin-custom": z.string() }).optional(),
   });
 
 export type SendTransactEmailResponseBody =
