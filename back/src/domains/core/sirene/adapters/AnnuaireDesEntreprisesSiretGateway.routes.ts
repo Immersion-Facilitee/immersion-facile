@@ -12,6 +12,10 @@ const adeEstablishmentSchema = z.object({
         }),
         adresse: z.string(),
         nom_commercial: z.string().nullable(),
+        commune: z.string().nullable().optional(),
+        code_postal: z.string().nullable().optional(),
+        libelle_commune: z.string().nullable().optional(),
+        statut_diffusion_etablissement: z.string().nullable().optional(),
       }),
     )
     .min(1),
@@ -39,6 +43,10 @@ export type AnnuaireDesEntreprisesSiretEstablishment = {
     etat_administratif: "A" | "F";
     adresse: string;
     nom_commercial: string | null;
+    commune?: string | null;
+    code_postal?: string | null;
+    libelle_commune?: string | null;
+    statut_diffusion_etablissement?: string | null;
   }[];
   nom_complet: string;
   activite_principale: string | null;

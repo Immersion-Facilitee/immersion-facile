@@ -11,6 +11,7 @@ import { createLogger } from "../../../../utils/logger";
 import type {
   EstablishmentsFromSiretApi,
   SiretEstablishmentResponseDto,
+  SiretEstablishmentWithInseeDataDto,
   SiretGateway,
 } from "../ports/SiretGateway";
 
@@ -78,10 +79,17 @@ const TEST_CLOSED_ESTABLISHMENT_1: SiretEstablishmentResponseDto = {
 
 const apiSirenUnexpectedError = "apiSirenUnexpectedError";
 
-type EstablishmentBySiret = { [siret: string]: SiretEstablishmentResponseDto };
+type EstablishmentBySiret = {
+  [siret: string]: SiretEstablishmentWithInseeDataDto;
+};
 
 export class InMemorySiretGateway implements SiretGateway {
   public siretEstablishmentsUpdateSince: SiretEstablishmentResponseDto[] = [];
+
+  public establishmentLookups: {
+    siret: SiretDto;
+    includeClosedEstablishments: boolean;
+  }[] = [];
 
   #error: any = null;
 
@@ -107,7 +115,8 @@ export class InMemorySiretGateway implements SiretGateway {
   public async getEstablishmentBySiret(
     siret: SiretDto,
     includeClosedEstablishments = false,
-  ): Promise<SiretEstablishmentResponseDto | undefined> {
+  ): Promise<SiretEstablishmentWithInseeDataDto | undefined> {
+    this.establishmentLookups.push({ siret, includeClosedEstablishments });
     try {
       if (this.#error) throw this.#error;
       if (siret === apiSirenUnexpectedError)
@@ -167,7 +176,9 @@ export class InMemorySiretGateway implements SiretGateway {
   }
 
   // Visible for testing
-  public setSirenEstablishment(establishment: SiretEstablishmentResponseDto) {
+  public setSirenEstablishment(
+    establishment: SiretEstablishmentWithInseeDataDto,
+  ): void {
     this.#repo[establishment.siret] = establishment;
   }
 }
