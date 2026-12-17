@@ -111,4 +111,90 @@ export class PgInseeEstablishmentRepository
       )
       .execute();
   }
+
+  public async deleteCheckedBefore({
+    sirets,
+    checkDate,
+  }: {
+    sirets: SiretDto[];
+    checkDate: Date;
+  }): Promise<void> {
+    if (sirets.length === 0) return;
+
+    await this.transaction
+      .deleteFrom("insee_establishments_data")
+      .where("siret", "in", sirets)
+      .where("last_insee_check_date", "<", checkDate)
+      .execute();
+  }
+
+  public async getSiretsNotCheckedSince({
+    checkDate,
+    limit,
+  }: {
+    checkDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    const rows = await this.transaction
+      .selectFrom("insee_establishments_data")
+      .select("siret")
+      .where("last_insee_check_date", "<", checkDate)
+      .orderBy("last_insee_check_date", "asc")
+      .orderBy("siret", "asc")
+      .limit(limit)
+      .execute();
+
+    return rows.map(({ siret }) => siret);
+  }
+
+  public async getSiretsToFetchNotTriedSince({
+    tryDate,
+    limit,
+  }: {
+    tryDate: Date;
+    limit: number;
+  }): Promise<SiretDto[]> {
+    const rows = await this.transaction
+      .selectFrom("insee_establishments_to_fetch")
+      .select("siret")
+      .where((eb) =>
+        eb.or([
+          eb("last_try_date", "is", null),
+          eb("last_try_date", "<", tryDate),
+        ]),
+      )
+      .orderBy("last_try_date", (ob) => ob.asc().nullsFirst())
+      .orderBy("siret", "asc")
+      .limit(limit)
+      .execute();
+
+    return rows.map(({ siret }) => siret);
+  }
+
+  public async deleteSiretsToFetch(sirets: SiretDto[]): Promise<void> {
+    if (sirets.length === 0) return;
+
+    await this.transaction
+      .deleteFrom("insee_establishments_to_fetch")
+      .where("siret", "in", sirets)
+      .execute();
+  }
+
+  public async markSiretsToFetchAsFailed({
+    sirets,
+    tryDate,
+    batchError,
+  }: {
+    sirets: SiretDto[];
+    tryDate: Date;
+    batchError: string;
+  }): Promise<void> {
+    if (sirets.length === 0) return;
+
+    await this.transaction
+      .updateTable("insee_establishments_to_fetch")
+      .set({ last_try_date: tryDate, last_batch_error: batchError })
+      .where("siret", "in", sirets)
+      .execute();
+  }
 }

@@ -1,5 +1,11 @@
-import { expectToEqual } from "shared";
+import {
+  errors,
+  expectPromiseToFailWithError,
+  expectToEqual,
+  type InseeEstablishmentDto,
+} from "shared";
 import type { HttpClient } from "shared-routes";
+import { partnerNames } from "../../../../config/bootstrap/partnerNames";
 import { withNoCache } from "../../caching-gateway/adapters/withNoCache";
 import { noRetries } from "../../retry-strategy/ports/RetryStrategy";
 import { CustomTimeGateway } from "../../time-gateway/adapters/CustomTimeGateway";
@@ -327,36 +333,56 @@ describe("convertInseeRawEstablishmentToInseeEstablishmentDto", () => {
 });
 
 describe("InseeSiretGateway", () => {
-  it("returns the looked up establishment with its insee data", async () => {
-    const establishment: InseeApiRawEstablishment = {
-      ...validEstablishment,
-      statutDiffusionEtablissement: "O",
-      adresseEtablissement: {
-        ...validEstablishment.adresseEtablissement,
-        codeCommuneEtablissement: "75107",
-      },
-    };
-    const httpClient: HttpClient<InseeExternalRoutes> = {
-      getAccessToken: async () => ({
-        status: 200,
-        body: { access_token: "token" },
-        headers: {},
-      }),
-      getEstablishmentBySiret: async () => ({
-        status: 200,
-        body: {
-          header: { statut: 200, message: "OK", total: 1, debut: 0, nombre: 1 },
-          etablissements: [establishment],
-        },
-        headers: {},
-      }),
-      getEstablishmentUpdatedBetween: async () => ({
-        status: 503,
-        body: "Service Unavailable",
-        headers: {},
-      }),
-    };
-    const gateway = new InseeSiretGateway(
+  const diffusibleEstablishment: InseeApiRawEstablishment = {
+    ...validEstablishment,
+    statutDiffusionEtablissement: "O",
+    adresseEtablissement: {
+      ...validEstablishment.adresseEtablissement,
+      codeCommuneEtablissement: "75107",
+    },
+  };
+
+  const expectedInseeEstablishment: InseeEstablishmentDto = {
+    siret: "12345678901234",
+    businessName: "MA P'TITE BOITE",
+    address: {
+      streetNumberAndAddress: "20 AVENUE DE SEGUR",
+      postcode: "75007",
+      city: "PARIS 7",
+      departmentCode: "75",
+    },
+    communeInseeCode: "75107",
+    diffusionStatus: "diffusible",
+    isOpen: true,
+    nafDto: { code: "783Z", nomenclature: "Ref2" },
+    numberEmployeesRange: "",
+  };
+
+  const makeHttpClient = (
+    routes: Partial<HttpClient<InseeExternalRoutes>>,
+  ): HttpClient<InseeExternalRoutes> => ({
+    getAccessToken: async () => ({
+      status: 200,
+      body: { access_token: "token" },
+      headers: {},
+    }),
+    getEstablishmentBySiret: async () => ({
+      status: 503,
+      body: "Service Unavailable",
+      headers: {},
+    }),
+    getEstablishmentUpdatedBetween: async () => ({
+      status: 503,
+      body: "Service Unavailable",
+      headers: {},
+    }),
+    ...routes,
+  });
+
+  const makeGateway = (
+    httpClient: HttpClient<InseeExternalRoutes>,
+  ): InseeSiretGateway =>
+    new InseeSiretGateway(
       {
         clientId: "client-id",
         clientSecret: "client-secret",
@@ -369,23 +395,38 @@ describe("InseeSiretGateway", () => {
       withNoCache,
     );
 
-    expectToEqual(await gateway.getEstablishmentBySiret("12345678901234"), {
-      ...convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
-      inseeEstablishment: {
-        siret: "12345678901234",
-        businessName: "MA P'TITE BOITE",
-        address: {
-          streetNumberAndAddress: "20 AVENUE DE SEGUR",
-          postcode: "75007",
-          city: "PARIS 7",
-          departmentCode: "75",
-        },
-        communeInseeCode: "75107",
-        diffusionStatus: "diffusible",
-        isOpen: true,
-        nafDto: { code: "783Z", nomenclature: "Ref2" },
-        numberEmployeesRange: "",
+  const searchResponse = (
+    etablissements: InseeApiRawEstablishment[],
+  ): Awaited<
+    ReturnType<HttpClient<InseeExternalRoutes>["getEstablishmentBySiret"]>
+  > => ({
+    status: 200,
+    body: {
+      header: {
+        statut: 200,
+        message: "OK",
+        total: etablissements.length,
+        debut: 0,
+        nombre: etablissements.length,
       },
+      etablissements,
+    },
+    headers: {},
+  });
+
+  it("returns the looked up establishment with its insee data", async () => {
+    const gateway = makeGateway(
+      makeHttpClient({
+        getEstablishmentBySiret: async () =>
+          searchResponse([diffusibleEstablishment]),
+      }),
+    );
+
+    expectToEqual(await gateway.getEstablishmentBySiret("12345678901234"), {
+      ...convertSirenRawEstablishmentToSirenEstablishmentDto(
+        diffusibleEstablishment,
+      ),
+      inseeEstablishment: expectedInseeEstablishment,
     });
   });
 
@@ -394,42 +435,170 @@ describe("InseeSiretGateway", () => {
       ...validEstablishment,
       statutDiffusionEtablissement: undefined,
     };
-    const httpClient: HttpClient<InseeExternalRoutes> = {
-      getAccessToken: async () => ({
-        status: 200,
-        body: { access_token: "token" },
-        headers: {},
+    const gateway = makeGateway(
+      makeHttpClient({
+        getEstablishmentBySiret: async () => searchResponse([establishment]),
       }),
-      getEstablishmentBySiret: async () => ({
-        status: 200,
-        body: {
-          header: { statut: 200, message: "OK", total: 1, debut: 0, nombre: 1 },
-          etablissements: [establishment],
-        },
-        headers: {},
-      }),
-      getEstablishmentUpdatedBetween: async () => ({
-        status: 503,
-        body: "Service Unavailable",
-        headers: {},
-      }),
-    };
-    const gateway = new InseeSiretGateway(
-      {
-        clientId: "client-id",
-        clientSecret: "client-secret",
-        username: "username",
-        password: "password",
-      },
-      httpClient,
-      new CustomTimeGateway(),
-      noRetries,
-      withNoCache,
     );
 
     expectToEqual(
       await gateway.getEstablishmentBySiret("12345678901234"),
       convertSirenRawEstablishmentToSirenEstablishmentDto(establishment),
     );
+  });
+
+  describe("getInseeEstablishmentsBySirets", () => {
+    it("searches all the sirets at once and returns the usable insee establishments by siret", async () => {
+      const requestBodies: string[] = [];
+      const gateway = makeGateway(
+        makeHttpClient({
+          getEstablishmentUpdatedBetween: async ({ body }) => {
+            requestBodies.push(body);
+            return searchResponse([
+              diffusibleEstablishment,
+              {
+                ...diffusibleEstablishment,
+                siret: "11112222333344",
+                statutDiffusionEtablissement: undefined,
+              },
+            ]);
+          },
+        }),
+      );
+
+      expectToEqual(
+        await gateway.getInseeEstablishmentsBySirets([
+          "12345678901234",
+          "11112222333344",
+          "99998888777766",
+        ]),
+        { "12345678901234": expectedInseeEstablishment },
+      );
+      expectToEqual(requestBodies.length, 1);
+      const searchParams = new URLSearchParams(requestBodies[0]);
+      expectToEqual(
+        searchParams.get("q"),
+        "(siret:12345678901234 OR siret:11112222333344 OR siret:99998888777766)",
+      );
+      expectToEqual(searchParams.get("nombre"), "1000");
+      expect(searchParams.get("champs")?.split(",")).toEqual(
+        expect.arrayContaining([
+          "statutDiffusionEtablissement",
+          "indiceRepetitionEtablissement",
+          "codeCommuneEtablissement",
+          "denominationUsuelleEtablissement",
+        ]),
+      );
+    });
+
+    it("returns nothing when insee finds none of the sirets", async () => {
+      const gateway = makeGateway(
+        makeHttpClient({
+          getEstablishmentUpdatedBetween: async () => ({
+            status: 404,
+            body: { header: { statut: 404, message: "Aucun élément trouvé" } },
+            headers: {},
+          }),
+        }),
+      );
+
+      expectToEqual(
+        await gateway.getInseeEstablishmentsBySirets(["99998888777766"]),
+        {},
+      );
+    });
+
+    it("fails on a not found answer that does not come from insee", async () => {
+      const gateway = makeGateway(
+        makeHttpClient({
+          getEstablishmentUpdatedBetween: async () => ({
+            status: 404,
+            body: { httpStatus: 404, message: "No context-path matches" },
+            headers: {},
+          }),
+        }),
+      );
+
+      await expect(
+        gateway.getInseeEstablishmentsBySirets(["99998888777766"]),
+      ).rejects.toThrow("INSEE API Failed with 404. More logs in datadog.");
+    });
+
+    it("fails with too many requests when insee is overloaded", async () => {
+      const gateway = makeGateway(makeHttpClient({}));
+
+      await expectPromiseToFailWithError(
+        gateway.getInseeEstablishmentsBySirets(["12345678901234"]),
+        errors.siretApi.tooManyRequests({
+          serviceName: partnerNames.inseeSiret,
+        }),
+      );
+    });
+
+    it("fails when insee answers with an error", async () => {
+      const gateway = makeGateway(
+        makeHttpClient({
+          getEstablishmentUpdatedBetween: async () => ({
+            status: 400,
+            body: { header: { statut: 400, message: "Requête invalide" } },
+            headers: {},
+          }),
+        }),
+      );
+
+      await expect(
+        gateway.getInseeEstablishmentsBySirets(["12345678901234"]),
+      ).rejects.toThrow("INSEE API Failed with 400. More logs in datadog.");
+    });
+
+    it("fails when insee does not return every establishment found", async () => {
+      const truncatedResponse = searchResponse([diffusibleEstablishment]);
+      const gateway = makeGateway(
+        makeHttpClient({
+          getEstablishmentUpdatedBetween: async () => ({
+            ...truncatedResponse,
+            body: {
+              ...truncatedResponse.body,
+              header: { ...truncatedResponse.body.header, total: 2 },
+            },
+          }),
+        }),
+      );
+
+      await expect(
+        gateway.getInseeEstablishmentsBySirets([
+          "12345678901234",
+          "11112222333344",
+        ]),
+      ).rejects.toThrow(
+        "INSEE API returned 1 of the 2 establishments found for 2 sirets.",
+      );
+    });
+
+    it("returns nothing without requesting insee when there is no siret", async () => {
+      const gateway = makeGateway(
+        makeHttpClient({
+          getAccessToken: async () => {
+            throw new Error("insee should not be requested");
+          },
+        }),
+      );
+
+      expectToEqual(await gateway.getInseeEstablishmentsBySirets([]), {});
+    });
+
+    it("refuses more sirets than insee accepts in one search", async () => {
+      const gateway = makeGateway(makeHttpClient({}));
+
+      await expect(
+        gateway.getInseeEstablishmentsBySirets(
+          Array.from({ length: 1001 }, (_, index) =>
+            index.toString().padStart(14, "0"),
+          ),
+        ),
+      ).rejects.toThrow(
+        "Cannot request more than 1000 sirets to INSEE API at once, received 1001.",
+      );
+    });
   });
 });

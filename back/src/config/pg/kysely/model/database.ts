@@ -56,6 +56,7 @@ export interface Database {
   immersion_assessments: ImmersionAssessments;
   immersion_offers: ImmersionOffers;
   insee_establishments_data: InseeEstablishmentsData;
+  insee_establishments_to_fetch: InseeEstablishmentsToFetch;
   marketing_establishment_contacts: MarketingEstablishmentContacts;
   notifications_email_attachments: NotificationsEmailAttachments;
   notifications_email_recipients: NotificationsEmailRecipients;
@@ -544,6 +545,12 @@ interface InseeEstablishmentsData {
   naf_nomenclature: string | null;
   number_employees: NumberEmployeesRange;
   last_insee_check_date: Timestamp;
+}
+
+interface InseeEstablishmentsToFetch {
+  siret: string;
+  last_try_date: Timestamp | null;
+  last_batch_error: string | null;
 }
 
 interface Establishments extends WithAcquisition {
