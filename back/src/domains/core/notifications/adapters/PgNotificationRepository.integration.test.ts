@@ -15,6 +15,7 @@ import {
   expectPromiseToFail,
   expectToEqual,
   type Notification,
+  type NotificationDeliveryEvent,
   type NotificationErrored,
   type NotificationState,
   type SmsNotification,
@@ -547,6 +548,91 @@ describe("PgNotificationRepository", () => {
       expectToEqual(
         await pgNotificationRepository.getByIdAndKind(notification.id, "email"),
         { ...notification, state: undefined },
+      );
+    });
+  });
+
+  describe("addEmailDeliveryEvent", () => {
+    const deliveredEvent: NotificationDeliveryEvent = {
+      type: "delivered",
+      recipient: "bob@mail.com",
+      occurredAt: "2026-12-17T10:00:05.000Z",
+    };
+    const softBounceEvent: NotificationDeliveryEvent = {
+      type: "soft-bounce",
+      recipient: "bob@mail.com",
+      occurredAt: "2026-12-17T10:00:01.000Z",
+      reason: "Mailbox full",
+    };
+
+    it("appends events to the email notification, deduplicates them and returns them sorted by occurredAt", async () => {
+      const [notification, otherNotification] = emailNotifications;
+      await pgNotificationRepository.save(notification);
+      await pgNotificationRepository.save(otherNotification);
+
+      for (const event of [deliveredEvent, softBounceEvent, deliveredEvent])
+        await pgNotificationRepository.addEmailDeliveryEvent({
+          notificationId: notification.id,
+          event,
+        });
+
+      expectArraysToEqualIgnoringOrder(
+        await pgNotificationRepository.getEmailsByIds([
+          notification.id,
+          otherNotification.id,
+        ]),
+        [
+          {
+            ...notification,
+            ...withToBeSendState,
+            deliveryEvents: [softBounceEvent, deliveredEvent],
+          },
+          { ...otherNotification, ...withToBeSendState },
+        ],
+      );
+    });
+
+    it("keeps events which only differ by their reason", async () => {
+      const [notification] = emailNotifications;
+      const deferredWithReason: NotificationDeliveryEvent = {
+        type: "deferred",
+        recipient: "bob@mail.com",
+        occurredAt: "2026-12-17T10:00:01.000Z",
+        reason: "Greylisted",
+      };
+      const deferredWithoutReason: NotificationDeliveryEvent = {
+        type: "deferred",
+        recipient: "bob@mail.com",
+        occurredAt: "2026-12-17T10:00:01.000Z",
+      };
+      await pgNotificationRepository.save(notification);
+
+      for (const event of [deferredWithReason, deferredWithoutReason])
+        await pgNotificationRepository.addEmailDeliveryEvent({
+          notificationId: notification.id,
+          event,
+        });
+
+      expectToEqual(
+        (await pgNotificationRepository.getEmailsByIds([notification.id]))[0]
+          ?.deliveryEvents?.length,
+        2,
+      );
+    });
+
+    it("does nothing when no email notification matches", async () => {
+      await pgNotificationRepository.save(emailNotifications[0]);
+
+      await pgNotificationRepository.addEmailDeliveryEvent({
+        notificationId: "99999999-9999-4999-9999-999999999999",
+        event: deliveredEvent,
+      });
+
+      expectToEqual(
+        await pgNotificationRepository.getEmailsByIds([
+          emailNotifications[0].id,
+        ]),
+        [{ ...emailNotifications[0], ...withToBeSendState }],
       );
     });
   });

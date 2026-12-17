@@ -4,6 +4,7 @@ import type {
   WithConventionId,
 } from "../convention/convention.dto";
 import type { TemplatedEmail } from "../email/email";
+import type { Email } from "../email/email.dto";
 import type { SignatoryRole } from "../role/role.dto";
 import type { SiretDto } from "../siret/siret";
 import type { TemplatedSms } from "../sms/smsTemplateByName";
@@ -54,6 +55,26 @@ export type NotificationErrored = {
   message: string;
 };
 
+export type NotificationDeliveryEventType =
+  (typeof notificationDeliveryEventTypes)[number];
+export const notificationDeliveryEventTypes = [
+  "delivered",
+  "deferred",
+  "soft-bounce",
+  "hard-bounce",
+  "blocked",
+  "invalid-email",
+  "spam",
+  "unsubscribed",
+] as const;
+
+export type NotificationDeliveryEvent = {
+  type: NotificationDeliveryEventType;
+  recipient: Email;
+  occurredAt: DateTimeIsoString;
+  reason?: string;
+};
+
 export type NotificationCommonFields = {
   id: NotificationId;
   createdAt: DateString;
@@ -61,7 +82,13 @@ export type NotificationCommonFields = {
   state?: NotificationState;
 };
 
-export type Notification = NotificationCommonFields & NotificationContent;
+export type Notification = NotificationCommonFields &
+  (
+    | (GenericNotification<"email", TemplatedEmail> & {
+        deliveryEvents?: NotificationDeliveryEvent[];
+      })
+    | GenericNotification<"sms", TemplatedSms>
+  );
 
 export type SmsNotification = Extract<Notification, { kind: "sms" }>;
 export type EmailNotification = Extract<Notification, { kind: "email" }>;

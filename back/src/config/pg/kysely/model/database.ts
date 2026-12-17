@@ -15,6 +15,7 @@ import type {
   Email,
   EstablishmentUserRightStatus,
   ImmersionDuration,
+  NotificationDeliveryEvent,
   OtpChallengePurpose,
   PhoneStatus,
   SiretDto,
@@ -755,6 +756,8 @@ type NotificationState = JSONColumnType<
     }
 >;
 
+type NotificationDeliveryEvents = JSONColumnType<NotificationDeliveryEvent[]>;
+
 interface NotificationsEmail {
   id: string;
   email_kind: string;
@@ -769,6 +772,7 @@ interface NotificationsEmail {
   sender_email: string | null;
   sender_name: string | null;
   state: NotificationState | null;
+  delivery_events: NotificationDeliveryEvents | null;
 }
 
 interface NotificationsEmailAttachments {

@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { sql } from "kysely";
+import { type Expression, type RawBuilder, sql } from "kysely";
 import { map, splitEvery, uniq } from "ramda";
 import {
   type DateRange,
@@ -7,6 +7,7 @@ import {
   executeInSequence,
   exhaustiveCheck,
   type Notification,
+  type NotificationDeliveryEvent,
   type NotificationId,
   type NotificationKind,
   type NotificationState,
@@ -55,6 +56,28 @@ export class PgNotificationRepository implements NotificationRepository {
     private transaction: KyselyDb,
     private maxRetrievedNotifications = 30,
   ) {}
+
+  public async addEmailDeliveryEvent({
+    notificationId,
+    event,
+  }: {
+    notificationId: NotificationId;
+    event: NotificationDeliveryEvent;
+  }): Promise<void> {
+    const deliveryEvents = sql`COALESCE(delivery_events, '[]'::jsonb)`;
+    const newDeliveryEvent = sql`${JSON.stringify(event)}::jsonb`;
+
+    await this.transaction
+      .updateTable("notifications_email")
+      .set({
+        delivery_events: sql`${deliveryEvents} || jsonb_build_array(${newDeliveryEvent})`,
+      })
+      .where("id", "=", notificationId)
+      .where(
+        sql<boolean>`NOT EXISTS (SELECT 1 FROM jsonb_array_elements(${deliveryEvents}) AS delivery_event WHERE delivery_event = ${newDeliveryEvent})`,
+      )
+      .execute();
+  }
 
   async test_getAllNotifications(): Promise<Notification[]> {
     return [
@@ -552,6 +575,11 @@ export class PgNotificationRepository implements NotificationRepository {
   }
 }
 
+const sortedDeliveryEvents = (
+  deliveryEvents: Expression<unknown>,
+): RawBuilder<NotificationDeliveryEvent[] | null> =>
+  sql`(SELECT jsonb_agg(delivery_event ORDER BY delivery_event ->> 'occurredAt', delivery_event ->> 'type') FROM jsonb_array_elements(${deliveryEvents}) AS delivery_event)`;
+
 const getSmsNotificationBuilder = (transaction: KyselyDb) =>
   transaction.selectFrom("notifications_sms").select((eb) =>
     sql<SmsNotification>`(${jsonBuildObject({
@@ -637,9 +665,12 @@ const getEmailsNotificationBuilder = (transaction: KyselyDb) =>
                 ELSE ARRAY_REMOVE(ARRAY_AGG(DISTINCT a.attachment), NULL)
               END`,
         }).$castTo<TemplatedEmail>(),
-      })}::jsonb || COALESCE(${jsonStripNulls(jsonBuildObject({ state: ref("e.state") }))}::jsonb, '{}'::jsonb))`.as(
-        "notif",
-      ),
+      })}::jsonb || COALESCE(${jsonStripNulls(
+        jsonBuildObject({
+          state: ref("e.state"),
+          deliveryEvents: sortedDeliveryEvents(ref("e.delivery_events")),
+        }),
+      )}::jsonb, '{}'::jsonb))`.as("notif"),
     );
 
 const dedupRecipientsAndCc = (

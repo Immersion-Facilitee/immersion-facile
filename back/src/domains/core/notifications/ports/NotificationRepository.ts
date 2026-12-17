@@ -6,6 +6,7 @@ import type {
   EmailNotification,
   EmailType,
   Notification,
+  NotificationDeliveryEvent,
   NotificationId,
   NotificationKind,
   NotificationState,
@@ -53,6 +54,10 @@ export type FilterUserDeletionWarningNotificationsParams = {
 );
 
 export interface NotificationRepository {
+  addEmailDeliveryEvent: (params: {
+    notificationId: NotificationId;
+    event: NotificationDeliveryEvent;
+  }) => Promise<void>;
   deleteOldestNotifications(params: DeleteNotificationsParams): Promise<number>;
   getSmsByIds: (ids: NotificationId[]) => Promise<SmsNotification[]>;
   getEmailsByIds: (ids: NotificationId[]) => Promise<EmailNotification[]>;

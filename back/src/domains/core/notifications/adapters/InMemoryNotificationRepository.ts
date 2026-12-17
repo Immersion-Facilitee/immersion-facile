@@ -10,6 +10,7 @@ import {
   getDisplayedBusinessName,
   getFormattedFirstnameAndLastname,
   type Notification,
+  type NotificationDeliveryEvent,
   type NotificationId,
   type NotificationKind,
   type NotificationState,
@@ -210,6 +211,23 @@ export class InMemoryNotificationRepository implements NotificationRepository {
 
   public async saveBatch(notifications: Notification[]): Promise<void> {
     this.notifications.push(...notifications);
+  }
+
+  public async addEmailDeliveryEvent({
+    notificationId,
+    event,
+  }: {
+    notificationId: NotificationId;
+    event: NotificationDeliveryEvent;
+  }): Promise<void> {
+    this.notifications = this.notifications.map((notification) =>
+      notification.kind === "email" && notification.id === notificationId
+        ? {
+            ...notification,
+            deliveryEvents: [...(notification.deliveryEvents ?? []), event],
+          }
+        : notification,
+    );
   }
 
   public async updateState(params: {

@@ -15,11 +15,14 @@ import {
   type EmailNotification,
   type FollowedIds,
   type NotificationCommonFields,
+  type NotificationDeliveryEvent,
+  type NotificationDeliveryEventType,
   type NotificationErrored,
   type NotificationId,
   type NotificationKind,
   type NotificationState,
   type NotificationsByKind,
+  notificationDeliveryEventTypes,
   notificationKinds,
   type SendAssessmentLinkRequestDto,
   type SendSignatureLinkRequestDto,
@@ -59,6 +62,19 @@ const notificationStateSchema: ZodSchemaWithInputMatchingOutput<NotificationStat
     notificationErroredSchema,
   ]);
 
+export const notificationDeliveryEventTypeSchema: ZodSchemaWithInputMatchingOutput<NotificationDeliveryEventType> =
+  z.enum(notificationDeliveryEventTypes, {
+    error: localization.invalidEnum,
+  });
+
+export const notificationDeliveryEventSchema: ZodSchemaWithInputMatchingOutput<NotificationDeliveryEvent> =
+  z.object({
+    type: notificationDeliveryEventTypeSchema,
+    recipient: z.string(),
+    occurredAt: dateTimeIsoStringSchema,
+    reason: z.string().optional(),
+  });
+
 const notificationCommonSchema: ZodSchemaWithInputMatchingOutput<NotificationCommonFields> =
   z.object({
     id: notificationIdSchema,
@@ -72,6 +88,7 @@ const emailNotificationSchema: ZodSchemaWithInputMatchingOutput<EmailNotificatio
     z.object({
       kind: z.literal("email"),
       templatedContent: templatedEmailSchema,
+      deliveryEvents: z.array(notificationDeliveryEventSchema).optional(),
     }),
   );
 
