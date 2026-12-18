@@ -12,6 +12,7 @@ import {
   type AgencyUsersRights,
   ConnectedUserBuilder,
   ConventionDtoBuilder,
+  toDisplayedDate,
 } from "shared";
 import { v4 as uuid } from "uuid";
 import { AppConfigBuilder } from "../../../../utils/AppConfigBuilder";
@@ -34,7 +35,7 @@ import {
 } from "./NotifyConventionSummaryToAgency";
 
 describe("NotifyConventionSummaryToAgency", () => {
-  const now = new Date();
+  const now = new Date("2024-11-13T10:00:00.000Z"); // Wednesday
   const inFiveDays = addDays(now, 5);
   const afterFiveDays = addMilliseconds(inFiveDays, 1);
   const oneDayAgo = subDays(now, 1);
@@ -149,6 +150,8 @@ describe("NotifyConventionSummaryToAgency", () => {
                 conventionsToReview: 0,
                 newConventions: 0,
                 validatedConventions: 1,
+                validatedConventionsPeriodLabel:
+                  "au cours des dernières 24 heures",
               },
               recipients: [agencyUser.email],
             },
@@ -199,6 +202,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 0,
               validatedConventions: 1,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -211,6 +216,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 0,
               validatedConventions: 1,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [secondAgencyUser.email],
           },
@@ -263,6 +270,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 0,
               validatedConventions: 2,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -314,6 +323,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 0,
               validatedConventions: 1,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -369,6 +380,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 2,
               validatedConventions: 0,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -455,6 +468,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 6,
               newConventions: 0,
               validatedConventions: 0,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -507,6 +522,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 0,
               newConventions: 0,
               validatedConventions: 0,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -538,6 +555,8 @@ describe("NotifyConventionSummaryToAgency", () => {
               conventionsToReview: 1,
               newConventions: 0,
               validatedConventions: 0,
+              validatedConventionsPeriodLabel:
+                "au cours des dernières 24 heures",
             },
             recipients: [agencyUser.email],
           },
@@ -656,6 +675,8 @@ describe("NotifyConventionSummaryToAgency", () => {
                 conventionsToReview: 3,
                 newConventions: 0,
                 validatedConventions: 0,
+                validatedConventionsPeriodLabel:
+                  "au cours des dernières 24 heures",
               },
               recipients: [agencyUser.email],
             },
@@ -668,6 +689,8 @@ describe("NotifyConventionSummaryToAgency", () => {
                 conventionsToReview: 6,
                 newConventions: 0,
                 validatedConventions: 0,
+                validatedConventionsPeriodLabel:
+                  "au cours des dernières 24 heures",
               },
               recipients: [agencyRefersToUser.email],
             },
@@ -699,11 +722,83 @@ describe("NotifyConventionSummaryToAgency", () => {
                 conventionsToReview: 0,
                 newConventions: 0,
                 validatedConventions: 0,
+                validatedConventionsPeriodLabel:
+                  "au cours des dernières 24 heures",
               },
               recipients: [agencyRefersToUser.email],
             },
           ],
         });
+      });
+    });
+  });
+
+  describe("notification is sent on monday", () => {
+    const monday = new Date("2024-11-11T10:00:00.000Z");
+    const friday = startOfDay(subDays(monday, 3));
+    const beforeFriday = subMilliseconds(friday, 1);
+    const mondayPeriodLabel = `depuis le vendredi ${toDisplayedDate({ date: friday })}`;
+
+    beforeEach(() => {
+      timeGateway.setNextDate(monday);
+    });
+
+    it("counts validated and new conventions since friday and uses monday period label", async () => {
+      const dateStartOutsideManageWindow = addDays(monday, 10).toISOString();
+
+      const conventionValidatedSinceFriday = new ConventionDtoBuilder()
+        .withId(uuid())
+        .withStatus("ACCEPTED_BY_VALIDATOR")
+        .withDateValidation(friday.toISOString())
+        .withDateStart(dateStartOutsideManageWindow)
+        .build();
+
+      const conventionValidatedBeforeFriday = new ConventionDtoBuilder()
+        .withId(uuid())
+        .withStatus("ACCEPTED_BY_VALIDATOR")
+        .withDateValidation(beforeFriday.toISOString())
+        .withDateStart(dateStartOutsideManageWindow)
+        .build();
+
+      const newConventionSinceFriday = new ConventionDtoBuilder()
+        .withId(uuid())
+        .withStatus("READY_TO_SIGN")
+        .withDateSubmission(friday.toISOString())
+        .withDateStart(dateStartOutsideManageWindow)
+        .build();
+
+      const newConventionBeforeFriday = new ConventionDtoBuilder()
+        .withId(uuid())
+        .withStatus("PARTIALLY_SIGNED")
+        .withDateSubmission(beforeFriday.toISOString())
+        .withDateStart(dateStartOutsideManageWindow)
+        .build();
+
+      uow.conventionRepository.setConventions([
+        conventionValidatedSinceFriday,
+        conventionValidatedBeforeFriday,
+        newConventionSinceFriday,
+        newConventionBeforeFriday,
+      ]);
+
+      await useCase.execute();
+
+      expectSavedNotificationsAndEvents({
+        emails: [
+          {
+            kind: "CONVENTION_SUMMARY_NOTIFICATION_TO_AGENCY",
+            params: {
+              agencyName: activeAgencyRelatedToConvention.name,
+              domain: appConfig.immersionFacileDomain,
+              conventionsToManage: 0,
+              conventionsToReview: 0,
+              newConventions: 1,
+              validatedConventions: 1,
+              validatedConventionsPeriodLabel: mondayPeriodLabel,
+            },
+            recipients: [agencyUser.email],
+          },
+        ],
       });
     });
   });

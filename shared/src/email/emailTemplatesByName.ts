@@ -2078,6 +2078,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         conventionsToReview,
         newConventions,
         validatedConventions,
+        validatedConventionsPeriodLabel,
         agencyName,
         domain,
       }) => ({
@@ -2121,7 +2122,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         Vous pouvez dès maintenant vérifier les informations renseignées et suivre leur signature.`,
               validatedConventions > 0 &&
                 `<strong>🚀 ${validatedConventions} nouvelle(s) immersions sont désormais confirmées</strong>
-        Ces conventions ont été validées par votre agence au cours des dernières 24 heures.`,
+        Ces conventions ont été validées par votre agence ${validatedConventionsPeriodLabel}.`,
             ]
               .filter(Boolean)
               .join("\n\n"),

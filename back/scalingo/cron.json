@@ -49,7 +49,7 @@
       "size": "M"
     },
     {
-      "command": "00 6 * * * pnpm back run trigger-notify-convention-summary-to-agency",
+      "command": "00 6 * * 1-5 pnpm back run trigger-notify-convention-summary-to-agency",
       "size": "M"
     },
     {
