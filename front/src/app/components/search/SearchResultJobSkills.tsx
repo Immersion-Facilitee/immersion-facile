@@ -59,17 +59,25 @@ export const SearchResultJobSkills = ({
       </ul>
       <ul className={fr.cx("fr-badges-group", "fr-mb-0")}>
         {hardSkillLabels.length > 0 && (
-          <li>
-            <span className={hardSkillBadgeClassName}>
-              {searchResultContent.jobSkills.hardSkillLegend}
-            </span>
+          <li className={fr.cx("fr-text--xs", "fr-mx-1v", "fr-mb-0")}>
+            <span
+              className={fr.cx(hardSkillIconId, "fr-icon--xs", "fr-mr-0-5v")}
+              style={{ color: fr.colors.decisions.text.default.info.default }}
+              aria-hidden="true"
+            />
+            {searchResultContent.jobSkills.hardSkillLegend}
           </li>
         )}
         {softSkillLabels.length > 0 && (
-          <li>
-            <span className={softSkillBadgeClassName}>
-              {searchResultContent.jobSkills.softSkillLegend}
-            </span>
+          <li className={fr.cx("fr-text--xs", "fr-mx-1v", "fr-mb-0")}>
+            <span
+              className={fr.cx(softSkillIconId, "fr-icon--xs", "fr-mr-0-5v")}
+              style={{
+                color: fr.colors.decisions.text.label.purpleGlycine.default,
+              }}
+              aria-hidden="true"
+            />
+            {searchResultContent.jobSkills.softSkillLegend}
           </li>
         )}
       </ul>
