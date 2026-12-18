@@ -66,7 +66,7 @@ export const SpecialConditionsFields = ({
 
   return (
     <>
-      <p style={{ color: "var(--text-mention-grey)" }}>{content.intro}</p>
+      <p className={fr.cx("fr-hint-text")}>{content.intro}</p>
       <Checkbox
         options={[
           {

@@ -21,10 +21,8 @@ import type {
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
 
-export type PublicOfferAppellationDto = AppellationDto &
-  WithImmersionActivities;
-
-export type OfferAppellationDto = PublicOfferAppellationDto &
+export type OfferAppellationDto = AppellationDto &
+  WithImmersionActivities &
   WithSpecialConditions;
 
 type CommonOfferDto = {

@@ -8,6 +8,7 @@ import {
   contactModeSchema,
   fitForDisabledWorkersSchema,
   immersionActivitiesShape,
+  specialConditionsShape,
 } from "../formEstablishment/FormEstablishment.schema";
 import { geoPositionSchema } from "../geoPosition/geoPosition.schema";
 import { nafCodeSchema, nafSousClasseLabelSchema } from "../naf/naf.schema";
@@ -62,6 +63,7 @@ const searchImmersionResultPublicV3SchemaCommon = z.object({
       appellationLabel: appellationLabelSchema,
       appellationCode: appellationCodeSchema,
       ...immersionActivitiesShape,
+      ...specialConditionsShape,
     }),
   ),
   updatedAt: dateTimeIsoStringSchema.optional(),
