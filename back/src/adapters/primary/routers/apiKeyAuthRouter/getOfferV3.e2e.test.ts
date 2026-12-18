@@ -8,7 +8,6 @@ import {
   publicApiV3SearchEstablishmentRoutes,
   type SearchImmersionResultPublicV3,
   type SearchImmersionResultWithSkillsPublicV3,
-  type SkillDto,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -18,7 +17,10 @@ import {
   unauthorizedApiConsumer,
 } from "../../../../domains/core/api-consumer/adapters/InMemoryApiConsumerRepository";
 import type { GenerateApiConsumerJwt } from "../../../../domains/core/jwt";
-import type { InMemoryUnitOfWork } from "../../../../domains/core/unit-of-work/adapters/createInMemoryUow";
+import type {
+  InMemoryOutOfTransactionQueries,
+  InMemoryUnitOfWork,
+} from "../../../../domains/core/unit-of-work/adapters/createInMemoryUow";
 import { TEST_ROME_LABEL } from "../../../../domains/establishment/adapters/InMemoryEstablishmentAggregateRepository";
 import {
   defaultNafCode,
@@ -47,17 +49,6 @@ const otherLocation: Location = {
     streetNumberAndAddress: "10 rue du vieux port",
   },
   position: { lat: 39.8666, lon: 8.3333 },
-};
-
-const hardSkill: SkillDto = {
-  code: "SF-1",
-  label: "Concevoir des modèles",
-  type: "MACRO-SAVOIR-FAIRE",
-};
-const softSkill: SkillDto = {
-  code: "SE-1",
-  label: "Faire preuve de créativité",
-  type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
 };
 
 const expectedOfferWithoutLocationId = {
@@ -95,6 +86,7 @@ const expectedOfferWithoutLocationId = {
 describe("Route to get ImmersionSearchResultDto by siret, appellation code and location Id - /v3/offers/:siret/:appellationCode/:locationId", () => {
   let request: SuperTest<Test>;
   let inMemoryUow: InMemoryUnitOfWork;
+  let queries: InMemoryOutOfTransactionQueries;
   let generateApiConsumerJwt: GenerateApiConsumerJwt;
   let authToken: string;
   let sharedRequest: HttpClient<PublicApiV3SearchEstablishmentRoutes>;
@@ -104,7 +96,7 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
       .withRepositories("IN_MEMORY")
       .withAuthorizedApiKeyIds([authorizedUnJeuneUneSolutionApiConsumer.id])
       .build();
-    ({ request, inMemoryUow, generateApiConsumerJwt } =
+    ({ request, inMemoryUow, queries, generateApiConsumerJwt } =
       await buildTestApp(config));
     authToken = generateApiConsumerJwt({
       id: authorizedUnJeuneUneSolutionApiConsumer.id,
@@ -146,8 +138,6 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
             .withRomeCode(styliste.romeCode)
             .withAppellationCode(styliste.appellationCode)
             .withAppellationLabel(styliste.appellationLabel)
-            .withHardSkills([hardSkill.code])
-            .withSoftSkills([softSkill.code])
             .build(),
         ])
         .build(),
@@ -225,7 +215,11 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
   });
 
   it("returns the hard and soft skill labels of the offer", async () => {
-    inMemoryUow.romeRepository.skillsReferential = [hardSkill, softSkill];
+    const offerSkillLabels = {
+      hardSkillLabels: ["Concevoir des modèles"],
+      softSkillLabels: ["Faire preuve de créativité"],
+    };
+    queries.establishmentAggregate.offerSkillLabels = offerSkillLabels;
 
     const response = await request
       .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)
@@ -233,8 +227,7 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
 
     expectToEqual(response.body, {
       ...expectedOfferWithoutLocationId,
-      hardSkillLabels: [hardSkill.label],
-      softSkillLabels: [softSkill.label],
+      ...offerSkillLabels,
     } satisfies SearchImmersionResultWithSkillsPublicV3);
     expect(response.status).toBe(200);
   });
