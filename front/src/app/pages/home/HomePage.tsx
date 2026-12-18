@@ -46,9 +46,8 @@ export const HomePage = ({ type }: HomePageProps) => {
         />
         <SectionStats stats={sectionStatsDataForType} />
         <SectionTextEmbed
-          videoUrl="https://immersion.cellar-c2.services.clever-cloud.com/video_immersion_en_entreprise.mp4"
-          videoPosterUrl="https://immersion.cellar-c2.services.clever-cloud.com/video_immersion_en_entreprise_poster.webp"
-          videoDescription="https://immersion.cellar-c2.services.clever-cloud.com/video_immersion_en_entreprise_transcript.vtt"
+          videoUrl="https://www.youtube-nocookie.com/embed/T8JbppdRepI"
+          videoPosterUrl="https://immersion.cellar-c2.services.clever-cloud.com/2368dfcb-53d6-4ed4-b5c7-750b15c90c3e.jpg"
           videoTranscription="https://immersion.cellar-c2.services.clever-cloud.com/video_immersion_en_entreprise_transcript.txt"
         />
         <SectionFaq articles={sectionFaqDataForType} />

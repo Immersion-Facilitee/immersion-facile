@@ -29,9 +29,8 @@ export default {
 
 export const Default: Story = {
   args: {
-    videoUrl: "https://www.fake-url.com/video.mp4",
+    videoUrl: "https://www.youtube-nocookie.com/embed/T8JbppdRepI",
     videoPosterUrl: "https://www.fake-url.com/video_poster.webp",
-    videoDescription: "https://www.fake-url.com/video_transcript.vtt",
     videoTranscription: "https://www.fake-url.com/video_transcript.txt",
   },
 };

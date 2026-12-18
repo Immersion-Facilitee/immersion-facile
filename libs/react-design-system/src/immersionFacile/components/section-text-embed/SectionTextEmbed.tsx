@@ -7,7 +7,6 @@ export type SectionTextEmbedProps = {
   videoUrl: string;
   videoPosterUrl: string;
   videoTranscription: string;
-  videoDescription: string;
 };
 const componentName = "im-section-text-embed";
 
@@ -15,7 +14,6 @@ export const SectionTextEmbed = ({
   videoUrl,
   videoPosterUrl,
   videoTranscription,
-  videoDescription,
 }: SectionTextEmbedProps) => (
   <section className={`fr-container ${componentName} fr-pt-8w fr-pb-10w`}>
     <div className={`${componentName}__header fr-mb-4w`}>
@@ -55,6 +53,7 @@ export const SectionTextEmbed = ({
       <div className={`${componentName}__embed-wrapper fr-col-12 fr-col-md-6`}>
         <h3 className={fr.cx("fr-sr-only")}>Vidéo Immersion en entreprise</h3>
         <ReactPlayer
+          className={fr.cx("fr-ratio-16x9")}
           controls
           url={videoUrl}
           width="100%"
@@ -67,19 +66,12 @@ export const SectionTextEmbed = ({
             />
           }
           config={{
-            file: {
-              attributes: {
-                poster: videoPosterUrl,
+            youtube: {
+              playerVars: {
+                cc_load_policy: 1,
+                cc_lang_pref: "fr",
+                hl: "fr",
               },
-              tracks: [
-                {
-                  kind: "descriptions",
-                  src: videoDescription,
-                  srcLang: "fr",
-                  default: false,
-                  label: "description-fr",
-                },
-              ],
             },
           }}
         />
