@@ -131,6 +131,5 @@ export const createInMemoryOutOfTransactionQueries = (
     archivedConventionRequest: new InMemoryArchivedConventionRequestQueries(),
     establishmentAggregate: new InMemoryEstablishmentAggregateQueries(
       uow.establishmentAggregateRepository,
-      uow.romeRepository,
     ),
   }) satisfies OutOfTransactionQueries;

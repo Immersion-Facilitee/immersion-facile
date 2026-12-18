@@ -95,8 +95,6 @@ export class InMemoryRomeRepository implements RomeRepository {
 
   public skillsOfRome: SkillDto[] = [];
 
-  public skillsReferential: SkillDto[] = [];
-
   public requestedSkillsRomeCodes: RomeCode[] = [];
 
   public async getSkillsOfRome(romeCode: RomeCode): Promise<SkillDto[]> {
