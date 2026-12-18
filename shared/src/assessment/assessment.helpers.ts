@@ -10,7 +10,10 @@ import {
   type DateTimeIsoString,
   hoursValueToHoursDisplayed,
 } from "../utils/date";
+import { getFormattedFirstNameAndLastName } from "../utils/string";
 import type {
+  AssessmentCreator,
+  AssessmentCreatorRole,
   AssessmentDto,
   AssessmentFormDto,
   AssessmentStatus,
@@ -20,6 +23,22 @@ import type {
 } from "./assessment.dto";
 
 export const ASSESSEMENT_SIGNATURE_RELEASE_DATE = new Date("2026-03-10");
+
+export const getFormattedAssessmentCreatedBy = (
+  createdBy: AssessmentCreator,
+): string => {
+  const createdByIntroByRole: Record<AssessmentCreatorRole, string> = {
+    "establishment-tutor": "votre tuteur chez",
+    validator: "un conseiller de",
+    counsellor: "un conseiller de",
+  };
+  const fullName = getFormattedFirstNameAndLastName({
+    firstName: createdBy.firstName,
+    lastName: createdBy.lastName,
+  });
+  if (fullName) return `${fullName}, de ${createdBy.organizationName}`;
+  return `${createdByIntroByRole[createdBy.role]} ${createdBy.organizationName}`;
+};
 
 export const isBeforeAssessmentSignatureReleaseDate = (
   assessmentCreatedAt: DateTimeIsoString,
