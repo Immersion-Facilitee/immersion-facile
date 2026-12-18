@@ -14,6 +14,7 @@ import type {
   DiscussionStatus,
   Email,
   EstablishmentUserRightStatus,
+  FTSkillKind,
   ImmersionDuration,
   OtpChallengePurpose,
   PhoneStatus,
@@ -54,6 +55,7 @@ export interface Database {
   groups: Groups;
   immersion_assessments: ImmersionAssessments;
   immersion_offers: ImmersionOffers;
+  immersion_offers__skills: ImmersionOffersSkills;
   marketing_establishment_contacts: MarketingEstablishmentContacts;
   notifications_email_attachments: NotificationsEmailAttachments;
   notifications_email_recipients: NotificationsEmailRecipients;
@@ -72,7 +74,9 @@ export interface Database {
   public_naf_rev2_niveaux: PublicNafRev2Niveaux;
   public_naf_rev2_sections: PublicNafRev2Sections;
   public_naf_rev2_sous_classes: PublicNafRev2SousClasses;
+  public_skills_data: PublicSkillsData;
   public_romes_data: PublicRomesData;
+  public_romes__skills: PublicRomesSkills;
   searches_made__appellation_code: SearchesMadeAppellationCode;
   searches_made__naf_code: SearchesMadeNafCode;
   searches_made: SearchesMade;
@@ -576,6 +580,17 @@ interface PublicRomesData {
   libelle_rome_tsvector: string | null;
 }
 
+interface PublicSkillsData {
+  code: string;
+  libelle: string;
+  type: FTSkillKind;
+}
+
+interface PublicRomesSkills {
+  code_rome: string;
+  skill_code: string;
+}
+
 interface EstablishmentsLocationPositions {
   id: string;
   position: string;
@@ -591,6 +606,12 @@ type EstablishmentsLocationInfos = {
   lat: number;
   lon: number;
 };
+
+interface ImmersionOffersSkills {
+  siret: string;
+  appellation_code: number;
+  skill_code: string;
+}
 
 interface ImmersionOffers {
   siret: string;

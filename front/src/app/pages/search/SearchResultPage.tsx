@@ -256,6 +256,7 @@ export const SearchResultPage = ({ isExternal }: { isExternal: boolean }) => {
                       searchResult={currentSearchResult}
                       asAccordion={!isLayoutDesktop}
                       searchResultIds={searchResultIds}
+                      shouldShowHardSkills={internshipKind === "immersion"}
                     />
                   </div>
                   {!currentSearchResult.voluntaryToImmersion && (

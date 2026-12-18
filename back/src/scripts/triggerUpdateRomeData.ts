@@ -2,7 +2,15 @@ import "./instrumentSentryCron";
 import { sql } from "kysely";
 import { Pool } from "pg";
 import { map, splitEvery } from "ramda";
-import { pipeWithValue, removeDiacritics, sleep } from "shared";
+import {
+  pipeWithValue,
+  type RomeCode,
+  random,
+  removeDiacritics,
+  type SkillCode,
+  type SkillDto,
+  sleep,
+} from "shared";
 import { createAxiosSharedClient } from "shared-routes/axios";
 import { AppConfig } from "../config/bootstrap/appConfig";
 import { makeConnectedRedisClient } from "../config/bootstrap/cache";
@@ -15,7 +23,13 @@ import {
 import { createFranceTravailRoutes } from "../domains/convention/adapters/france-travail-gateway/FranceTravailRoutes";
 import { HttpFranceTravailGateway } from "../domains/convention/adapters/france-travail-gateway/HttpFranceTravailGateway";
 import { makeRedisWithCache } from "../domains/core/caching-gateway/adapters/makeRedisWithCache";
+import {
+  defaultMaxBackoffPeriodMs,
+  defaultRetryDeadlineMs,
+  ExponentialBackoffRetryStrategy,
+} from "../domains/core/retry-strategy/adapters/ExponentialBackoffRetryStrategy";
 import { noRetries } from "../domains/core/retry-strategy/ports/RetryStrategy";
+import { RealTimeGateway } from "../domains/core/time-gateway/adapters/RealTimeGateway";
 import { makeAxiosInstances } from "../utils/axiosUtils";
 import { createLogger } from "../utils/logger";
 import { handleCRONScript } from "./handleCRONScript";
@@ -57,6 +71,14 @@ const main = async () => {
     franceTravailRoutes,
   );
 
+  const retryStrategy = new ExponentialBackoffRetryStrategy(
+    defaultMaxBackoffPeriodMs,
+    defaultRetryDeadlineMs,
+    new RealTimeGateway(),
+    sleep,
+    random,
+  );
+
   const httpRome4Gateway = new HttpRome4Gateway(
     createAxiosSharedClient(
       makeRome4Routes(config.ftApiUrl),
@@ -65,10 +87,12 @@ const main = async () => {
     ),
     franceTravailGateway,
     config.franceTravailClientId,
+    retryStrategy,
   );
 
+  const romes = await httpRome4Gateway.getAllRomes();
+
   const numberOfRomes = await db.transaction().execute(async (trx) => {
-    const romes = await httpRome4Gateway.getAllRomes();
     await trx
       .insertInto("public_romes_data")
       .values(
@@ -89,8 +113,6 @@ const main = async () => {
     return romes.length;
   });
 
-  await sleep(1000);
-
   const numberOfAppellations = await db.transaction().execute(async (trx) => {
     const appellations = await httpRome4Gateway.getAllAppellations();
     await Promise.all(
@@ -103,14 +125,102 @@ const main = async () => {
     return appellations.length;
   });
 
+  const skills = await httpRome4Gateway.getAllSkills();
+  const romeCodes = new Set(romes.map(({ romeCode }) => romeCode));
+
+  const romesSkills: RomeSkill[] = [];
+  for (const { code: skillCode } of skills) {
+    const codes = await httpRome4Gateway.getRomeCodesOfSkill(skillCode);
+    romesSkills.push(
+      ...codes
+        .filter((romeCode) => romeCodes.has(romeCode))
+        .map((romeCode) => ({ romeCode, skillCode })),
+    );
+  }
+
+  await db.transaction().execute(async (trx) => {
+    await upsertSkills(trx, skills);
+    await deleteObsoleteSkillsNotUsedByOffers(trx, skills);
+    await trx.deleteFrom("public_romes__skills").execute();
+    await Promise.all(
+      pipeWithValue(
+        romesSkills,
+        splitEvery(10000),
+        map(insertRomesSkills(trx)),
+      ),
+    );
+  });
+
   await pool.end();
   await redisClient.disconnect();
 
   return {
     numberOfRomes,
     numberOfAppellations,
+    numberOfSkills: skills.length,
+    numberOfRomesSkills: romesSkills.length,
   };
 };
+
+type RomeSkill = {
+  romeCode: RomeCode;
+  skillCode: SkillCode;
+};
+
+const upsertSkills = (db: KyselyDb, skills: SkillDto[]) =>
+  db
+    .insertInto("public_skills_data")
+    .values(
+      skills.map(({ code, label, type }) => ({
+        code,
+        libelle: label,
+        type,
+      })),
+    )
+    .onConflict((oc) =>
+      oc.column("code").doUpdateSet(({ ref }) => ({
+        libelle: ref("excluded.libelle"),
+        type: ref("excluded.type"),
+      })),
+    )
+    .execute();
+
+const deleteObsoleteSkillsNotUsedByOffers = (
+  db: KyselyDb,
+  skills: SkillDto[],
+) =>
+  db
+    .deleteFrom("public_skills_data")
+    .where(
+      "code",
+      "not in",
+      skills.map(({ code }) => code),
+    )
+    .where(({ exists, not, selectFrom }) =>
+      not(
+        exists(
+          selectFrom("immersion_offers__skills")
+            .select("skill_code")
+            .whereRef(
+              "immersion_offers__skills.skill_code",
+              "=",
+              "public_skills_data.code",
+            ),
+        ),
+      ),
+    )
+    .execute();
+
+const insertRomesSkills = (db: KyselyDb) => (romesSkills: RomeSkill[]) =>
+  db
+    .insertInto("public_romes__skills")
+    .values(
+      romesSkills.map(({ romeCode, skillCode }) => ({
+        code_rome: romeCode,
+        skill_code: skillCode,
+      })),
+    )
+    .execute();
 
 const insertAppellations =
   (db: KyselyDb) => (appellations: AppellationWithShortLabel[]) =>
@@ -160,11 +270,18 @@ handleCRONScript({
     name: "UpdateRome4DataFromFtApi",
     cb: main,
   }),
-  handleResults: ({ numberOfAppellations, numberOfRomes }) =>
+  handleResults: ({
+    numberOfAppellations,
+    numberOfRomes,
+    numberOfSkills,
+    numberOfRomesSkills,
+  }) =>
     [
-      "Updated successfully rome and appellations data from ROME-4 API",
+      "Updated successfully rome, appellations and skills data from ROME-4 API",
       `Number of romes: ${numberOfRomes}`,
       `Number of appellations: ${numberOfAppellations}`,
+      `Number of skills: ${numberOfSkills}`,
+      `Number of romes skills links: ${numberOfRomesSkills}`,
     ].join("\n"),
   logger,
   monitorConfig: {

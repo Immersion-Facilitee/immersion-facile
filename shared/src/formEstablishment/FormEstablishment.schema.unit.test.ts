@@ -1,6 +1,9 @@
 import { ZodError } from "zod";
 import { expectToEqual } from "../test.helpers";
-import type { EstablishmentFormOffer } from "./FormEstablishment.dto";
+import type {
+  EstablishmentFormOffer,
+  OfferSkills,
+} from "./FormEstablishment.dto";
 import {
   establishmentFormOfferSchema,
   formEstablishmentSchema,
@@ -254,4 +257,48 @@ describe("establishmentFormOfferSchema", () => {
       { ...offer, immersionActivities: "" },
     );
   });
+
+  it("accepts up to 3 savoir-faire and 3 savoir-être", () => {
+    const offerWithSkills: EstablishmentFormOffer = {
+      ...offer,
+      hardSkills: ["Pétrir la pâte", "Façonner les pains", "Cuire les pains"],
+      softSkills: ["Rigueur", "Autonomie", "Travail en équipe"],
+    };
+    expectToEqual(
+      establishmentFormOfferSchema.parse(offerWithSkills),
+      offerWithSkills,
+    );
+  });
+
+  it("rejects more than 3 savoir-faire", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        hardSkills: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects more than 3 savoir-être", () => {
+    expect(
+      establishmentFormOfferSchema.safeParse({
+        ...offer,
+        softSkills: ["a", "b", "c", "d"],
+      }).success,
+    ).toBe(false);
+  });
+
+  const skillsKeys: (keyof OfferSkills)[] = ["hardSkills", "softSkills"];
+
+  it.each(skillsKeys)(
+    "rejects the same %s code selected twice",
+    (skillsKey) => {
+      expect(
+        establishmentFormOfferSchema.safeParse({
+          ...offer,
+          [skillsKey]: ["300393", "300393"],
+        }).success,
+      ).toBe(false);
+    },
+  );
 });

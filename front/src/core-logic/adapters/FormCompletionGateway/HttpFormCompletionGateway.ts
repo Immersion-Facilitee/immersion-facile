@@ -5,7 +5,9 @@ import {
   type FormCompletionRoutes,
   type GetSiretEstablishmentDtoResponse,
   type GetSiretInfoError,
+  type RomeCode,
   type SiretDto,
+  type SkillDto,
   siretApiMissingEstablishmentMessage,
   tooManySirenRequestsSiretErrorMessage,
 } from "shared";
@@ -14,7 +16,10 @@ import type {
   HttpResponse,
   ResponsesToHttpResponse,
 } from "shared-routes";
-import { otherwiseThrow } from "src/core-logic/adapters/otherwiseThrow";
+import {
+  otherwiseThrow,
+  throwBadRequestWithExplicitMessage,
+} from "src/core-logic/adapters/otherwiseThrow";
 import type { FormCompletionGateway } from "src/core-logic/ports/FormCompletionGateway";
 import { match, P } from "ts-pattern";
 
@@ -32,6 +37,19 @@ export class HttpFormCompletionGateway implements FormCompletionGateway {
         .then((response) =>
           match(response)
             .with({ status: 200 }, ({ body }) => body)
+            .otherwise(otherwiseThrow),
+        ),
+    );
+  }
+
+  public getSkillsOfRome$(romeCode: RomeCode): Observable<SkillDto[]> {
+    return from(
+      this.httpClient
+        .getSkillsOfRome({ queryParams: { romeCode } })
+        .then((response) =>
+          match(response)
+            .with({ status: 200 }, ({ body }) => body)
+            .with({ status: 400 }, throwBadRequestWithExplicitMessage)
             .otherwise(otherwiseThrow),
         ),
     );

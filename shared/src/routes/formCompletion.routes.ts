@@ -5,6 +5,10 @@ import {
   appellationSearchResponseSchema,
 } from "../romeAndAppellationDtos/romeAndAppellation.schema";
 import {
+  getSkillsOfRomeParamsSchema,
+  skillsSchema,
+} from "../romeAndAppellationDtos/skill.schema";
+import {
   getSiretInfoSchema,
   isSiretExistResponseSchema,
 } from "../siret/siret.schema";
@@ -33,6 +37,15 @@ export const formCompletionRoutes = defineRoutes({
     queryParamsSchema: appellationSearchInputParamsSchema,
     responses: {
       200: appellationSearchResponseSchema,
+    },
+  }),
+  getSkillsOfRome: defineRoute({
+    method: "get",
+    url: "/skills",
+    queryParamsSchema: getSkillsOfRomeParamsSchema,
+    responses: {
+      200: skillsSchema,
+      400: httpErrorSchema,
     },
   }),
 });

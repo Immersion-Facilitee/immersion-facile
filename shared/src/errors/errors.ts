@@ -57,6 +57,7 @@ import type {
 } from "../role/role.dto";
 import { titleByRole } from "../role/role.utils";
 import type { AppellationCode } from "../romeAndAppellationDtos/romeAndAppellation.dto";
+import type { SkillCode } from "../romeAndAppellationDtos/skill.dto";
 import type { ShortLinkId } from "../shortLink/shortLink.dto";
 import type { SiretDto } from "../siret/siret";
 import type { User, UserId } from "../user/user.dto";
@@ -1527,6 +1528,16 @@ export const errors = {
     }: {
       appellationCode: AppellationCode;
     }) => new NotFoundError(`Code appellation ${appellationCode} non trouvé.`),
+    offerSkillsNotInRome: ({
+      appellationCode,
+      skillCodes,
+    }: {
+      appellationCode: AppellationCode;
+      skillCodes: SkillCode[];
+    }) =>
+      new BadRequestError(
+        `Les compétences ${skillCodes.join(", ")} ne correspondent pas au métier de l'appellation ${appellationCode}.`,
+      ),
   },
   url: {
     notFromIFDomain: (url: string) =>

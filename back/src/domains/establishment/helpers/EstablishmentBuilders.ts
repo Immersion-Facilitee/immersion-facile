@@ -13,6 +13,7 @@ import {
   type NumberEmployeesRange,
   type RemoteWorkMode,
   type RomeCode,
+  type SkillCode,
   type WithAcquisition,
   type WithBannedEstablishmentInformations,
 } from "shared";
@@ -544,6 +545,20 @@ export class OfferEntityBuilder implements Builder<OfferEntity> {
     return new OfferEntityBuilder({
       ...this.entity,
       createdAt,
+    });
+  }
+
+  public withHardSkills(hardSkills: SkillCode[]) {
+    return new OfferEntityBuilder({
+      ...this.entity,
+      hardSkills,
+    });
+  }
+
+  public withSoftSkills(softSkills: SkillCode[]) {
+    return new OfferEntityBuilder({
+      ...this.entity,
+      softSkills,
     });
   }
 

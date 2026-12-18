@@ -7,6 +7,7 @@ import {
   type PublicApiV3SearchEstablishmentRoutes,
   publicApiV3SearchEstablishmentRoutes,
   type SearchImmersionResultPublicV3,
+  type SearchImmersionResultWithSkillsPublicV3,
 } from "shared";
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
@@ -16,7 +17,10 @@ import {
   unauthorizedApiConsumer,
 } from "../../../../domains/core/api-consumer/adapters/InMemoryApiConsumerRepository";
 import type { GenerateApiConsumerJwt } from "../../../../domains/core/jwt";
-import type { InMemoryUnitOfWork } from "../../../../domains/core/unit-of-work/adapters/createInMemoryUow";
+import type {
+  InMemoryOutOfTransactionQueries,
+  InMemoryUnitOfWork,
+} from "../../../../domains/core/unit-of-work/adapters/createInMemoryUow";
 import { TEST_ROME_LABEL } from "../../../../domains/establishment/adapters/InMemoryEstablishmentAggregateRepository";
 import {
   defaultNafCode,
@@ -47,9 +51,42 @@ const otherLocation: Location = {
   position: { lat: 39.8666, lon: 8.3333 },
 };
 
+const expectedOfferWithoutLocationId = {
+  rome: styliste.romeCode,
+  naf: defaultNafCode,
+  siret: "78000403200019",
+  name: "Company inside repository",
+  voluntaryToImmersion: true,
+  locationId: otherLocation.id,
+  numberOfEmployeeRange: "10-19",
+  address: otherLocation.address,
+  contactMode: "EMAIL",
+  romeLabel: TEST_ROME_LABEL,
+  establishmentScore: 15,
+  appellations: [
+    {
+      appellationLabel: styliste.appellationLabel,
+      appellationCode: styliste.appellationCode,
+    },
+  ],
+  nafLabel: "FAKE",
+  additionalInformation: "",
+  website: "",
+  position: {
+    lat: otherLocation.position.lat,
+    lon: otherLocation.position.lon,
+  },
+  createdAt: expect.any(String),
+  updatedAt: expect.any(String),
+  fitForDisabledWorkers: "no",
+  remoteWorkMode: "ON_SITE",
+  isAvailable: true,
+} satisfies SearchImmersionResultPublicV3;
+
 describe("Route to get ImmersionSearchResultDto by siret, appellation code and location Id - /v3/offers/:siret/:appellationCode/:locationId", () => {
   let request: SuperTest<Test>;
   let inMemoryUow: InMemoryUnitOfWork;
+  let queries: InMemoryOutOfTransactionQueries;
   let generateApiConsumerJwt: GenerateApiConsumerJwt;
   let authToken: string;
   let sharedRequest: HttpClient<PublicApiV3SearchEstablishmentRoutes>;
@@ -59,7 +96,7 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
       .withRepositories("IN_MEMORY")
       .withAuthorizedApiKeyIds([authorizedUnJeuneUneSolutionApiConsumer.id])
       .build();
-    ({ request, inMemoryUow, generateApiConsumerJwt } =
+    ({ request, inMemoryUow, queries, generateApiConsumerJwt } =
       await buildTestApp(config));
     authToken = generateApiConsumerJwt({
       id: authorizedUnJeuneUneSolutionApiConsumer.id,
@@ -173,37 +210,25 @@ describe("Route to get ImmersionSearchResultDto by siret, appellation code and l
       .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)
       .set("Authorization", authToken);
 
+    expectToEqual(response.body, expectedOfferWithoutLocationId);
+    expect(response.status).toBe(200);
+  });
+
+  it("returns the hard and soft skill labels of the offer", async () => {
+    const offerSkillLabels = {
+      hardSkillLabels: ["Concevoir des modèles"],
+      softSkillLabels: ["Faire preuve de créativité"],
+    };
+    queries.establishmentAggregate.offerSkillLabels = offerSkillLabels;
+
+    const response = await request
+      .get(`/v3/offers/${immersionOfferSiret}/${styliste.appellationCode}`)
+      .set("Authorization", authToken);
+
     expectToEqual(response.body, {
-      rome: styliste.romeCode,
-      naf: defaultNafCode,
-      siret: "78000403200019",
-      name: "Company inside repository",
-      voluntaryToImmersion: true,
-      locationId: otherLocation.id,
-      numberOfEmployeeRange: "10-19",
-      address: otherLocation.address,
-      contactMode: "EMAIL",
-      romeLabel: TEST_ROME_LABEL,
-      establishmentScore: 15,
-      appellations: [
-        {
-          appellationLabel: styliste.appellationLabel,
-          appellationCode: styliste.appellationCode,
-        },
-      ],
-      nafLabel: "FAKE",
-      additionalInformation: "",
-      website: "",
-      position: {
-        lat: otherLocation.position.lat,
-        lon: otherLocation.position.lon,
-      },
-      createdAt: expect.any(String),
-      updatedAt: expect.any(String),
-      fitForDisabledWorkers: "no",
-      remoteWorkMode: "ON_SITE",
-      isAvailable: true,
-    } satisfies SearchImmersionResultPublicV3);
+      ...expectedOfferWithoutLocationId,
+      ...offerSkillLabels,
+    } satisfies SearchImmersionResultWithSkillsPublicV3);
     expect(response.status).toBe(200);
   });
 

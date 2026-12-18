@@ -236,6 +236,74 @@ describe("Update Establishment aggregate from form data", () => {
         errors.establishment.bannedEstablishment({ siret: bannedSiret }),
       );
     });
+
+    it("Bad request if offer skills do not belong to the rome of the appellation, whatever the rome sent", async () => {
+      uow.userRepository.users = [adminUser, contactUser];
+      uow.establishmentAggregateRepository.establishmentAggregates = [
+        establishment,
+      ];
+      uow.romeRepository.skillsOfRome = [];
+
+      const formEstablishment = FormEstablishmentDtoBuilder.valid()
+        .withSiret(establishment.establishment.siret)
+        .withOffers([
+          {
+            appellationCode: "12694",
+            appellationLabel: "Coiffeur / Coiffeuse mixte",
+            romeCode: "A1101",
+            romeLabel: "Conduite d'engins agricoles",
+            remoteWorkMode: "ON_SITE",
+            hardSkills: ["300393"],
+          },
+        ])
+        .build();
+
+      await expectPromiseToFailWithError(
+        updateEstablishmentAggregateFromFormUseCase.execute(
+          { formEstablishment },
+          { userId: adminUser.id },
+        ),
+        errors.rome.offerSkillsNotInRome({
+          appellationCode: "12694",
+          skillCodes: ["300393"],
+        }),
+      );
+      expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, ["D1202"]);
+    });
+
+    it("Not found if the appellation of an offer with added skills does not exist", async () => {
+      uow.userRepository.users = [adminUser, contactUser];
+      uow.establishmentAggregateRepository.establishmentAggregates = [
+        establishment,
+      ];
+      uow.romeRepository.appellations = [];
+
+      const formEstablishment = FormEstablishmentDtoBuilder.valid()
+        .withSiret(establishment.establishment.siret)
+        .withOffers([
+          {
+            appellationCode: "12694",
+            appellationLabel: "Coiffeur / Coiffeuse mixte",
+            romeCode: "D1202",
+            romeLabel: "Coiffure",
+            remoteWorkMode: "ON_SITE",
+            hardSkills: ["300393"],
+          },
+        ])
+        .build();
+
+      await expectPromiseToFailWithError(
+        updateEstablishmentAggregateFromFormUseCase.execute(
+          { formEstablishment },
+          { userId: adminUser.id },
+        ),
+        errors.rome.missingAppellation({ appellationCode: "12694" }),
+      );
+      expectToEqual(
+        uow.establishmentAggregateRepository.establishmentAggregates,
+        [establishment],
+      );
+    });
   });
 
   describe("Replaces establishment and offers with same siret, and apply users rights", () => {
@@ -1234,6 +1302,134 @@ describe("Update Establishment aggregate from form data", () => {
         expectSavedNotificationsAndEvents({
           emails: [],
         });
+      });
+
+      it("keeps offer skills already saved even when they are no longer in the rome", async () => {
+        uow.userRepository.users = [user];
+        uow.romeRepository.skillsOfRome = [];
+        const offerWithObsoleteSkill: EstablishmentFormOffer = {
+          ...updatedFormEstablishment.offers[0],
+          hardSkills: ["OBSOLETE"],
+        };
+        uow.establishmentAggregateRepository.establishmentAggregates = [
+          {
+            ...existingEstablishmentAggregate,
+            offers: [
+              { ...offerWithObsoleteSkill, createdAt: timeGateway.now() },
+            ],
+          },
+        ];
+
+        await updateEstablishmentAggregateFromFormUseCase.execute(
+          {
+            formEstablishment: {
+              ...updatedFormEstablishment,
+              offers: [offerWithObsoleteSkill],
+            },
+          },
+          { userId: user.id },
+        );
+
+        expectToEqual(
+          uow.establishmentAggregateRepository.establishmentAggregates,
+          [
+            {
+              ...updatedEstablishmentAggregate,
+              offers: [
+                { ...offerWithObsoleteSkill, createdAt: timeGateway.now() },
+              ],
+            },
+          ],
+        );
+        expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, []);
+      });
+
+      it("adds skills belonging to the rome to an offer", async () => {
+        uow.userRepository.users = [user];
+        uow.romeRepository.skillsOfRome = [
+          { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
+          {
+            code: "400001",
+            label: "Rigueur",
+            type: "MACRO-SAVOIR-ETRE-PROFESSIONNEL",
+          },
+        ];
+        const offerWithSkills: EstablishmentFormOffer = {
+          appellationCode: "12694",
+          appellationLabel: "Coiffeur / Coiffeuse mixte",
+          romeCode: "D1202",
+          romeLabel: "Coiffure",
+          remoteWorkMode: "ON_SITE",
+          hardSkills: ["300393"],
+          softSkills: ["400001"],
+        };
+
+        await updateEstablishmentAggregateFromFormUseCase.execute(
+          {
+            formEstablishment: {
+              ...updatedFormEstablishment,
+              offers: [offerWithSkills],
+            },
+          },
+          { userId: user.id },
+        );
+
+        expectToEqual(
+          uow.establishmentAggregateRepository.establishmentAggregates,
+          [
+            {
+              ...updatedEstablishmentAggregate,
+              offers: [{ ...offerWithSkills, createdAt: timeGateway.now() }],
+            },
+          ],
+        );
+        expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, ["D1202"]);
+      });
+
+      it("adds a skill belonging to the rome to an offer keeping a saved skill no longer in the rome", async () => {
+        uow.userRepository.users = [user];
+        uow.romeRepository.skillsOfRome = [
+          { code: "300393", label: "Coiffer", type: "MACRO-SAVOIR-FAIRE" },
+        ];
+        const initialOffer: EstablishmentFormOffer = {
+          appellationCode: "12694",
+          appellationLabel: "Coiffeur / Coiffeuse mixte",
+          romeCode: "D1202",
+          romeLabel: "Coiffure",
+          remoteWorkMode: "ON_SITE",
+          hardSkills: ["OBSOLETE"],
+        };
+        const updatedOffer: EstablishmentFormOffer = {
+          ...initialOffer,
+          hardSkills: ["OBSOLETE", "300393"],
+        };
+        uow.establishmentAggregateRepository.establishmentAggregates = [
+          {
+            ...existingEstablishmentAggregate,
+            offers: [{ ...initialOffer, createdAt: timeGateway.now() }],
+          },
+        ];
+
+        await updateEstablishmentAggregateFromFormUseCase.execute(
+          {
+            formEstablishment: {
+              ...updatedFormEstablishment,
+              offers: [updatedOffer],
+            },
+          },
+          { userId: user.id },
+        );
+
+        expectToEqual(
+          uow.establishmentAggregateRepository.establishmentAggregates,
+          [
+            {
+              ...updatedEstablishmentAggregate,
+              offers: [{ ...updatedOffer, createdAt: timeGateway.now() }],
+            },
+          ],
+        );
+        expectToEqual(uow.romeRepository.requestedSkillsRomeCodes, ["D1202"]);
       });
 
       it("updates offer remote work mode of an establishment aggregate", async () => {

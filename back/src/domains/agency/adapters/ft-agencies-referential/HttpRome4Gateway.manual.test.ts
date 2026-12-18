@@ -43,6 +43,7 @@ describe("HttpRome4Gateway", () => {
       ),
       franceTravailGateway,
       config.franceTravailClientId,
+      noRetries,
     );
   });
 
@@ -71,5 +72,22 @@ describe("HttpRome4Gateway", () => {
         "Agent / Agente de service expédition marchandises",
       romeCode: "N1103",
     });
+  });
+
+  it("fetches the list of macro savoir-faire and savoir-etre professionnels", async () => {
+    const response = await httpRome4Gateway.getAllSkills();
+    expect(
+      response.filter(({ type }) => type === "MACRO-SAVOIR-FAIRE").length,
+    ).toBeGreaterThan(400);
+    expect(
+      response.filter(({ type }) => type === "MACRO-SAVOIR-ETRE-PROFESSIONNEL")
+        .length,
+    ).toBeGreaterThan(10);
+  });
+
+  it("fetches the rome codes of a macro competence, including those where it is principale", async () => {
+    const response = await httpRome4Gateway.getRomeCodesOfSkill("300393");
+    expect(response).toContain("M1805");
+    expect(response).toContain("M1426");
   });
 });

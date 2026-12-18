@@ -1,4 +1,4 @@
-import { type QueryCreator, sql } from "kysely";
+import { type QueryCreator, type RawBuilder, sql } from "kysely";
 import { values } from "ramda";
 import {
   type DateTimeIsoString,
@@ -6,12 +6,15 @@ import {
   type EstablishmentWebSite,
   type ExpectTrue,
   errors,
+  type FTSkillKind,
   type NumberEmployeesRange,
   type OfferAppellationDto,
   pipeWithValue,
   type RemoteWorkMode,
   type RomeCode,
   type SearchSortedBy,
+  type SkillCode,
+  type SkillLabel,
   type WithSort,
 } from "shared";
 import {
@@ -31,6 +34,24 @@ import type { SearchImmersionFilters } from "./PgEstablishmentAggregateRepositor
 type _CheckExaustiveSearchFilters = ExpectTrue<
   ExtractAddedOrMissingSearchFiltersKeys<SearchImmersionFilters>
 >;
+
+type SkillValueByField = {
+  code: SkillCode;
+  libelle: SkillLabel;
+};
+
+export const offerSkillsOfType = <F extends keyof SkillValueByField>(
+  type: FTSkillKind,
+  field: F,
+): RawBuilder<SkillValueByField[F][] | null> =>
+  sql<SkillValueByField[F][] | null>`(
+    SELECT array_agg(${sql.ref(`psd.${field}`)} ORDER BY ${sql.ref(`psd.${field}`)})
+    FROM immersion_offers__skills ios
+    JOIN public_skills_data psd ON psd.code = ios.skill_code
+    WHERE ios.siret = io.siret
+      AND ios.appellation_code = io.appellation_code
+      AND psd.type = ${type}
+  )`;
 
 type SearchImmersionResultsParams = {
   filters: SearchImmersionFilters;

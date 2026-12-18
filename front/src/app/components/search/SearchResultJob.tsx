@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ContentCard } from "react-design-system";
 import {
   type ImmersionActivities,
+  isInternalOfferDto,
   makeAppellationInformationUrl,
   makeNafClassInformationUrl,
   type OfferDto,
@@ -11,12 +12,14 @@ import {
 import { searchResultContent } from "src/app/contents/search/content";
 import { addLineBreakOnNewLines } from "src/app/utils/html.utils";
 import { useStyles } from "tss-react/dsfr";
+import { SearchResultJobSkills } from "./SearchResultJobSkills";
 import type { SearchResultDomIds } from "./searchResult.helpers";
 
 type SearchResultJobProps = {
   searchResult: OfferDto;
   asAccordion: boolean;
   searchResultIds: SearchResultDomIds;
+  shouldShowHardSkills: boolean;
 };
 
 type JobInformationLink = {
@@ -34,6 +37,7 @@ export const SearchResultJob = ({
   searchResult,
   asAccordion,
   searchResultIds,
+  shouldShowHardSkills,
 }: SearchResultJobProps): ReactNode => {
   const { cx } = useStyles();
   const { appellations, romeLabel, rome, naf } = searchResult;
@@ -89,12 +93,15 @@ export const SearchResultJob = ({
     return (
       <ContentCard title={title} accordionId={searchResultIds.jobAccordion}>
         {immersionActivitiesSection}
-        <ul
-          className={fr.cx(
-            "fr-raw-list",
-            immersionActivitiesSection && "fr-mt-2w",
-          )}
-        >
+        {isInternalOfferDto(searchResult) && (
+          <SearchResultJobSkills
+            hardSkillLabels={
+              shouldShowHardSkills ? searchResult.hardSkillLabels || [] : []
+            }
+            softSkillLabels={searchResult.softSkillLabels || []}
+          />
+        )}
+        <ul className={fr.cx("fr-raw-list", "fr-mt-2w")}>
           {links.map((link, index) => (
             <li key={link.id} className={fr.cx(index > 0 && "fr-mt-1w")}>
               {renderLink(link)}
@@ -113,6 +120,14 @@ export const SearchResultJob = ({
     >
       {immersionActivitiesSection && (
         <div className={fr.cx("fr-mt-2w")}>{immersionActivitiesSection}</div>
+      )}
+      {isInternalOfferDto(searchResult) && (
+        <SearchResultJobSkills
+          hardSkillLabels={
+            shouldShowHardSkills ? searchResult.hardSkillLabels || [] : []
+          }
+          softSkillLabels={searchResult.softSkillLabels || []}
+        />
       )}
     </ContentCard>
   );

@@ -4,6 +4,7 @@ import {
   calculatePaginationResult,
   type DataWithPagination,
   type LocationId,
+  type OfferSkillLabels,
   type SiretDto,
 } from "shared";
 import type {
@@ -19,6 +20,8 @@ import {
 export class InMemoryEstablishmentAggregateQueries
   implements EstablishmentAggregateQueries
 {
+  public offerSkillLabels: OfferSkillLabels = {};
+
   constructor(
     private readonly establishmentAggregateRepository: InMemoryEstablishmentAggregateRepository,
   ) {}
@@ -53,7 +56,10 @@ export class InMemoryEstablishmentAggregateQueries
         remoteWorkMode: offer.remoteWorkMode,
       });
 
-    return searchResult;
+    return {
+      ...searchResult,
+      ...this.offerSkillLabels,
+    };
   }
 
   public establishmentsForAdmin: AdminEstablishmentListItemDto[] = [];

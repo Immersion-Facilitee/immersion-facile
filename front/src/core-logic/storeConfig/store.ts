@@ -79,6 +79,7 @@ import { searchEpics } from "src/core-logic/domain/search/search.epics";
 import { searchSlice } from "src/core-logic/domain/search/search.slice";
 import { siretEpics } from "src/core-logic/domain/siret/siret.epics";
 import { siretSlice } from "src/core-logic/domain/siret/siret.slice";
+import { skillsEpics } from "src/core-logic/domain/skills/skills.epics";
 import { connectedUsersAdminEpics } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.epics";
 import { connectedUsersAdminSlice } from "../domain/admin/connectedUsersAdmin/connectedUsersAdmin.slice";
 import { agenciesEpics } from "../domain/agencies/agencies.epics";
@@ -100,6 +101,7 @@ import { geosearchSlice } from "../domain/geosearch/geosearch.slice";
 import { groupSlice } from "../domain/group/group.slice";
 import { partnersErroredConventionEpics } from "../domain/partnersErroredConvention/partnersErroredConvention.epics";
 import { partnersErroredConventionSlice } from "../domain/partnersErroredConvention/partnersErroredConvention.slice";
+import { skillsSlice } from "../domain/skills/skills.slice";
 import type { AppEpic } from "./redux.helpers";
 
 const allEpics: AppEpic<any>[] = [
@@ -151,6 +153,7 @@ const allEpics: AppEpic<any>[] = [
   ...usersInReviewEpics,
   ...groupEpics,
   ...otpSessionEpics,
+  ...skillsEpics,
 ];
 
 const appReducer = combineReducers({
@@ -211,6 +214,7 @@ const appReducer = combineReducers({
   [groupSlice.name]: groupSlice.reducer,
   [otpChallengeSlice.name]: otpChallengeSlice.reducer,
   [otpSessionSlice.name]: otpSessionSlice.reducer,
+  [skillsSlice.name]: skillsSlice.reducer,
 });
 
 const rootReducer: typeof appReducer = (state, action) =>

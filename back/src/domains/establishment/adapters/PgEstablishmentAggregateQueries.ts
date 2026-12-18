@@ -6,6 +6,7 @@ import {
   calculatePaginationResult,
   type DataWithPagination,
   type LocationId,
+  type OfferSkillLabels,
   type SiretDto,
   toLowerCaseWithoutDiacritics,
 } from "shared";
@@ -15,7 +16,10 @@ import type {
   GetEstablishmentsForAdminQueryParams,
 } from "../ports/EstablishmentAggregateQueries";
 import type { RepositorySearchResultDto } from "../ports/EstablishmentAggregateRepository";
-import { searchImmersionResultsQuery } from "./PgEstablishmentAggregateRepository.sql";
+import {
+  offerSkillsOfType,
+  searchImmersionResultsQuery,
+} from "./PgEstablishmentAggregateRepository.sql";
 
 export class PgEstablishmentAggregateQueries
   implements EstablishmentAggregateQueries
@@ -59,7 +63,34 @@ export class PgEstablishmentAggregateQueries
 
     const { nextAvailabilityDate: __, ...rest } = searchResult;
 
-    return rest;
+    return {
+      ...rest,
+      ...(await this.#getOfferSkillLabels(siret, appellationCode)),
+    };
+  }
+
+  async #getOfferSkillLabels(
+    siret: SiretDto,
+    appellationCode: AppellationCode,
+  ): Promise<OfferSkillLabels> {
+    const { hardSkillLabels, softSkillLabels } = await this.transaction
+      .selectFrom("immersion_offers as io")
+      .select([
+        offerSkillsOfType("MACRO-SAVOIR-FAIRE", "libelle").as(
+          "hardSkillLabels",
+        ),
+        offerSkillsOfType("MACRO-SAVOIR-ETRE-PROFESSIONNEL", "libelle").as(
+          "softSkillLabels",
+        ),
+      ])
+      .where("io.siret", "=", siret)
+      .where("io.appellation_code", "=", Number.parseInt(appellationCode, 10))
+      .executeTakeFirstOrThrow();
+
+    return {
+      ...(hardSkillLabels ? { hardSkillLabels } : {}),
+      ...(softSkillLabels ? { softSkillLabels } : {}),
+    };
   }
 
   public async getEstablishmentsForAdmin({
