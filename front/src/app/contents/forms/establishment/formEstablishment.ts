@@ -3,7 +3,9 @@ import {
   type FormEstablishmentDto,
   type FormEstablishmentUserRight,
   immersionFacileContactEmail,
+  maxSpecialConditions,
   type SiretDto,
+  type SpecialConditionKind,
 } from "shared";
 import type { FormFieldsObjectForContent } from "src/app/hooks/formContents.hooks";
 import type { Mode } from "src/app/routes/routes.hooks";
@@ -193,4 +195,49 @@ export const mailtoHref = (siret: SiretDto) => {
   return `mailto:${immersionFacileContactEmail}?subject=${deleteEstablishmentSubject}&body=${deleteEstablishmentBody(
     siret,
   )}`;
+};
+
+export const specialConditionContents: Record<
+  SpecialConditionKind,
+  { label: string; hint?: string }
+> = {
+  schedule: {
+    label: "Jours et horaires",
+    hint: "Par exemple : présence un samedi sur deux ou présence tôt le matin (avant 7 h).",
+  },
+  environment: {
+    label: "Environnement",
+    hint: "Par exemple : chaleur ou chambre froide ou extérieur par tous les temps.",
+  },
+  loadCarrying: {
+    label: "Port de charges",
+    hint: "Par exemple : sacs de 25 kg à porter plusieurs fois par jour.",
+  },
+  mobility: {
+    label: "Mobilité",
+    hint: "Par exemple : permis B nécessaire ou lieu peu accessible en transports en commun.",
+  },
+  noise: {
+    label: "Nuisances sonores",
+    hint: "Par exemple : machines bruyantes ou port de protections auditives.",
+  },
+  frenchLevel: {
+    label: "Niveau de français",
+  },
+  other: {
+    label: "Autre condition",
+    hint: "Par exemple : chaussures de sécurité à prévoir ou tenue fournie.",
+  },
+};
+
+export const specialConditionsFieldsContent = {
+  intro: "Précisez ce que le candidat doit savoir avant de faire sa demande.",
+  noSpecialConditionLabel: "Aucune condition particulière",
+  addConditionLabel: "Ajouter une condition",
+  addConditionHint: `Jusqu'à ${maxSpecialConditions} conditions au total. Vous pouvez ajouter plusieurs fois le même type.`,
+  addedCount: (count: number): string =>
+    `${count} sur ${maxSpecialConditions} ajoutées`,
+  maxReached: `Maximum atteint : ${maxSpecialConditions} sur ${maxSpecialConditions}. Retirez une condition pour en ajouter une autre.`,
+  missingDescription: "Précisez cette condition ou retirez-la",
+  removeConditionLabel: "Retirer",
 };

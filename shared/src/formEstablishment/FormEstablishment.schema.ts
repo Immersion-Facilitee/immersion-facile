@@ -44,12 +44,16 @@ import type {
   FormEstablishmentSource,
   FormEstablishmentUserRight,
   SiretAdditionFailure,
+  SpecialCondition,
   WithFormEstablishmentDto,
   WithImmersionActivities,
+  WithSpecialConditions,
 } from "./FormEstablishment.dto";
 import {
   establishmentUserRightStatuses,
   fitForDisabledWorkersOptions,
+  maxSpecialConditions,
+  specialConditionKinds,
 } from "./FormEstablishment.dto";
 
 export const defaultMaxContactsPerMonth = 6;
@@ -143,10 +147,37 @@ export const immersionActivitiesShape = {
 export const withImmersionActivitiesSchema: ZodSchemaWithInputMatchingOutput<WithImmersionActivities> =
   z.object(immersionActivitiesShape);
 
+const specialConditionSchema: ZodSchemaWithInputMatchingOutput<SpecialCondition> =
+  z.object({
+    kind: zEnumValidation(
+      specialConditionKinds,
+      "Choisissez parmi les conditions proposées",
+    ),
+    description: zStringMinLength1Max255,
+  });
+
+export const specialConditionsShape = {
+  specialConditions: z
+    .object({
+      hasNoSpecialCondition: zBoolean,
+      conditions: z
+        .array(specialConditionSchema)
+        .max(
+          maxSpecialConditions,
+          `Vous pouvez ajouter jusqu'à ${maxSpecialConditions} conditions`,
+        ),
+    })
+    .optional(),
+};
+
+export const withSpecialConditionsSchema: ZodSchemaWithInputMatchingOutput<WithSpecialConditions> =
+  z.object(specialConditionsShape);
+
 export const establishmentFormOfferSchema: ZodSchemaWithInputMatchingOutput<EstablishmentFormOffer> =
   appellationAndRomeDtoSchema
     .and(withRemoteWorkModeSchema)
-    .and(withImmersionActivitiesSchema);
+    .and(withImmersionActivitiesSchema)
+    .and(withSpecialConditionsSchema);
 
 export const formEstablishmentPendingUserRightSchema =
   formEstablishmentUserRightSchema.and(

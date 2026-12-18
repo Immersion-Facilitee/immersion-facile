@@ -458,8 +458,10 @@ const toOfferAppellation = ({
   appellationCode,
   appellationLabel,
   immersionActivities,
+  specialConditions,
 }: OfferEntity): OfferAppellationDto => ({
   appellationCode,
   appellationLabel,
   ...(immersionActivities ? { immersionActivities } : {}),
+  ...(specialConditions ? { specialConditions } : {}),
 });

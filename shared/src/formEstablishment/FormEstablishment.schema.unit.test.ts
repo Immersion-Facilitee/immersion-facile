@@ -1,6 +1,9 @@
 import { ZodError } from "zod";
 import { expectToEqual } from "../test.helpers";
-import type { EstablishmentFormOffer } from "./FormEstablishment.dto";
+import type {
+  EstablishmentFormOffer,
+  SpecialCondition,
+} from "./FormEstablishment.dto";
 import {
   establishmentFormOfferSchema,
   formEstablishmentSchema,
@@ -253,5 +256,63 @@ describe("establishmentFormOfferSchema", () => {
       establishmentFormOfferSchema.parse({ ...offer, immersionActivities: "" }),
       { ...offer, immersionActivities: "" },
     );
+  });
+
+  describe("special conditions", () => {
+    const condition: SpecialCondition = {
+      kind: "schedule",
+      description: "Présence un samedi sur deux",
+    };
+
+    it("accepts up to 6 special conditions", () => {
+      const offerWithSpecialConditions: EstablishmentFormOffer = {
+        ...offer,
+        specialConditions: {
+          hasNoSpecialCondition: false,
+          conditions: Array.from({ length: 6 }, () => condition),
+        },
+      };
+
+      expectToEqual(
+        establishmentFormOfferSchema.parse(offerWithSpecialConditions),
+        offerWithSpecialConditions,
+      );
+    });
+
+    it("rejects more than 6 special conditions", () => {
+      expect(
+        establishmentFormOfferSchema.safeParse({
+          ...offer,
+          specialConditions: {
+            hasNoSpecialCondition: false,
+            conditions: Array.from({ length: 7 }, () => condition),
+          },
+        }).success,
+      ).toBe(false);
+    });
+
+    it("rejects a special condition without description", () => {
+      expect(
+        establishmentFormOfferSchema.safeParse({
+          ...offer,
+          specialConditions: {
+            hasNoSpecialCondition: false,
+            conditions: [{ ...condition, description: "" }],
+          },
+        }).success,
+      ).toBe(false);
+    });
+
+    it("rejects an unknown special condition kind", () => {
+      expect(
+        establishmentFormOfferSchema.safeParse({
+          ...offer,
+          specialConditions: {
+            hasNoSpecialCondition: false,
+            conditions: [{ ...condition, kind: "unknown" }],
+          },
+        }).success,
+      ).toBe(false);
+    });
   });
 });

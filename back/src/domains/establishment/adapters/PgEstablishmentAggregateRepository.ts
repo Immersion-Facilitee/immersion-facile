@@ -737,6 +737,9 @@ const makeImmersionOfferValues = (
   appellation_code: Number.parseInt(offer.appellationCode, 10),
   remote_work_mode: offer.remoteWorkMode,
   immersion_activities: offer.immersionActivities ?? null,
+  special_conditions: offer.specialConditions
+    ? JSON.stringify(offer.specialConditions)
+    : null,
 });
 
 const offersEqual = (a: OfferEntity, b: OfferEntity): boolean =>
@@ -937,6 +940,7 @@ const establishmentByFiltersQueryBuilder = (db: KyselyDb) =>
                   romeLabel: ref("prd.libelle_rome"),
                   remoteWorkMode: ref("io.remote_work_mode"),
                   immersionActivities: ref("io.immersion_activities"),
+                  specialConditions: ref("io.special_conditions"),
                   appellationCode: sql<string>`${ref(
                     "io.appellation_code",
                   )}::text`,

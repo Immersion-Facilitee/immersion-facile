@@ -94,6 +94,7 @@ export const searchResultContent = {
     appellationInformationLink: "Fiche métier France Travail",
     nafInformationLink: "Données INSEE",
     immersionActivitiesTitle: "Activités pendant l'immersion",
+    specialConditionsTitle: "Conditions particulières",
   },
   location: {
     title: "Localisation",
