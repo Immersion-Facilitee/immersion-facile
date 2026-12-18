@@ -143,6 +143,7 @@ import { makeAppellationSearch } from "../../domains/core/rome/use-cases/Appella
 import { makeRomeSearch } from "../../domains/core/rome/use-cases/RomeSearch";
 import { makeGetLink } from "../../domains/core/short-link/use-cases/GetLink";
 import { makeGetSiretEstablishmentDto } from "../../domains/core/sirene/use-cases/GetSiretEstablishmentDto";
+import { makeGetEstablishmentStatBySiret } from "../../domains/core/statistics/use-cases/GetEstablishmentStatBySiret";
 import { makeGetEstablishmentStats } from "../../domains/core/statistics/use-cases/GetEstablishmentStats";
 import { makeSendSupportTicketToCrisp } from "../../domains/core/support/use-cases/SendSupportTicketToCrisp";
 import type { TimeGateway } from "../../domains/core/time-gateway/ports/TimeGateway";
@@ -1027,6 +1028,9 @@ export const createUseCases = ({
       },
     }),
     getEstablishmentStats: makeGetEstablishmentStats({
+      uowPerformer,
+    }),
+    getEstablishmentStatBySiret: makeGetEstablishmentStatBySiret({
       uowPerformer,
     }),
     getEstablishmentNameAndAdmins: makeGetEstablishmentNameAndAdmins({

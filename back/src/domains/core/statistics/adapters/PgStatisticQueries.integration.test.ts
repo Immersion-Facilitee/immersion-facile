@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import {
   AgencyDtoBuilder,
   ConventionDtoBuilder,
+  DiscussionBuilder,
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
@@ -18,6 +19,7 @@ import { toAgencyWithRights } from "../../../../utils/agency";
 import { makeUniqueUserForTest } from "../../../../utils/user";
 import { PgAgencyRepository } from "../../../agency/adapters/PgAgencyRepository";
 import { PgConventionRepository } from "../../../convention/adapters/PgConventionRepository";
+import { PgDiscussionRepository } from "../../../establishment/adapters/PgDiscussionRepository";
 import { PgEstablishmentAggregateRepository } from "../../../establishment/adapters/PgEstablishmentAggregateRepository";
 import type { EstablishmentUserRight } from "../../../establishment/entities/EstablishmentAggregate";
 import { EstablishmentAggregateBuilder } from "../../../establishment/helpers/EstablishmentBuilders";
@@ -45,6 +47,8 @@ describe("PgStatisticQueries", () => {
     pgEstablishmentAggregateRepository = new PgEstablishmentAggregateRepository(
       db,
     );
+    await db.deleteFrom("exchanges").execute();
+    await db.deleteFrom("discussions").execute();
     await db.deleteFrom("convention_templates").execute();
     await db.deleteFrom("convention_drafts").execute();
     await db.deleteFrom("convention_templates").execute();
@@ -104,6 +108,28 @@ describe("PgStatisticQueries", () => {
           .withLocationId("11111111-1111-4111-1111-111111111111")
           .withUserRights([userRight])
           .build();
+      const lastConventionSubmittedAt = new Date("2024-11-20").toISOString();
+      const lastMessageSentAt = new Date("2025-02-10").toISOString();
+      const discussion = new DiscussionBuilder()
+        .withId(crypto.randomUUID())
+        .withSiret(establishmentAggregate.establishment.siret)
+        .withExchanges([
+          {
+            subject: "Candidature",
+            sentAt: new Date("2025-01-05").toISOString(),
+            sender: "potentialBeneficiary",
+            message: "Bonjour",
+            attachments: [],
+          },
+          {
+            subject: "Candidature",
+            sentAt: lastMessageSentAt,
+            sender: "potentialBeneficiary",
+            message: "Relance",
+            attachments: [],
+          },
+        ])
+        .build();
       const conventionSiret1A = new ConventionDtoBuilder()
         .withId(crypto.randomUUID())
         .withSiret("11110000111100")
@@ -112,6 +138,7 @@ describe("PgStatisticQueries", () => {
       const conventionSiret1B = new ConventionDtoBuilder()
         .withId(crypto.randomUUID())
         .withSiret("11110000111100")
+        .withDateSubmission(lastConventionSubmittedAt)
         .withAgencyId(agency.id)
         .build();
       const convention2 = new ConventionDtoBuilder()
@@ -148,6 +175,7 @@ describe("PgStatisticQueries", () => {
           pgConventionRepository.save(convention2),
           pgConventionRepository.save(convention3),
         ]);
+        await new PgDiscussionRepository(db).insert(discussion);
       });
 
       it("throws BadRequest if page number is heigher than totalPages", async () => {
@@ -175,10 +203,12 @@ describe("PgStatisticQueries", () => {
           data: [
             {
               siret: conventionSiret1A.siret,
-              name: conventionSiret1A.businessName,
+              name: conventionSiret1B.businessName,
               numberOfConventions: 2,
               isReferenced: false,
               referencedAt: null,
+              lastConventionSubmittedAt: "2024-11-20 00:00:00+00",
+              lastMessageSentAt: null,
             },
             {
               siret: convention2.siret,
@@ -186,6 +216,8 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 1,
               isReferenced: false,
               referencedAt: null,
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
+              lastMessageSentAt: null,
             },
           ],
           pagination: {
@@ -209,6 +241,8 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 1,
               isReferenced: true,
               referencedAt: expect.any(String),
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
+              lastMessageSentAt: "2025-02-10 00:00:00+00",
             },
             {
               siret:
@@ -218,6 +252,8 @@ describe("PgStatisticQueries", () => {
               numberOfConventions: 0,
               isReferenced: true,
               referencedAt: expect.any(String),
+              lastConventionSubmittedAt: null,
+              lastMessageSentAt: null,
             },
           ],
           pagination: {
@@ -226,6 +262,51 @@ describe("PgStatisticQueries", () => {
             numberPerPage: 2,
             currentPage: 2,
           },
+        });
+      });
+
+      describe("getEstablishmentStatBySiret", () => {
+        it("returns undefined when no convention nor establishment has this siret", async () => {
+          expectToEqual(
+            await pgStatisticQueries.getEstablishmentStatBySiret(
+              "99990000999900",
+            ),
+            undefined,
+          );
+        });
+
+        it("returns the stat of an unreferenced siret with several conventions", async () => {
+          expectToEqual(
+            await pgStatisticQueries.getEstablishmentStatBySiret(
+              conventionSiret1A.siret,
+            ),
+            {
+              siret: conventionSiret1A.siret,
+              name: conventionSiret1A.businessName,
+              numberOfConventions: 2,
+              isReferenced: false,
+              referencedAt: null,
+              lastConventionSubmittedAt: "2024-11-20 00:00:00+00",
+              lastMessageSentAt: null,
+            },
+          );
+        });
+
+        it("returns the stat of a referenced establishment with its last convention and last message dates", async () => {
+          expectToEqual(
+            await pgStatisticQueries.getEstablishmentStatBySiret(
+              establishmentAggregate.establishment.siret,
+            ),
+            {
+              siret: establishmentAggregate.establishment.siret,
+              name: establishmentAggregate.establishment.name,
+              numberOfConventions: 1,
+              isReferenced: true,
+              referencedAt: expect.any(String),
+              lastConventionSubmittedAt: "2024-10-04 00:00:00+00",
+              lastMessageSentAt: "2025-02-10 00:00:00+00",
+            },
+          );
         });
       });
     });
