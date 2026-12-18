@@ -2,7 +2,7 @@ import {
   ConventionDtoBuilder,
   errors,
   expectPromiseToFailWithError,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { makeEmailHash } from "../../../../utils/jwt";
 import { fakeGenerateOtpLinkUrlFn } from "../../../../utils/jwtTestHelper";
@@ -91,13 +91,13 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
               },
               now: timeGateway.now(),
             }),
-            beneficiaryName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
+              lastName: convention.signatories.beneficiary.lastName,
             }),
-            establishmentTutorName: getFormattedFirstnameAndLastname({
-              firstname: convention.establishmentTutor.firstName,
-              lastname: convention.establishmentTutor.lastName,
+            establishmentTutorName: getFormattedFirstNameAndLastName({
+              firstName: convention.establishmentTutor.firstName,
+              lastName: convention.establishmentTutor.lastName,
             }),
             justification: deleteAssessmentJustification,
             internshipKind: convention.internshipKind,
@@ -109,9 +109,9 @@ describe("NotifyActorsThatAssessmentDeleted", () => {
         {
           kind: "ASSESSMENT_DELETED_BENEFICIARY_NOTIFICATION",
           params: {
-            beneficiaryName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             conventionId: convention.id,
             internshipKind: convention.internshipKind,

@@ -180,8 +180,8 @@ describe("RenewConvention", () => {
       )
         .withDateApproval("2024-01-15T10:00:00.000Z")
         .withDateValidation("2024-01-20T10:00:00.000Z")
-        .withCounsellor({ firstname: "Billy", lastname: "Idol" })
-        .withValidator({ firstname: "John", lastname: "Doe" })
+        .withCounsellor({ firstName: "Billy", lastName: "Idol" })
+        .withValidator({ firstName: "John", lastName: "Doe" })
         .build();
 
       uow.conventionRepository.setConventions([preValidatedConvention]);

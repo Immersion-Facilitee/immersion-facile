@@ -24,6 +24,11 @@ import {
   jsonStripNulls,
   type KyselyDb,
 } from "../../../../config/pg/kysely/kyselyUtils";
+import {
+  fromPersistedEmailNotification,
+  type PersistedEmailNotification,
+  toPersistedEmailParams,
+} from "../../../../utils/persistedPersonName";
 import type {
   DeleteNotificationsParams,
   EmailNotificationFilters,
@@ -50,6 +55,15 @@ const stripNullsFromNotification = <T>(value: T): T => {
   ) as T;
 };
 
+const toDomainSmsNotification = (
+  notification: SmsNotification,
+): SmsNotification => stripNullsFromNotification(notification);
+
+const toDomainEmailNotification = (
+  notification: PersistedEmailNotification,
+): EmailNotification =>
+  fromPersistedEmailNotification(stripNullsFromNotification(notification));
+
 export class PgNotificationRepository implements NotificationRepository {
   constructor(
     private transaction: KyselyDb,
@@ -60,7 +74,9 @@ export class PgNotificationRepository implements NotificationRepository {
     return [
       ...(await getSmsNotificationBuilder(this.transaction).execute()),
       ...(await getEmailsNotificationBuilder(this.transaction).execute()),
-    ].map(({ notif }) => notif);
+    ].map(({ notif }) =>
+      notif.kind === "email" ? fromPersistedEmailNotification(notif) : notif,
+    );
   }
 
   public async deleteOldestNotifications({
@@ -154,7 +170,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("created_at", "desc")
       .executeTakeFirst();
 
-    return result ? stripNullsFromNotification(result.notif) : undefined;
+    return result ? toDomainSmsNotification(result.notif) : undefined;
   }
 
   public async getLastEmailNotificationByFilter(
@@ -167,7 +183,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("e.created_at", "desc")
       .executeTakeFirst();
 
-    return result ? stripNullsFromNotification(result.notif) : undefined;
+    return result ? toDomainEmailNotification(result.notif) : undefined;
   }
 
   public async deleteAllEmailAttachements(): Promise<number> {
@@ -204,7 +220,7 @@ export class PgNotificationRepository implements NotificationRepository {
     return getSmsNotificationBuilder(this.transaction)
       .where("id", "in", ids)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainSmsNotification(row.notif)));
   }
 
   async getEmailsByIds(ids: NotificationId[]): Promise<EmailNotification[]> {
@@ -212,7 +228,7 @@ export class PgNotificationRepository implements NotificationRepository {
     return getEmailsNotificationBuilder(this.transaction)
       .where("e.id", "in", ids)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainEmailNotification(row.notif)));
   }
 
   public async getEmailsByFilters(
@@ -255,7 +271,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .limit(filters.limit ?? this.maxRetrievedNotifications)
       .offset(filters.offset ?? 0)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainEmailNotification(row.notif)));
   }
 
   public async getLastNotifications(): Promise<NotificationsByKind> {
@@ -265,7 +281,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .execute()
       .then(async (rows) => ({
         emails: await this.#getLastEmails(),
-        sms: rows.map((row) => stripNullsFromNotification(row.notif)),
+        sms: rows.map((row) => toDomainSmsNotification(row.notif)),
       }));
   }
 
@@ -275,7 +291,7 @@ export class PgNotificationRepository implements NotificationRepository {
       .orderBy("e.created_at", "desc")
       .limit(this.maxRetrievedNotifications)
       .execute()
-      .then(map((row) => stripNullsFromNotification(row.notif)));
+      .then(map((row) => toDomainEmailNotification(row.notif)));
   }
 
   public async save(notification: Notification): Promise<void> {
@@ -461,7 +477,7 @@ export class PgNotificationRepository implements NotificationRepository {
             user_id: followedIds.userId,
             establishment_siret: followedIds.establishmentSiret,
             agency_id: followedIds.agencyId,
-            params: JSON.stringify(templatedContent.params),
+            params: JSON.stringify(toPersistedEmailParams(templatedContent)),
             reply_to_name: templatedContent.replyTo?.name,
             reply_to_email: templatedContent.replyTo?.email,
             sender_email: templatedContent.sender?.email,
@@ -591,7 +607,7 @@ const getEmailsNotificationBuilder = (transaction: KyselyDb) =>
     )
     .groupBy("e.id")
     .select(({ ref, eb }) =>
-      sql<EmailNotification>`(${jsonBuildObject({
+      sql<PersistedEmailNotification>`(${jsonBuildObject({
         id: ref("e.id"),
         kind: sql<"email">`'email'`,
         createdAt: sql<string>`TO_CHAR(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,

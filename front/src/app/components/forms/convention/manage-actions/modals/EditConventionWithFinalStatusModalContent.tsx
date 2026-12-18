@@ -47,8 +47,8 @@ const buildPartialEditConventionWithFinalStatusRequest = ({
   const establishmentTutor =
     canEditTutor && formTutor
       ? pickChangedFields([
-          ["firstname", formTutor.firstname, originalTutor.firstName],
-          ["lastname", formTutor.lastname, originalTutor.lastName],
+          ["firstName", formTutor.firstName, originalTutor.firstName],
+          ["lastName", formTutor.lastName, originalTutor.lastName],
           ["job", formTutor.job, originalTutor.job],
           ["email", formTutor.email, originalTutor.email],
           ["phone", formTutor.phone, originalTutor.phone],
@@ -67,21 +67,21 @@ const buildPartialEditConventionWithFinalStatusRequest = ({
         ];
 
   const beneficiaryFirstnameField =
-    formBeneficiary?.firstname === undefined
+    formBeneficiary?.firstName === undefined
       ? []
       : [
           [
-            "firstname",
-            formBeneficiary.firstname,
+            "firstName",
+            formBeneficiary.firstName,
             originalBeneficiary.firstName,
           ] as const,
         ];
 
   const beneficiaryLastnameField =
-    formBeneficiary?.lastname === undefined
+    formBeneficiary?.lastName === undefined
       ? []
       : ([
-          ["lastname", formBeneficiary.lastname, originalBeneficiary.lastName],
+          ["lastName", formBeneficiary.lastName, originalBeneficiary.lastName],
         ] as const);
 
   const beneficiary =
@@ -137,8 +137,8 @@ export const EditConventionWithFinalStatusModalContent = ({
         conventionId: convention.id,
         ...(canEditTutor && {
           establishmentTutor: {
-            firstname: establishmentTutor.firstName,
-            lastname: establishmentTutor.lastName,
+            firstName: establishmentTutor.firstName,
+            lastName: establishmentTutor.lastName,
             job: establishmentTutor.job,
             email: establishmentTutor.email,
             phone: establishmentTutor.phone,
@@ -149,8 +149,8 @@ export const EditConventionWithFinalStatusModalContent = ({
             updatedBeneficiaryBirthDate: beneficiary.birthdate,
             ...(isBackofficeAdmin
               ? {
-                  firstname: beneficiary.firstName,
-                  lastname: beneficiary.lastName,
+                  firstName: beneficiary.firstName,
+                  lastName: beneficiary.lastName,
                 }
               : {}),
           },
@@ -209,20 +209,20 @@ export const EditConventionWithFinalStatusModalContent = ({
               <Input
                 label="Prénom"
                 nativeInputProps={{
-                  ...register("beneficiary.firstname"),
+                  ...register("beneficiary.firstName"),
                   id: domElementIds.manageConvention
                     .editConventionWithFinalStatusModalNewFirstNameInput,
                 }}
-                {...getFieldError("beneficiary.firstname")}
+                {...getFieldError("beneficiary.firstName")}
               />
               <Input
                 label="Nom de famille"
                 nativeInputProps={{
-                  ...register("beneficiary.lastname"),
+                  ...register("beneficiary.lastName"),
                   id: domElementIds.manageConvention
                     .editConventionWithFinalStatusModalNewLastNameInput,
                 }}
-                {...getFieldError("beneficiary.lastname")}
+                {...getFieldError("beneficiary.lastName")}
               />
             </>
           )}
@@ -235,20 +235,20 @@ export const EditConventionWithFinalStatusModalContent = ({
           <Input
             label="Prénom"
             nativeInputProps={{
-              ...register("establishmentTutor.firstname"),
+              ...register("establishmentTutor.firstName"),
               id: domElementIds.manageConvention
                 .editConventionWithFinalStatusModalTutorFirstNameInput,
             }}
-            {...getFieldError("establishmentTutor.firstname")}
+            {...getFieldError("establishmentTutor.firstName")}
           />
           <Input
             label="Nom de famille"
             nativeInputProps={{
-              ...register("establishmentTutor.lastname"),
+              ...register("establishmentTutor.lastName"),
               id: domElementIds.manageConvention
                 .editConventionWithFinalStatusModalTutorLastNameInput,
             }}
-            {...getFieldError("establishmentTutor.lastname")}
+            {...getFieldError("establishmentTutor.lastName")}
           />
           <Input
             label="Fonction"

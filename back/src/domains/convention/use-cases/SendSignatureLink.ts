@@ -9,7 +9,7 @@ import {
   conventionSignatoryRoleBySignatoryKey,
   errors,
   formatHoursCooldownTimeRemaining,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isWithinHoursCooldown,
   type NotificationKind,
   type SendSignatureLinkRequestDto,
@@ -249,15 +249,15 @@ const sendEmail = async ({
       params: {
         conventionId: convention.id,
         internshipKind: convention.internshipKind,
-        signatoryName: getFormattedFirstnameAndLastname({
-          firstname: signatory.firstName,
-          lastname: signatory.lastName,
+        signatoryName: getFormattedFirstNameAndLastName({
+          firstName: signatory.firstName,
+          lastName: signatory.lastName,
         }),
         signatoryEmail: signatory.email,
         signatoryPhoneNumber: signatory.phone,
-        beneficiaryName: getFormattedFirstnameAndLastname({
-          firstname: convention.signatories.beneficiary.firstName,
-          lastname: convention.signatories.beneficiary.lastName,
+        beneficiaryName: getFormattedFirstNameAndLastName({
+          firstName: convention.signatories.beneficiary.firstName,
+          lastName: convention.signatories.beneficiary.lastName,
         }),
         conventionSignatureLink,
         agencyLogoUrl: undefined,

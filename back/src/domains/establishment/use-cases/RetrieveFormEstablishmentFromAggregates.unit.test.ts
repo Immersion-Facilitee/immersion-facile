@@ -188,7 +188,7 @@ describe("Retrieve Form Establishment From Aggregate when payload is valid", () 
   });
 
   describe("Right paths", () => {
-    it("returns a reconstructed schema validated form if establishment with siret exists & IC jwt payload with backoffice rights even if admin don't have firstname or lastname", async () => {
+    it("returns a reconstructed schema validated form if establishment with siret exists & IC jwt payload with backoffice rights even if admin don't have firstName or lastName", async () => {
       const adminWithoutFirstNameAndLastName = new ConnectedUserBuilder()
         .withId("admin-no-name-id")
         .withEmail("admin@mail.com")

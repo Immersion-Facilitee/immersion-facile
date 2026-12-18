@@ -341,8 +341,8 @@ export class InMemoryConventionQueries implements ConventionQueries {
                   id: convention.id,
                   dateEnd: convention.dateEnd,
                   beneficiary: {
-                    firstname: convention.signatories.beneficiary.firstName,
-                    lastname: convention.signatories.beneficiary.lastName,
+                    firstName: convention.signatories.beneficiary.firstName,
+                    lastName: convention.signatories.beneficiary.lastName,
                   },
                   assessment: null,
                   agencyId: convention.agencyId,
@@ -383,8 +383,8 @@ export class InMemoryConventionQueries implements ConventionQueries {
               id: convention.id,
               dateEnd: convention.dateEnd,
               beneficiary: {
-                firstname: convention.signatories.beneficiary.firstName,
-                lastname: convention.signatories.beneficiary.lastName,
+                firstName: convention.signatories.beneficiary.firstName,
+                lastName: convention.signatories.beneficiary.lastName,
               },
               assessment: {
                 status: assessment.status,
@@ -481,8 +481,8 @@ export class InMemoryConventionQueries implements ConventionQueries {
           id: convention.id,
           status: convention.status,
           beneficiary: {
-            firstname: convention.signatories.beneficiary.firstName,
-            lastname: convention.signatories.beneficiary.lastName,
+            firstName: convention.signatories.beneficiary.firstName,
+            lastName: convention.signatories.beneficiary.lastName,
           },
           lastBroadcastFeedback,
           agencyReferent: convention.agencyReferent ?? null,
@@ -749,13 +749,13 @@ const matchesConventionSearch = (
     convention.establishmentTutor.email,
     beneficiaryRepresentative?.email,
     beneficiaryCurrentEmployer?.email,
-    convention.agencyReferent?.firstname,
-    convention.agencyReferent?.lastname,
+    convention.agencyReferent?.firstName,
+    convention.agencyReferent?.lastName,
     convention.agencyReferent
-      ? `${convention.agencyReferent.firstname} ${convention.agencyReferent.lastname}`
+      ? `${convention.agencyReferent.firstName} ${convention.agencyReferent.lastName}`
       : undefined,
     convention.agencyReferent
-      ? `${convention.agencyReferent.lastname} ${convention.agencyReferent.firstname}`
+      ? `${convention.agencyReferent.lastName} ${convention.agencyReferent.firstName}`
       : undefined,
   ];
 
@@ -824,7 +824,7 @@ const matchesIdentifierOrNameSearch = (
       identifierOrNameSearch,
     ) ||
     includesIgnoringCase(
-      `${agencyReferent?.firstname ?? ""} ${agencyReferent?.lastname ?? ""} ${agencyReferent?.firstname ?? ""}`,
+      `${agencyReferent?.firstName ?? ""} ${agencyReferent?.lastName ?? ""} ${agencyReferent?.firstName ?? ""}`,
       identifierOrNameSearch,
     )
   );

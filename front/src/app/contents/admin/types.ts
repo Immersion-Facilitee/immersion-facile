@@ -6,13 +6,13 @@ import type {
   ConventionReadDto,
   EstablishmentRepresentative,
   EstablishmentTutor,
-  WithOptionalFirstnameAndLastname,
+  WithOptionalFirstNameAndLastName,
 } from "shared";
 
 export type ConventionField =
   | keyof ConventionReadDto
   | `agencyRefersTo.${keyof AgencyRefersToInConvention}`
-  | `agencyReferent.${keyof WithOptionalFirstnameAndLastname}`
+  | `agencyReferent.${keyof WithOptionalFirstNameAndLastName}`
   | `establishmentTutor.${keyof EstablishmentTutor}`
   | `signatories.beneficiary.${keyof Beneficiary<"immersion">}`
   | `signatories.beneficiary.${keyof Beneficiary<"mini-stage-cci">}`

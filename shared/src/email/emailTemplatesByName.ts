@@ -33,7 +33,7 @@ import {
 } from "../utils/date";
 import { OTP_CHALLENGE_DURATION_IN_MINUTES } from "../utils/durations";
 import {
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   joinWithCommasAnd,
 } from "../utils/string";
 import { advices } from "./advices";
@@ -80,7 +80,7 @@ export const emailTemplatesByName =
       }) => ({
         subject:
           "Immersion Facilitée - Des demandes de rattachement en attente pour vos organismes",
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -403,7 +403,7 @@ export const emailTemplatesByName =
           {
             kind: "list",
             items: [
-              `<strong>Bénéficiaire :</strong> ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}`,
+              `<strong>Bénéficiaire :</strong> ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}`,
               ...(agencyReferentName
                 ? [`<strong>Conseiller :</strong> ${agencyReferentName}`]
                 : []),
@@ -503,7 +503,7 @@ export const emailTemplatesByName =
           {
             kind: "paragraph",
             content: `
-      L'immersion demandée par <strong>${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}</strong> au sein de l'entreprise <strong>${businessName}</strong> doit démarrer demain.
+      L'immersion demandée par <strong>${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}</strong> au sein de l'entreprise <strong>${businessName}</strong> doit démarrer demain.
       ${
         agencyReferentName
           ? `
@@ -943,9 +943,9 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         } avec votre tuteur`,
         greetings: greetingsWithConventionId(
           conventionId,
-          getFormattedFirstnameAndLastname({
-            firstname: beneficiaryFirstName,
-            lastname: beneficiaryLastName,
+          getFormattedFirstNameAndLastName({
+            firstName: beneficiaryFirstName,
+            lastName: beneficiaryLastName,
           }),
         ),
         blocks: [
@@ -1014,18 +1014,18 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             ? "immersion professionnelle"
             : "mini-stage";
         const createdByFullName = createdBy
-          ? getFormattedFirstnameAndLastname({
-              firstname: createdBy.firstName,
-              lastname: createdBy.lastName,
+          ? getFormattedFirstNameAndLastName({
+              firstName: createdBy.firstName,
+              lastName: createdBy.lastName,
             })
           : "";
         return {
           subject: `Votre bilan d'immersion est prêt à être signé`,
           greetings: greetingsWithConventionId(
             conventionId,
-            getFormattedFirstnameAndLastname({
-              firstname: beneficiaryFirstName,
-              lastname: beneficiaryLastName,
+            getFormattedFirstNameAndLastName({
+              firstName: beneficiaryFirstName,
+              lastName: beneficiaryLastName,
             }),
           ),
 
@@ -1107,9 +1107,9 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         } est disponible !`,
         greetings: greetingsWithConventionId(
           conventionId,
-          getFormattedFirstnameAndLastname({
-            firstname: beneficiaryFirstName,
-            lastname: beneficiaryLastName,
+          getFormattedFirstNameAndLastName({
+            firstName: beneficiaryFirstName,
+            lastName: beneficiaryLastName,
           }),
         ),
         blocks: [
@@ -1243,7 +1243,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         return {
           subject: `Pour information : évaluation ${
             internshipKind === "immersion" ? "de l'immersion" : "du mini-stage"
-          } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}`,
+          } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}`,
           greetings: greetingsWithConventionId(conventionId),
           blocks: [
             {
@@ -1252,7 +1252,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
                 internshipKind === "immersion"
                   ? "de l'immersion"
                   : "du mini-stage"
-              } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de l'entreprise ${businessName} est désormais finalisé et signé par le candidat.`,
+              } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} au sein de l'entreprise ${businessName} est désormais finalisé et signé par le candidat.`,
             },
             {
               kind: "paragraph",
@@ -1369,14 +1369,14 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
       }) => ({
         subject: `Pour information : évaluation ${
           internshipKind === "immersion" ? "de l'immersion" : "du mini-stage"
-        } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}`,
+        } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}`,
         greetings: greetingsWithConventionId(conventionId),
         blocks: [
           {
             kind: "paragraph",
             content: `${
               internshipKind === "immersion" ? "L'immersion" : "Le mini-stage"
-            } prévue pour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}, au sein de l'entreprise ${businessName} n'a pas eu lieu.`,
+            } prévue pour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}, au sein de l'entreprise ${businessName} n'a pas eu lieu.`,
           },
           {
             kind: "list",
@@ -1425,9 +1425,9 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         recipientEmail,
         recipientPhoneNumber,
       }) => {
-        const beneficiaryName = getFormattedFirstnameAndLastname({
-          firstname: beneficiaryFirstName,
-          lastname: beneficiaryLastName,
+        const beneficiaryName = getFormattedFirstNameAndLastName({
+          firstName: beneficiaryFirstName,
+          lastName: beneficiaryLastName,
         });
         const isImmersion = internshipKind === "immersion";
         return {
@@ -1508,18 +1508,18 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         recipientEmail,
         recipientPhoneNumber,
       }) => ({
-        subject: `Immersion Facilitée - Bilan non complété pour l'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName })}`,
+        subject: `Immersion Facilitée - Bilan non complété pour l'immersion de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName })}`,
         greetings: greetingsWithConventionId(
           conventionId,
-          getFormattedFirstnameAndLastname({
-            firstname: establishmentTutorFirstName,
-            lastname: establishmentTutorLastName,
+          getFormattedFirstNameAndLastName({
+            firstName: establishmentTutorFirstName,
+            lastName: establishmentTutorLastName,
           }),
         ),
         blocks: [
           {
             kind: "paragraph",
-            content: `L'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de votre établissement s'est terminée il y a quelques jours.`,
+            content: `L'immersion de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} au sein de votre établissement s'est terminée il y a quelques jours.`,
           },
           {
             kind: "paragraph",
@@ -1704,7 +1704,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         internshipKind === "immersion"
           ? "d'immersion professionnelle"
           : "de mini stage"
-      } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} dans l'entreprise ${businessName}, qui devait se dérouler du ${displayDate(dateStart)} au ${displayDate(dateEnd)} a été annulée par ${agencyName}.
+      } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} dans l'entreprise ${businessName}, qui devait se dérouler du ${displayDate(dateStart)} au ${displayDate(dateEnd)} a été annulée par ${agencyName}.
       
       La demande a été annulée pour la raison suivante :
       
@@ -1739,7 +1739,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         beneficiaryDashboardUrl,
       }) => ({
         subject: ` Immersion Facilitée - Confirmation de l’envoi de votre candidature auprès de ${businessName}`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -1815,7 +1815,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         ].filter(filterNotFalsy);
 
         return {
-          subject: `${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })} vous contacte pour une demande de stage sur le métier de ${appellationLabel}`,
+          subject: `${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })} vous contacte pour une demande de stage sur le métier de ${appellationLabel}`,
           greetings: contactRequestGreetings({
             contactFirstName,
             contactLastName,
@@ -1825,7 +1825,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               kind: "paragraph",
               content: `Vous avez reçu une nouvelle demande de stage via Immersion Facilitée pour votre entreprise <strong>${businessName}</strong> (${businessAddress}) :
 
-<strong>${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })}</strong>`,
+<strong>${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })}</strong>`,
               marginBottom: "sm",
             },
             {
@@ -1849,7 +1849,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               : []),
             {
               kind: "button",
-              label: `Répondre à ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName })} via mon espace`,
+              label: `Répondre à ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName })} via mon espace`,
               url: discussionUrl,
               marginBottom: "lg",
             },
@@ -1859,7 +1859,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
 
           ${transferReplyWarning}
 
-          En cas d'absence de réponse par email, vous pouvez aussi appeler ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName })} directement par téléphone : ${potentialBeneficiaryPhone}.`,
+          En cas d'absence de réponse par email, vous pouvez aussi appeler ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName })} directement par téléphone : ${potentialBeneficiaryPhone}.`,
             },
           ],
           signature: `À bientôt,
@@ -1913,7 +1913,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         ].filter(filterNotFalsy);
 
         return {
-          subject: `${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })} vous contacte pour une demande d'immersion sur le métier de ${appellationLabel}`,
+          subject: `${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })} vous contacte pour une demande d'immersion sur le métier de ${appellationLabel}`,
           greetings: contactRequestGreetings({
             contactFirstName,
             contactLastName,
@@ -1923,7 +1923,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               kind: "paragraph",
               content: `Vous avez reçu une nouvelle demande d'immersion via Immersion Facilitée pour votre entreprise <strong>${businessName}</strong> (${businessAddress}) :
 
-<strong>${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })}</strong>`,
+<strong>${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })}</strong>`,
               marginBottom: "sm",
             },
             {
@@ -1947,7 +1947,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
               : []),
             {
               kind: "button",
-              label: `Répondre à ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName })} via mon espace`,
+              label: `Répondre à ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName })} via mon espace`,
               url: discussionUrl,
               marginBottom: "lg",
             },
@@ -1957,7 +1957,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
 
           ${transferReplyWarning}
 
-          En cas d'absence de réponse par email, vous pouvez aussi appeler ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName })} directement par téléphone : ${potentialBeneficiaryPhone}.`,
+          En cas d'absence de réponse par email, vous pouvez aussi appeler ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName })} directement par téléphone : ${potentialBeneficiaryPhone}.`,
             },
           ],
           signature: `À bientôt,
@@ -1983,7 +1983,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         potentialBeneficiaryLastName,
       }) => ({
         subject: `Coordonnées téléphoniques pour faire votre demande ${kind === "IF" ? "d'immersion" : "de stage"}`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -1999,7 +1999,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             items: [
               ...(contactFirstName && contactLastName
                 ? [
-                    `Personne à contacter : ${getFormattedFirstnameAndLastname({ firstname: contactFirstName, lastname: contactLastName })}`,
+                    `Personne à contacter : ${getFormattedFirstNameAndLastName({ firstName: contactFirstName, lastName: contactLastName })}`,
                   ]
                 : []),
               `Numéro de téléphone : ${contactPhone}`,
@@ -2033,7 +2033,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
         potentialBeneficiaryLastName,
       }) => ({
         subject: `Coordonnées de l'entreprise pour faire votre demande ${kind === "IF" ? "d'immersion" : "de stage"}`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: potentialBeneficiaryFirstName, lastname: potentialBeneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: potentialBeneficiaryFirstName, lastName: potentialBeneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -2049,7 +2049,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             items: [
               ...(contactFirstName && contactLastName
                 ? [
-                    `Personne à contacter : <strong>${getFormattedFirstnameAndLastname({ firstname: contactFirstName, lastname: contactLastName })}</strong>`,
+                    `Personne à contacter : <strong>${getFormattedFirstNameAndLastName({ firstName: contactFirstName, lastName: contactLastName })}</strong>`,
                   ]
                 : []),
               `Adresse de l'entreprise : <strong>${welcomeAddress}</strong>`,
@@ -2159,7 +2159,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
 
 ${justification}
 
-Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} :`,
+Vous pouvez vous rapprocher du candidat ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} :`,
             marginBottom: "sm",
           },
           {
@@ -2511,7 +2511,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         internshipKind === "immersion"
           ? "d'immersion professionnelle"
           : "de mini stage"
-      } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} pour réaliser ${
+      } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} pour réaliser ${
         internshipKind === "immersion"
           ? "une immersion professionnelle"
           : "un mini stage"
@@ -2542,7 +2542,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         contactPhone,
       }) => ({
         subject: `Toujours pas de réponse de l’entreprise ${businessName} ?`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -2555,7 +2555,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
           {
             kind: "list",
             items: [
-              `Nom de la personne à contacter : ${getFormattedFirstnameAndLastname({ firstname: contactFirstName, lastname: contactLastName })}`,
+              `Nom de la personne à contacter : ${getFormattedFirstNameAndLastName({ firstName: contactFirstName, lastName: contactLastName })}`,
               ...(contactJob ? [`Fonction : ${contactJob}`] : []),
               `Numéro de téléphone : ${contactPhone}`,
             ],
@@ -2576,7 +2576,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
             content: `📝 <strong>Besoin de conseils ?</strong>
 
         Voici un exemple de phrase pour démarrer la conversation :
-        « Bonjour, je m'appelle ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}, je vous contacte car j’ai envoyé une demande d’immersion via Immersion Facilitée il y a quelques jours. Je souhaite découvrir le métier de [nom du métier] dans votre entreprise et je voulais savoir si cela était possible. »`,
+        « Bonjour, je m'appelle ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}, je vous contacte car j’ai envoyé une demande d’immersion via Immersion Facilitée il y a quelques jours. Je souhaite découvrir le métier de [nom du métier] dans votre entreprise et je voulais savoir si cela était possible. »`,
             marginBottom: "lg",
           },
           {
@@ -2604,7 +2604,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         businessName,
       }) => ({
         subject: `Votre demande d’immersion chez ${businessName} a été clôturée`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -2659,12 +2659,12 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         establishmentDashboardUrl,
         businessName,
       }) => ({
-        subject: `La candidature de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} a été clôturée`,
+        subject: `La candidature de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} a été clôturée`,
         greetings: "Bonjour,",
         blocks: [
           {
             kind: "paragraph",
-            content: `La candidature de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} pour une immersion au sein de votre entreprise ${businessName}, envoyée le ${toDisplayedDate({ date: new Date(discussionCreatedAt) })}, est restée sans réponse pendant plus de 3 mois. Nous l’avons donc automatiquement clôturée afin de garantir des échanges à jour sur Immersion Facilitée.
+            content: `La candidature de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} pour une immersion au sein de votre entreprise ${businessName}, envoyée le ${toDisplayedDate({ date: new Date(discussionCreatedAt) })}, est restée sans réponse pendant plus de 3 mois. Nous l’avons donc automatiquement clôturée afin de garantir des échanges à jour sur Immersion Facilitée.
 
         <strong>Nous vous recommandons de :</strong>`,
             marginBottom: "sm",
@@ -2744,18 +2744,18 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         mode,
         domain,
       }) => ({
-        subject: `[Demande d'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}] Ce candidat attend toujours votre réponse.`,
+        subject: `[Demande d'immersion de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}] Ce candidat attend toujours votre réponse.`,
         greetings: "Bonjour,",
         blocks: [
           {
             kind: "paragraph",
-            content: `<strong>${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}</strong> vous a contacté il y a ${
+            content: `<strong>${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}</strong> vous a contacté il y a ${
               mode === "3days" ? "3" : "7"
             } jours pour une demande d'immersion pour le métier de <strong>${appellationLabel}</strong>.`,
           },
           {
             kind: "paragraph",
-            content: `Votre réponse est importante : ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} a choisi votre entreprise et une immersion peut jouer un rôle clé dans son parcours professionnel.`,
+            content: `Votre réponse est importante : ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} a choisi votre entreprise et une immersion peut jouer un rôle clé dans son parcours professionnel.`,
           },
           {
             kind: "paragraph",
@@ -2765,7 +2765,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
           },
           {
             kind: "button",
-            label: `Répondre à ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName })}`,
+            label: `Répondre à ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName })}`,
             url: `mailto:${beneficiaryReplyToEmail}`,
             marginBottom: "lg",
           },
@@ -2872,7 +2872,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         businessName,
       }) => ({
         subject: `Votre demande d’immersion chez ${businessName} a été clôturée`,
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -2914,7 +2914,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         immersionBaseUrl,
       }) => ({
         subject: `Information concernant votre demande auprès de ${businessName}`,
-        greetings: `Bonjour${beneficiaryFirstName || beneficiaryLastName ? ` ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}` : ""},`,
+        greetings: `Bonjour${beneficiaryFirstName || beneficiaryLastName ? ` ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}` : ""},`,
         blocks: [
           {
             kind: "paragraph",
@@ -2984,13 +2984,13 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         beneficiaryLastName,
         immersionBaseUrl,
       }) => ({
-        subject: `Urgent : Entreprise bannie - Convention à revoir pour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}`,
+        subject: `Urgent : Entreprise bannie - Convention à revoir pour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}`,
         greetings: greetingsWithConventionId(conventionId),
         blocks: [
           {
             kind: "paragraph",
             content: `
-        Nous vous contactons car une convention d'immersion a été validée pour ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de l'entreprise ${businessName}.
+        Nous vous contactons car une convention d'immersion a été validée pour ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} au sein de l'entreprise ${businessName}.
 
         Nous vous informons que <strong>cette entreprise a été bannie de notre plateforme</strong> suite à des signalements, car elle ne respectait pas la législation ou le cadre bienveillant exigé en matière d'immersion.
 
@@ -3092,12 +3092,12 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         immersionBaseUrl,
       }) => ({
         subject: `Votre accès ${businessName} sur Immersion Facilitée`,
-        greetings: `Bonjour ${firstName && lastName ? getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName }) : ""},`,
+        greetings: `Bonjour ${firstName && lastName ? getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName }) : ""},`,
         blocks: [
           {
             kind: "paragraph",
             content: `
-          Vous avez été ajouté(e) comme ${role === "establishment-admin" ? "administrateur" : "contact"} sur Immersion Facilitée pour l’établissement ${businessName} par ${getFormattedFirstnameAndLastname({ firstname: triggeredByUserFirstName, lastname: triggeredByUserLastName })}.
+          Vous avez été ajouté(e) comme ${role === "establishment-admin" ? "administrateur" : "contact"} sur Immersion Facilitée pour l’établissement ${businessName} par ${getFormattedFirstNameAndLastName({ firstName: triggeredByUserFirstName, lastName: triggeredByUserLastName })}.
 
           ${
             role === "establishment-admin"
@@ -3140,12 +3140,12 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         triggeredByUserLastName,
       }) => ({
         subject: "Votre rôle sur Immersion Facilitée a été mis à jour",
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName })},`,
         blocks: [
           {
             kind: "paragraph",
             content: `
-          Votre rôle sur Immersion Facilitée pour l'établissement <strong>${businessName}</strong> a été modifié par ${getFormattedFirstnameAndLastname({ firstname: triggeredByUserFirstName, lastname: triggeredByUserLastName })}.
+          Votre rôle sur Immersion Facilitée pour l'établissement <strong>${businessName}</strong> a été modifié par ${getFormattedFirstNameAndLastName({ firstName: triggeredByUserFirstName, lastName: triggeredByUserLastName })}.
           
           <strong>Votre nouveau rôle :</strong> ${updatedRole === "establishment-admin" ? "Administrateur" : "Contact"}
           
@@ -3155,7 +3155,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
               : `Le contact accède aux conventions et aux candidatures (lecture et réponse) de l'établissement.`
           }
 
-          Si cette modification ne vous semble pas justifiée, contactez ${getFormattedFirstnameAndLastname({ firstname: triggeredByUserFirstName, lastname: triggeredByUserLastName })} ou notre support.
+          Si cette modification ne vous semble pas justifiée, contactez ${getFormattedFirstNameAndLastName({ firstName: triggeredByUserFirstName, lastName: triggeredByUserLastName })} ou notre support.
         `,
           },
         ],
@@ -3180,7 +3180,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
       }) => {
         const userFullName =
           firstName && lastName
-            ? ` ${getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName })}`
+            ? ` ${getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName })}`
             : "";
         return {
           subject: `Mise à jour de votre accès à l'entreprise ${businessName}`,
@@ -3257,7 +3257,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
       }) => ({
         subject:
           "Immersion Facilitée - Activation de l’accès au back office de votre structure",
-        greetings: `Bonjour ${getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName })},`,
+        greetings: `Bonjour ${getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName })},`,
         blocks: [
           {
             kind: "paragraph",
@@ -3498,13 +3498,13 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         greetings: `
         <strong>Identifiant de la convention : ${conventionId}</strong>
         
-        Bonjour ${getFormattedFirstnameAndLastname({ firstname: signatoryFirstName, lastname: signatoryLastName })},`,
+        Bonjour ${getFormattedFirstNameAndLastName({ firstName: signatoryFirstName, lastName: signatoryLastName })},`,
         blocks: [
           {
             kind: "paragraph",
             content: `La demande de convention pour ${
               internshipKind === "immersion" ? "l'immersion" : "le mini stage"
-            } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} au sein de ${businessName} vient d'être modifiée.
+            } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} au sein de ${businessName} vient d'être modifiée.
         
         <strong>Les modifications sont&nbsp;:</strong>
         ${justification}
@@ -3639,19 +3639,19 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         manageConventionLink,
         immersionAddress,
       }) => ({
-        subject: `Pour action : la demande de convention d'immersion envoyée par ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} est totalement signée. À vous de la valider !`,
+        subject: `Pour action : la demande de convention d'immersion envoyée par ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} est totalement signée. À vous de la valider !`,
         greetings: greetingsWithConventionId(
           conventionId,
-          getFormattedFirstnameAndLastname({
-            firstname: advisorFirstName,
-            lastname: advisorLastName,
+          getFormattedFirstNameAndLastName({
+            firstName: advisorFirstName,
+            lastName: advisorLastName,
           }),
         ),
         blocks: [
           {
             kind: "paragraph",
             content: `
-      <strong>La demande d'immersion de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} est signée.
+      <strong>La demande d'immersion de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} est signée.
       À vous de l'étudier !</strong>`,
             marginBottom: "lg",
           },
@@ -3664,7 +3664,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
           {
             kind: "paragraph",
             content: `
-      Vous pouvez demander des modifications ou la refuser, si nécessaire  ou la valider si cette demande correspond au projet de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })}, ${beneficiaryEmail}.
+      Vous pouvez demander des modifications ou la refuser, si nécessaire  ou la valider si cette demande correspond au projet de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })}, ${beneficiaryEmail}.
       
       N'hésitez pas à le joindre ou à appeler l'entreprise. Leurs coordonnées sont présentes dans la demande de convention.`,
           },
@@ -3723,7 +3723,7 @@ Vous pouvez vous rapprocher du candidat ${getFormattedFirstnameAndLastname({ fir
         internshipKind === "immersion"
           ? "d'immersion professionnelle"
           : "de mini stage"
-      } de ${getFormattedFirstnameAndLastname({ firstname: beneficiaryFirstName, lastname: beneficiaryLastName })} dans l'entreprise ${businessName} a été refusée par ${agencyName}.
+      } de ${getFormattedFirstNameAndLastName({ firstName: beneficiaryFirstName, lastName: beneficiaryLastName })} dans l'entreprise ${businessName} a été refusée par ${agencyName}.
       
       <strong>Les raisons sont&nbsp;:</strong>
       ${rejectionReason}       
@@ -4134,9 +4134,9 @@ L'équipe d'Immersion Facilitée`,
         });
 
         const beneficiaryFirstNameAndLastName =
-          getFormattedFirstnameAndLastname({
-            firstname: convention.signatories.beneficiary.firstName,
-            lastname: convention.signatories.beneficiary.lastName,
+          getFormattedFirstNameAndLastName({
+            firstName: convention.signatories.beneficiary.firstName,
+            lastName: convention.signatories.beneficiary.lastName,
           });
 
         const displayedBusinessName = getDisplayedBusinessName(convention);
@@ -4172,13 +4172,13 @@ L'équipe d'Immersion Facilitée`,
               items: [
                 `<strong>Dates :</strong> du ${parseISO(convention.dateStart).toLocaleDateString("fr")} au ${parseISO(convention.dateEnd).toLocaleDateString("fr")}`,
                 `<strong>Entreprise :</strong> ${displayedBusinessName}`,
-                `<strong>Tuteur :</strong> ${getFormattedFirstnameAndLastname({
-                  firstname: convention.establishmentTutor.firstName,
-                  lastname: convention.establishmentTutor.lastName,
+                `<strong>Tuteur :</strong> ${getFormattedFirstNameAndLastName({
+                  firstName: convention.establishmentTutor.firstName,
+                  lastName: convention.establishmentTutor.lastName,
                 })}`,
                 `<strong>Validation :</strong> ${agencyName}${
                   convention.validators?.agencyValidator
-                    ? ` (par ${getFormattedFirstnameAndLastname(
+                    ? ` (par ${getFormattedFirstNameAndLastName(
                         convention.validators.agencyValidator,
                       )})`
                     : ""
@@ -4311,11 +4311,11 @@ L'équipe d'Immersion Facilitée`,
       }) => {
         const adminFullName =
           adminFirstName && adminLastName
-            ? ` ${getFormattedFirstnameAndLastname({ firstname: adminFirstName, lastname: adminLastName })}`
+            ? ` ${getFormattedFirstNameAndLastName({ firstName: adminFirstName, lastName: adminLastName })}`
             : "";
         const pendingUserFullNameOrEmail =
           pendingUserFirstName && pendingUserLastName
-            ? `<strong>${getFormattedFirstnameAndLastname({ firstname: pendingUserFirstName, lastname: pendingUserLastName })}</strong> (${pendingUserEmail})`
+            ? `<strong>${getFormattedFirstNameAndLastName({ firstName: pendingUserFirstName, lastName: pendingUserLastName })}</strong> (${pendingUserEmail})`
             : `<strong>${pendingUserEmail}</strong>`;
         return {
           subject:
@@ -4418,7 +4418,7 @@ const makeUserInfoCallout = (
 ): EmailBlock => {
   const nameDisplay =
     firstName && lastName
-      ? `${getFormattedFirstnameAndLastname({ firstname: firstName, lastname: lastName })} - ${email}`
+      ? `${getFormattedFirstNameAndLastName({ firstName: firstName, lastName: lastName })} - ${email}`
       : email;
 
   return {
@@ -4620,9 +4620,9 @@ const contactRequestGreetings = ({
   contactFirstName?: Firstname;
   contactLastName?: Lastname;
 }): string => {
-  const contactName = getFormattedFirstnameAndLastname({
-    firstname: contactFirstName,
-    lastname: contactLastName,
+  const contactName = getFormattedFirstNameAndLastName({
+    firstName: contactFirstName,
+    lastName: contactLastName,
   });
 
   return contactName ? `Bonjour ${contactName},` : "Bonjour,";

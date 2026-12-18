@@ -574,8 +574,8 @@ describe("auth router", () => {
                 },
                 validators: {
                   agencyCounsellor: {
-                    firstname: "Alice",
-                    lastname: "Martin",
+                    firstName: "Alice",
+                    lastName: "Martin",
                   },
                 },
               },

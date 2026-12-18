@@ -474,8 +474,8 @@ describe("Add Convention Notifications, then checks the mails are sent (trigerre
     const params: UpdateConventionStatusRequestDto = {
       status: "ACCEPTED_BY_VALIDATOR",
       conventionId: initialConvention.id,
-      firstname: "John",
-      lastname: "Doe",
+      firstName: "John",
+      lastName: "Doe",
       isAlsoAgencyReferent: false,
     };
 
@@ -506,8 +506,8 @@ describe("Add Convention Notifications, then checks the mails are sent (trigerre
         }),
         validators: {
           agencyValidator: {
-            firstname: params.firstname,
-            lastname: params.lastname,
+            firstName: params.firstName,
+            lastName: params.lastName,
           },
         },
         statusJustification: undefined,

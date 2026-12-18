@@ -115,11 +115,11 @@ export const makeExchangeEmailSchema = (replyDomain: string) =>
     })
     .transform((email) => {
       const [namepart, discussionPart] = email.split("@")[0].split("__");
-      const [firstname, lastname] = namepart.split("_");
+      const [firstName, lastName] = namepart.split("_");
       const [id, rawRecipientKind] = discussionPart.split("_");
       return {
-        firstname,
-        lastname,
+        firstName,
+        lastName,
         discussionId: id satisfies DiscussionId,
         rawRecipientKind,
       };
@@ -177,8 +177,8 @@ export const exchangeSchema: ZodSchemaWithInputMatchingOutput<Exchange> =
     z.discriminatedUnion("sender", [
       z.object({
         sender: z.literal("establishment"),
-        firstname: firstnameSchema,
-        lastname: lastnameSchema,
+        firstName: firstnameSchema,
+        lastName: lastnameSchema,
         email: emailSchema,
       }),
       z.object({
@@ -192,8 +192,8 @@ export const exchangeReadSchema: ZodSchemaWithInputMatchingOutput<ExchangeRead> 
     z.discriminatedUnion("sender", [
       z.object({
         sender: z.literal("establishment"),
-        firstname: firstnameSchema,
-        lastname: lastnameSchema,
+        firstName: firstnameSchema,
+        lastName: lastnameSchema,
       }),
       z.object({
         sender: z.literal("potentialBeneficiary"),

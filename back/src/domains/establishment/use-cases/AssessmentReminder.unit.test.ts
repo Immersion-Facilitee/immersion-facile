@@ -8,7 +8,7 @@ import {
   ConventionDtoBuilder,
   type DateString,
   expectObjectInArrayToMatch,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   type Notification,
   reasonableSchedule,
 } from "shared";
@@ -215,17 +215,17 @@ describe("AssessmentReminder", () => {
             params: {
               conventionId: convention.id,
               internshipKind: convention.internshipKind,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
-              establishmentTutorFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.establishmentTutor.firstName,
+              establishmentTutorFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.establishmentTutor.firstName,
               }),
-              establishmentTutorLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.establishmentTutor.lastName,
+              establishmentTutorLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.establishmentTutor.lastName,
               }),
               assessmentCreationLink: makeAssessmentCreationLink(convention),
               recipientEmail: convention.establishmentTutor.email,
@@ -265,17 +265,17 @@ describe("AssessmentReminder", () => {
             params: {
               conventionId: convention.id,
               internshipKind: convention.internshipKind,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.signatories.beneficiary.firstName,
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.signatories.beneficiary.lastName,
               }),
-              establishmentTutorFirstName: getFormattedFirstnameAndLastname({
-                firstname: convention.establishmentTutor.firstName,
+              establishmentTutorFirstName: getFormattedFirstNameAndLastName({
+                firstName: convention.establishmentTutor.firstName,
               }),
-              establishmentTutorLastName: getFormattedFirstnameAndLastname({
-                lastname: convention.establishmentTutor.lastName,
+              establishmentTutorLastName: getFormattedFirstNameAndLastName({
+                lastName: convention.establishmentTutor.lastName,
               }),
               assessmentCreationLink: makeAssessmentCreationLink(convention),
               recipientEmail: convention.establishmentTutor.email,
@@ -325,18 +325,18 @@ describe("AssessmentReminder", () => {
             params: {
               conventionId: miniStageConvention.id,
               internshipKind: miniStageConvention.internshipKind,
-              beneficiaryFirstName: getFormattedFirstnameAndLastname({
-                firstname:
+              beneficiaryFirstName: getFormattedFirstNameAndLastName({
+                firstName:
                   miniStageConvention.signatories.beneficiary.firstName,
               }),
-              beneficiaryLastName: getFormattedFirstnameAndLastname({
-                lastname: miniStageConvention.signatories.beneficiary.lastName,
+              beneficiaryLastName: getFormattedFirstNameAndLastName({
+                lastName: miniStageConvention.signatories.beneficiary.lastName,
               }),
-              establishmentTutorFirstName: getFormattedFirstnameAndLastname({
-                firstname: miniStageConvention.establishmentTutor.firstName,
+              establishmentTutorFirstName: getFormattedFirstNameAndLastName({
+                firstName: miniStageConvention.establishmentTutor.firstName,
               }),
-              establishmentTutorLastName: getFormattedFirstnameAndLastname({
-                lastname: miniStageConvention.establishmentTutor.lastName,
+              establishmentTutorLastName: getFormattedFirstNameAndLastName({
+                lastName: miniStageConvention.establishmentTutor.lastName,
               }),
               assessmentCreationLink:
                 makeAssessmentCreationLink(miniStageConvention),

@@ -3,7 +3,7 @@ import {
   contactEstablishmentEventPayloadSchema,
   errors,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
 } from "shared";
 import type { AppConfig } from "../../../../config/bootstrap/appConfig";
@@ -50,11 +50,11 @@ export const makeNotifyCandidateThatContactRequestHasBeenSent = useCaseBuilder(
           params: {
             kind: discussion.kind,
             businessName: discussion.businessName,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: discussion.potentialBeneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: discussion.potentialBeneficiary.lastName,
             }),
             beneficiaryDashboardUrl: makeRouteAbsoluteUrl({
               route: frontRoutes.beneficiaryDashboard(),

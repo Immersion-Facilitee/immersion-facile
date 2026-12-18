@@ -711,7 +711,7 @@ describe("ConnectedUserConventionList", () => {
       agencyKind: "mission-locale",
       agencyDepartmentName: "Paris",
       agencyRefersToAgencyName: null,
-      agencyReferent: { firstname: "Martine", lastname: "Référente" },
+      agencyReferent: { firstName: "Martine", lastName: "Référente" },
       assessment: null,
       beneficiary: {
         firstName: "John",

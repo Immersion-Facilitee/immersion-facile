@@ -3,7 +3,7 @@ import Badge from "@codegouvfr/react-dsfr/Badge";
 import Tooltip from "@codegouvfr/react-dsfr/Tooltip";
 import {
   type AgencyUserConventionListDto,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   isConventionArchived,
 } from "shared";
 import { ConventionStatusBadge } from "src/app/components/convention/ConventionStatusBadge";
@@ -18,9 +18,9 @@ export const AgencyReferentCell = ({
 >): React.ReactNode => (
   <>
     <strong>
-      {getFormattedFirstnameAndLastname({
-        firstname: agencyReferent?.firstname,
-        lastname: agencyReferent?.lastname,
+      {getFormattedFirstNameAndLastName({
+        firstName: agencyReferent?.firstName,
+        lastName: agencyReferent?.lastName,
       }) || "Non communiqué"}
     </strong>{" "}
     <Tooltip kind="hover" title={agencyName} />
@@ -32,9 +32,9 @@ export const BeneficiaryCell = ({
 }: Pick<AgencyUserConventionListDto, "beneficiary">): React.ReactNode => (
   <>
     <strong>
-      {getFormattedFirstnameAndLastname({
-        firstname: beneficiary.firstName,
-        lastname: beneficiary.lastName,
+      {getFormattedFirstNameAndLastName({
+        firstName: beneficiary.firstName,
+        lastName: beneficiary.lastName,
       })}
     </strong>
     {beneficiary.federatedIdentity?.provider === "ftConnect" && (

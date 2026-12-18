@@ -6,7 +6,7 @@ import {
   errors,
   frontRoutes,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
   type ReminderKind,
   type TemplatedEmail,
@@ -93,14 +93,14 @@ const createAgencyReminderEmail = ({
           params: {
             conventionId: convention.id,
             agencyName: agency.name,
-            agencyReferentName: getFormattedFirstnameAndLastname(
+            agencyReferentName: getFormattedFirstNameAndLastName(
               convention.agencyReferent ?? {},
             ),
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: getDisplayedBusinessName(convention),
             dateStart: convention.dateStart,
@@ -119,14 +119,14 @@ const createAgencyReminderEmail = ({
           recipients: [counsellorOrValidatorEmail],
           params: {
             conventionId: convention.id,
-            agencyReferentName: getFormattedFirstnameAndLastname(
+            agencyReferentName: getFormattedFirstNameAndLastName(
               convention.agencyReferent ?? {},
             ),
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: convention.signatories.beneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: convention.signatories.beneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
             }),
             businessName: getDisplayedBusinessName(convention),
             manageConventionLink: makeRouteAbsoluteUrl({

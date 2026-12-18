@@ -260,8 +260,8 @@ const onEstablishmentAndDiscussionNotRejected = async ({
       messageInput,
       exchangeSender: {
         sender: "establishment",
-        firstname: user.firstName,
-        lastname: user.lastName,
+        firstName: user.firstName,
+        lastName: user.lastName,
         email: user.email,
       },
       source,

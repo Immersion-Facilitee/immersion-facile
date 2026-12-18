@@ -7,7 +7,7 @@ import {
   errors,
   expectPromiseToFailWithError,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionDurationLabels,
   immersionFacileNoReplyEmailSender,
   makeRouteAbsoluteUrl,
@@ -259,7 +259,7 @@ describe("NotifyContactRequest", () => {
               sender: discussionEmailSender,
               replyTo: {
                 email: `${discussion.potentialBeneficiary.firstName}_${discussion.potentialBeneficiary.lastName}__${discussion.id}_b@reply.reply.domain.com`,
-                name: `${getFormattedFirstnameAndLastname({ firstname: discussion.potentialBeneficiary.firstName, lastname: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
+                name: `${getFormattedFirstNameAndLastName({ firstName: discussion.potentialBeneficiary.firstName, lastName: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
               },
               params: {
                 appellationLabel: TEST_APPELLATION_LABEL,
@@ -306,7 +306,7 @@ describe("NotifyContactRequest", () => {
               sender: discussionEmailSender,
               replyTo: {
                 email: `${discussion.potentialBeneficiary.firstName}_${discussion.potentialBeneficiary.lastName}__${discussion.id}_b@reply.reply.domain.com`,
-                name: `${getFormattedFirstnameAndLastname({ firstname: discussion.potentialBeneficiary.firstName, lastname: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
+                name: `${getFormattedFirstNameAndLastName({ firstName: discussion.potentialBeneficiary.firstName, lastName: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
               },
               params: {
                 appellationLabel: TEST_APPELLATION_LABEL,
@@ -377,7 +377,7 @@ describe("NotifyContactRequest", () => {
               sender: discussionEmailSender,
               replyTo: {
                 email: `${discussion.potentialBeneficiary.firstName}_${discussion.potentialBeneficiary.lastName}__${discussion.id}_b@reply.reply.domain.com`,
-                name: `${getFormattedFirstnameAndLastname({ firstname: discussion.potentialBeneficiary.firstName, lastname: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
+                name: `${getFormattedFirstNameAndLastName({ firstName: discussion.potentialBeneficiary.firstName, lastName: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
               },
               params: {
                 appellationLabel: TEST_APPELLATION_LABEL,
@@ -412,7 +412,7 @@ describe("NotifyContactRequest", () => {
               sender: discussionEmailSender,
               replyTo: {
                 email: `${discussion.potentialBeneficiary.firstName}_${discussion.potentialBeneficiary.lastName}__${discussion.id}_b@reply.reply.domain.com`,
-                name: `${getFormattedFirstnameAndLastname({ firstname: discussion.potentialBeneficiary.firstName, lastname: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
+                name: `${getFormattedFirstNameAndLastName({ firstName: discussion.potentialBeneficiary.firstName, lastName: discussion.potentialBeneficiary.lastName })} - via Immersion Facilitée`,
               },
               params: {
                 appellationLabel: TEST_APPELLATION_LABEL,
@@ -475,21 +475,21 @@ describe("NotifyContactRequest", () => {
                 sender: immersionFacileNoReplyEmailSender,
                 params: {
                   businessName: discussion.businessName,
-                  contactFirstName: getFormattedFirstnameAndLastname({
-                    firstname: establishmentAdmin.firstName,
+                  contactFirstName: getFormattedFirstNameAndLastName({
+                    firstName: establishmentAdmin.firstName,
                   }),
-                  contactLastName: getFormattedFirstnameAndLastname({
-                    lastname: establishmentAdmin.lastName,
+                  contactLastName: getFormattedFirstNameAndLastName({
+                    lastName: establishmentAdmin.lastName,
                   }),
                   contactPhone: adminPhone,
                   kind: discussion.kind,
                   potentialBeneficiaryFirstName:
-                    getFormattedFirstnameAndLastname({
-                      firstname: discussion.potentialBeneficiary.firstName,
+                    getFormattedFirstNameAndLastName({
+                      firstName: discussion.potentialBeneficiary.firstName,
                     }),
                   potentialBeneficiaryLastName:
-                    getFormattedFirstnameAndLastname({
-                      lastname: discussion.potentialBeneficiary.lastName,
+                    getFormattedFirstNameAndLastName({
+                      lastName: discussion.potentialBeneficiary.lastName,
                     }),
                 },
               },
@@ -528,21 +528,21 @@ describe("NotifyContactRequest", () => {
                 sender: immersionFacileNoReplyEmailSender,
                 params: {
                   businessName: discussion.businessName,
-                  contactFirstName: getFormattedFirstnameAndLastname({
-                    firstname: establishmentContact.firstName,
+                  contactFirstName: getFormattedFirstNameAndLastName({
+                    firstName: establishmentContact.firstName,
                   }),
-                  contactLastName: getFormattedFirstnameAndLastname({
-                    lastname: establishmentContact.lastName,
+                  contactLastName: getFormattedFirstNameAndLastName({
+                    lastName: establishmentContact.lastName,
                   }),
                   welcomeAddress: addressDtoToString(discussion.address),
                   kind: discussion.kind,
                   potentialBeneficiaryFirstName:
-                    getFormattedFirstnameAndLastname({
-                      firstname: discussion.potentialBeneficiary.firstName,
+                    getFormattedFirstNameAndLastName({
+                      firstName: discussion.potentialBeneficiary.firstName,
                     }),
                   potentialBeneficiaryLastName:
-                    getFormattedFirstnameAndLastname({
-                      lastname: discussion.potentialBeneficiary.lastName,
+                    getFormattedFirstNameAndLastName({
+                      lastName: discussion.potentialBeneficiary.lastName,
                     }),
                 },
               },

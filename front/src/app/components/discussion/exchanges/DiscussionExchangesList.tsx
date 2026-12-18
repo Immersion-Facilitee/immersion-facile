@@ -5,7 +5,7 @@ import {
   type ExchangeRead,
   type ExchangeRole,
   emailExchangeSplitters,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   splitTextOnFirstSeparator,
   toDisplayedDate,
 } from "shared";
@@ -39,10 +39,10 @@ export const DiscussionExchangesList = ({
           sender={exchange.sender}
           title={
             exchange.sender === "establishment"
-              ? `${exchange.firstname} ${exchange.lastname}`
-              : getFormattedFirstnameAndLastname({
-                  firstname: potentialBeneficiary.firstName,
-                  lastname: potentialBeneficiary.lastName,
+              ? `${exchange.firstName} ${exchange.lastName}`
+              : getFormattedFirstNameAndLastName({
+                  firstName: potentialBeneficiary.firstName,
+                  lastName: potentialBeneficiary.lastName,
                 })
           }
           sentAt={toDisplayedDate({

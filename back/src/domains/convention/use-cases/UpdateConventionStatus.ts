@@ -124,11 +124,11 @@ export const makeUpdateConventionStatus = useCaseBuilder(
 
     const hasCounsellor =
       inputParams.status === "ACCEPTED_BY_COUNSELLOR" &&
-      (inputParams.lastname || inputParams.firstname);
+      (inputParams.lastName || inputParams.firstName);
 
     const hasValidator =
       inputParams.status === "ACCEPTED_BY_VALIDATOR" &&
-      (inputParams.lastname || inputParams.firstname);
+      (inputParams.lastName || inputParams.firstName);
 
     const shouldCopyAcceptingPersonAsAgencyReferent =
       isUpdateConventionStatusWithValidator(inputParams) &&
@@ -156,8 +156,8 @@ export const makeUpdateConventionStatus = useCaseBuilder(
             validators: {
               ...convention.validators,
               agencyCounsellor: {
-                firstname: inputParams.firstname,
-                lastname: inputParams.lastname,
+                firstName: inputParams.firstName,
+                lastName: inputParams.lastName,
               },
             },
           }
@@ -167,8 +167,8 @@ export const makeUpdateConventionStatus = useCaseBuilder(
             validators: {
               ...convention.validators,
               agencyValidator: {
-                firstname: inputParams.firstname,
-                lastname: inputParams.lastname,
+                firstName: inputParams.firstName,
+                lastName: inputParams.lastName,
               },
             },
           }
@@ -176,8 +176,8 @@ export const makeUpdateConventionStatus = useCaseBuilder(
       ...(shouldCopyAcceptingPersonAsAgencyReferent
         ? {
             agencyReferent: {
-              firstname: inputParams.firstname,
-              lastname: inputParams.lastname,
+              firstName: inputParams.firstName,
+              lastName: inputParams.lastName,
             },
           }
         : {}),

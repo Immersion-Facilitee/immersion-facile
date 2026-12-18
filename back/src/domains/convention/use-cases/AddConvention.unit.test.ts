@@ -82,7 +82,7 @@ describe("Add Convention", () => {
     ]);
   });
 
-  it("saves valid conventions with agency referent firstname and lastname in the repository", async () => {
+  it("saves valid conventions with agency referent firstName and lastName in the repository", async () => {
     const occurredAt = new Date("2021-10-15T15:00");
     const id = "eventId";
     timeGateway.setNextDate(occurredAt);
@@ -91,8 +91,8 @@ describe("Add Convention", () => {
     const validConventionWithAgencyReferent = {
       ...validConvention,
       agencyReferent: {
-        firstname: "Fredy",
-        lastname: "L'ACCOMPAGNATEUR",
+        firstName: "Fredy",
+        lastName: "L'ACCOMPAGNATEUR",
       },
     };
     expect(

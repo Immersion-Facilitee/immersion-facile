@@ -8,6 +8,10 @@ import {
 } from "shared";
 import type { KyselyDb } from "../../../../config/pg/kysely/kyselyUtils";
 import { createLogger } from "../../../../utils/logger";
+import {
+  fromPersistedEventPayload,
+  toPersistedEventPayload,
+} from "../../../../utils/persistedPersonName";
 import type {
   DomainEvent,
   EventFailure,
@@ -147,7 +151,7 @@ export class PgOutboxRepository implements OutboxRepository {
             occurred_at: event.occurredAt,
             was_quarantined: event.wasQuarantined,
             topic: event.topic,
-            payload: JSON.stringify(event.payload),
+            payload: JSON.stringify(toPersistedEventPayload(event)),
             status: event.status,
             priority: event.priority,
           })),
@@ -182,8 +186,7 @@ export class PgOutboxRepository implements OutboxRepository {
   async #storeEventInOutboxOrRecoverItIfAlreadyThere(
     event: DomainEvent,
   ): Promise<DomainEvent> {
-    const { id, occurredAt, wasQuarantined, topic, payload, status, priority } =
-      event;
+    const { id, occurredAt, wasQuarantined, topic, status, priority } = event;
 
     const eventAlreadyInDb = await this.#getEventById(event.id);
     if (eventAlreadyInDb) {
@@ -203,7 +206,7 @@ export class PgOutboxRepository implements OutboxRepository {
       occurred_at: occurredAt,
       was_quarantined: wasQuarantined,
       topic,
-      payload: JSON.stringify(payload),
+      payload: JSON.stringify(toPersistedEventPayload(event)),
       status,
       priority,
     });
@@ -340,13 +343,19 @@ export const storedEventRowsToDomainEvent = (
   return event;
 };
 
-const storedEventOutboxToDomainEvent = (row: StoredEventRow): DomainEvent => ({
-  id: row.id,
-  topic: row.topic as any, //this is to avoid the error due to : https://github.com/microsoft/TypeScript/issues/42518
-  occurredAt: row.occurred_at.toISOString(),
-  payload: row.payload,
-  wasQuarantined: row.was_quarantined ?? false,
-  publications: [],
-  status: row.status,
-  priority: (row.priority ?? defaultPriority) as EventPriority,
-});
+const storedEventOutboxToDomainEvent = (row: StoredEventRow): DomainEvent => {
+  const payload: StoredEventRow["payload"] = fromPersistedEventPayload(
+    row.topic,
+    row.payload,
+  );
+  return {
+    id: row.id,
+    topic: row.topic as any, //this is to avoid the error due to : https://github.com/microsoft/TypeScript/issues/42518
+    occurredAt: row.occurred_at.toISOString(),
+    payload,
+    wasQuarantined: row.was_quarantined ?? false,
+    publications: [],
+    status: row.status,
+    priority: (row.priority ?? defaultPriority) as EventPriority,
+  };
+};

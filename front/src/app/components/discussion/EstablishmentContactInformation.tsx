@@ -4,7 +4,7 @@ import {
   addressDtoToString,
   type ContactMode,
   type DiscussionEstablishmentContactInfo,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   toDisplayedPhoneNumber,
 } from "shared";
 
@@ -35,10 +35,10 @@ export const EstablishmentContactInformation = ({
         <ul className={fr.cx("fr-raw-list")}>
           <li className={fr.cx("fr-mb-1w")}>
             <strong>
-              {getFormattedFirstnameAndLastname({
-                firstname:
+              {getFormattedFirstNameAndLastName({
+                firstName:
                   discussionEstablishmentContactInfo.mainContact.firstName,
-                lastname:
+                lastName:
                   discussionEstablishmentContactInfo.mainContact.lastName,
               })}
             </strong>

@@ -128,11 +128,11 @@ export const makeEditConventionWithFinalStatus = useCaseBuilder(
     const updatedEstablishmentTutor = inputParams.establishmentTutor
       ? {
           ...convention.establishmentTutor,
-          ...(inputParams.establishmentTutor.firstname !== undefined && {
-            firstName: inputParams.establishmentTutor.firstname,
+          ...(inputParams.establishmentTutor.firstName !== undefined && {
+            firstName: inputParams.establishmentTutor.firstName,
           }),
-          ...(inputParams.establishmentTutor.lastname !== undefined && {
-            lastName: inputParams.establishmentTutor.lastname,
+          ...(inputParams.establishmentTutor.lastName !== undefined && {
+            lastName: inputParams.establishmentTutor.lastName,
           }),
           ...(inputParams.establishmentTutor.job !== undefined && {
             job: inputParams.establishmentTutor.job,
@@ -153,11 +153,11 @@ export const makeEditConventionWithFinalStatus = useCaseBuilder(
             undefined && {
             birthdate: inputParams.beneficiary.updatedBeneficiaryBirthDate,
           }),
-          ...(inputParams.beneficiary.firstname !== undefined && {
-            firstName: inputParams.beneficiary.firstname,
+          ...(inputParams.beneficiary.firstName !== undefined && {
+            firstName: inputParams.beneficiary.firstName,
           }),
-          ...(inputParams.beneficiary.lastname !== undefined && {
-            lastName: inputParams.beneficiary.lastname,
+          ...(inputParams.beneficiary.lastName !== undefined && {
+            lastName: inputParams.beneficiary.lastName,
           }),
         }
       : convention.signatories.beneficiary;

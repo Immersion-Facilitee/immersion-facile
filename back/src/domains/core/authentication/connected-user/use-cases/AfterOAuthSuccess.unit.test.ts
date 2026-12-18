@@ -609,8 +609,8 @@ describe("AfterOAuthSuccessRedirection use case", () => {
             },
             validators: {
               agencyCounsellor: {
-                firstname: ftPlacementAdvisor.firstName,
-                lastname: ftPlacementAdvisor.lastName,
+                firstName: ftPlacementAdvisor.firstName,
+                lastName: ftPlacementAdvisor.lastName,
               },
             },
           },
@@ -674,8 +674,8 @@ describe("AfterOAuthSuccessRedirection use case", () => {
             },
             validators: {
               agencyCounsellor: {
-                firstname: ftCapEmploiAdvisor.firstName,
-                lastname: ftCapEmploiAdvisor.lastName,
+                firstName: ftCapEmploiAdvisor.firstName,
+                lastName: ftCapEmploiAdvisor.lastName,
               },
             },
           },

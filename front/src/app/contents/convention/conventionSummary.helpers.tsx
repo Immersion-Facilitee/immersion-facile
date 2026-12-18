@@ -18,7 +18,7 @@ import {
   type DateString,
   domElementIds,
   type Email,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeSiretDescriptionLink,
   makeWeeklySchedule,
   type NotificationKind,
@@ -97,7 +97,7 @@ const makeAgencySubSection = (
   return {
     agencyReferent: {
       fullName:
-        getFormattedFirstnameAndLastname(convention.agencyReferent ?? {}) ?? "",
+        getFormattedFirstNameAndLastName(convention.agencyReferent ?? {}) ?? "",
     },
     ...(convention.agencyRefersTo
       ? {
@@ -113,7 +113,7 @@ const makeAgencySubSection = (
               />
             ),
             representedBy: convention.validators?.agencyCounsellor
-              ? getFormattedFirstnameAndLastname(
+              ? getFormattedFirstNameAndLastName(
                   convention.validators.agencyCounsellor,
                 )
               : undefined,
@@ -136,7 +136,7 @@ const makeAgencySubSection = (
         />
       ),
       representedBy: convention.validators?.agencyValidator
-        ? getFormattedFirstnameAndLastname(
+        ? getFormattedFirstNameAndLastName(
             convention.validators.agencyValidator,
           )
         : undefined,
@@ -238,15 +238,15 @@ const makeSignatoriesSubsections = (
         {
           key: "beneficiaryFirstname",
           label: "Prénom",
-          value: getFormattedFirstnameAndLastname({
-            firstname: convention.signatories.beneficiary.firstName,
+          value: getFormattedFirstNameAndLastName({
+            firstName: convention.signatories.beneficiary.firstName,
           }),
         },
         {
           key: "beneficiaryLastname",
           label: "Nom",
-          value: getFormattedFirstnameAndLastname({
-            lastname: convention.signatories.beneficiary.lastName,
+          value: getFormattedFirstNameAndLastName({
+            lastName: convention.signatories.beneficiary.lastName,
           }),
         },
         {
@@ -302,16 +302,16 @@ const makeSignatoriesSubsections = (
             {
               key: "beneficiaryRepFirstname",
               label: "Prénom",
-              value: getFormattedFirstnameAndLastname({
-                firstname:
+              value: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.beneficiaryRepresentative.firstName,
               }),
             },
             {
               key: "beneficiaryRepLastname",
               label: "Nom",
-              value: getFormattedFirstnameAndLastname({
-                lastname:
+              value: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.beneficiaryRepresentative.lastName,
               }),
             },
@@ -368,16 +368,16 @@ const makeSignatoriesSubsections = (
         {
           key: "establishmentRepFirstname",
           label: "Prénom",
-          value: getFormattedFirstnameAndLastname({
-            firstname:
+          value: getFormattedFirstNameAndLastName({
+            firstName:
               convention.signatories.establishmentRepresentative.firstName,
           }),
         },
         {
           key: "establishmentRepLastname",
           label: "Nom",
-          value: getFormattedFirstnameAndLastname({
-            lastname:
+          value: getFormattedFirstNameAndLastName({
+            lastName:
               convention.signatories.establishmentRepresentative.lastName,
           }),
         },
@@ -450,16 +450,16 @@ const makeSignatoriesSubsections = (
             {
               key: "beneficiaryCurrentEmployerFirstname",
               label: "Prénom",
-              value: getFormattedFirstnameAndLastname({
-                firstname:
+              value: getFormattedFirstNameAndLastName({
+                firstName:
                   convention.signatories.beneficiaryCurrentEmployer.firstName,
               }),
             },
             {
               key: "beneficiaryCurrentEmployerLastname",
               label: "Nom",
-              value: getFormattedFirstnameAndLastname({
-                lastname:
+              value: getFormattedFirstNameAndLastName({
+                lastName:
                   convention.signatories.beneficiaryCurrentEmployer.lastName,
               }),
             },
@@ -658,15 +658,15 @@ const makeEstablishmentSubSections = (
       {
         key: "establishmentTutorFirstname",
         label: "Prénom",
-        value: getFormattedFirstnameAndLastname({
-          firstname: convention.establishmentTutor.firstName,
+        value: getFormattedFirstNameAndLastName({
+          firstName: convention.establishmentTutor.firstName,
         }),
       },
       {
         key: "establishmentTutorLastname",
         label: "Nom",
-        value: getFormattedFirstnameAndLastname({
-          lastname: convention.establishmentTutor.lastName,
+        value: getFormattedFirstNameAndLastName({
+          lastName: convention.establishmentTutor.lastName,
         }),
       },
       {

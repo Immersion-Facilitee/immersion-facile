@@ -5,7 +5,7 @@ import { BorderedSection, useLayout } from "react-design-system";
 import {
   type DiscussionReadDto,
   type ExchangeRole,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionDurationLabels,
 } from "shared";
 
@@ -29,9 +29,9 @@ export const DiscussionSummary = ({
       <h3 className={fr.cx("fr-h6", "fr-mb-2w")}>
         {viewer === "potentialBeneficiary"
           ? "Ma candidature"
-          : getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
-              lastname: discussion.potentialBeneficiary.lastName,
+          : getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
+              lastName: discussion.potentialBeneficiary.lastName,
             })}
       </h3>
       <ul className={fr.cx("fr-raw-list", "fr-mb-2w")}>

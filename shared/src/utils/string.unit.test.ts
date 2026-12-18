@@ -7,7 +7,7 @@ import {
   cleanSpecialChars,
   cleanStringToHTMLAttribute,
   doesStringContainsHTML,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   joinWithCommasAnd,
   looksLikeSiret,
   removeDiacritics,
@@ -157,84 +157,84 @@ describe("string utils", () => {
     });
   });
 
-  describe("getFormattedFirstnameAndLastname", () => {
+  describe("getFormattedFirstNameAndLastName", () => {
     it.each([
       {
-        inputs: { firstname: "jEaN", lastname: "DUPont" },
+        inputs: { firstName: "jEaN", lastName: "DUPont" },
         expectedOutput: "Jean DUPONT",
       },
       {
-        inputs: { firstname: "Jean-paul", lastname: "dupont" },
+        inputs: { firstName: "Jean-paul", lastName: "dupont" },
         expectedOutput: "Jean-Paul DUPONT",
       },
       {
-        inputs: { firstname: "JEAN-PAUL LOUIS", lastname: "du pont" },
+        inputs: { firstName: "JEAN-PAUL LOUIS", lastName: "du pont" },
         expectedOutput: "Jean-Paul Louis DU PONT",
       },
       {
-        inputs: { firstname: "ÉLODIE-ANAÏS", lastname: "hérvé" },
+        inputs: { firstName: "ÉLODIE-ANAÏS", lastName: "hérvé" },
         expectedOutput: "Élodie-Anaïs HÉRVÉ",
       },
       {
-        inputs: { firstname: "  jEaN  paul\t", lastname: " du  pont  " },
+        inputs: { firstName: "  jEaN  paul\t", lastName: " du  pont  " },
         expectedOutput: "Jean Paul DU PONT",
       },
       {
-        inputs: { firstname: "\t ", lastname: " \n " },
+        inputs: { firstName: "\t ", lastName: " \n " },
         expectedOutput: "",
       },
       {
-        inputs: { firstname: "JEAN-PAUL" },
+        inputs: { firstName: "JEAN-PAUL" },
         expectedOutput: "Jean-Paul",
       },
       {
-        inputs: { lastname: " du  pont " },
+        inputs: { lastName: " du  pont " },
         expectedOutput: "DU PONT",
       },
       {
         inputs: {
-          firstname: "John",
-          lastname: "Doe",
+          firstName: "John",
+          lastName: "Doe",
         },
         expectedOutput: "John DOE",
       },
       {
         inputs: {
-          lastname: "Doe",
+          lastName: "Doe",
         },
         expectedOutput: "DOE",
       },
       {
         inputs: {
-          firstname: "john",
+          firstName: "john",
         },
         expectedOutput: "John",
       },
       {
         inputs: {
-          firstname: "jean-claude",
-          lastname: "Duss",
+          firstName: "jean-claude",
+          lastName: "Duss",
         },
         expectedOutput: "Jean-Claude DUSS",
       },
       {
         inputs: {
-          firstname: "jean claude",
-          lastname: "Duss",
+          firstName: "jean claude",
+          lastName: "Duss",
         },
         expectedOutput: "Jean Claude DUSS",
       },
       {
         inputs: {
-          firstname: "Chris",
-          lastname: "O'donnell",
+          firstName: "Chris",
+          lastName: "O'donnell",
         },
         expectedOutput: "Chris O'DONNELL",
       },
       {
         inputs: {
-          firstname: "PrénOM-cheLOu composé",
-          lastname: "Nom-cheLOU composé",
+          firstName: "PrénOM-cheLOu composé",
+          lastName: "Nom-cheLOU composé",
         },
         expectedOutput: "Prénom-Chelou Composé NOM-CHELOU COMPOSÉ",
       },
@@ -244,20 +244,20 @@ describe("string utils", () => {
       },
       {
         inputs: {
-          firstname: "",
-          lastname: "Doe",
+          firstName: "",
+          lastName: "Doe",
         },
         expectedOutput: "DOE",
       },
       {
         inputs: {
-          firstname: "   ",
-          lastname: "Doe",
+          firstName: "   ",
+          lastName: "Doe",
         },
         expectedOutput: "DOE",
       },
     ])("for $inputs return $expectedOutput", ({ inputs, expectedOutput }) => {
-      expect(getFormattedFirstnameAndLastname(inputs)).toBe(expectedOutput);
+      expect(getFormattedFirstNameAndLastName(inputs)).toBe(expectedOutput);
     });
   });
 

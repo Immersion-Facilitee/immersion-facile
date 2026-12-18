@@ -532,9 +532,9 @@ export class PgDiscussionRepository implements DiscussionRepository {
           message: exchange.message,
           sender: exchange.sender,
           establishment_first_name:
-            exchange.sender === "establishment" ? exchange.firstname : null,
+            exchange.sender === "establishment" ? exchange.firstName : null,
           establishment_last_name:
-            exchange.sender === "establishment" ? exchange.lastname : null,
+            exchange.sender === "establishment" ? exchange.lastName : null,
           establishment_email:
             exchange.sender === "establishment" ? exchange.email : null,
           sent_at: exchange.sentAt,
@@ -955,8 +955,8 @@ const executeGetDiscussions = (
                 JSON_BUILD_OBJECT(
                   'subject', e.subject,
                   'message', e.message,
-                  'firstname',e.establishment_first_name,
-                  'lastname',e.establishment_last_name,
+                  'firstName',e.establishment_first_name,
+                  'lastName',e.establishment_last_name,
                   'email',e.establishment_email,
                   'sender', e.sender,
                   'sentAt', e.sent_at,

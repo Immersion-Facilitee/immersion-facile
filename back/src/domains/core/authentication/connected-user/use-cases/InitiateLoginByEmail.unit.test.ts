@@ -4,7 +4,7 @@ import {
   expectArraysToMatch,
   expectPromiseToFailWithError,
   expectToEqual,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   type UserWithAdminRights,
 } from "shared";
@@ -132,9 +132,9 @@ describe("InitiateLoginByEmail usecase", () => {
           params: {
             expiresAt,
             loginLink,
-            fullname: getFormattedFirstnameAndLastname({
-              firstname: user.firstName,
-              lastname: user.lastName,
+            fullname: getFormattedFirstNameAndLastName({
+              firstName: user.firstName,
+              lastName: user.lastName,
             }),
           },
           recipients: [user.email],
@@ -217,9 +217,9 @@ describe("InitiateLoginByEmail usecase", () => {
           params: {
             expiresAt,
             loginLink,
-            fullname: getFormattedFirstnameAndLastname({
-              firstname: user.firstName,
-              lastname: user.lastName,
+            fullname: getFormattedFirstNameAndLastName({
+              firstName: user.firstName,
+              lastName: user.lastName,
             }),
           },
           recipients: [user.email],

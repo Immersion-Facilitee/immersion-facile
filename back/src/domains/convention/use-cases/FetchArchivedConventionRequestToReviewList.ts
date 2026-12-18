@@ -56,8 +56,8 @@ const onBackOfficeAdminRights = ({
       list.map(({ userId, ...item }) => ({
         ...item,
         requester: {
-          firstname: requesterUsersByUserId[userId].firstName,
-          lastname: requesterUsersByUserId[userId].lastName,
+          firstName: requesterUsersByUserId[userId].firstName,
+          lastName: requesterUsersByUserId[userId].lastName,
           email: requesterUsersByUserId[userId].email,
         },
       })),

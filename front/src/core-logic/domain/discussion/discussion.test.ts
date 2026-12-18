@@ -429,8 +429,8 @@ describe("Discussion slice", () => {
         sentAt: new Date().toISOString(),
         sender: "establishment",
         email: "establishment@mail.com",
-        firstname: "Patrick",
-        lastname: "Duchenne",
+        firstName: "Patrick",
+        lastName: "Duchenne",
         attachments: [],
       };
 
@@ -503,8 +503,8 @@ describe("Discussion slice", () => {
         sentAt: new Date().toISOString(),
         sender: "establishment",
         email: "establishment@mail.com",
-        firstname: "Jude",
-        lastname: "Law",
+        firstName: "Jude",
+        lastName: "Law",
         attachments: [],
       };
 

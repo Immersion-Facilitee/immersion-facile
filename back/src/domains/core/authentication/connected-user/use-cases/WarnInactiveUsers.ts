@@ -2,7 +2,7 @@ import { addDays, subDays, subYears } from "date-fns";
 import {
   type AbsoluteUrl,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   makeRouteAbsoluteUrl,
 } from "shared";
 import { z } from "zod";
@@ -117,9 +117,9 @@ export const makeWarnInactiveUsers = useCaseBuilder("WarnInactiveUsers")
               kind: "ACCOUNT_DELETION_WARNING",
               recipients: [user.email],
               params: {
-                fullName: getFormattedFirstnameAndLastname({
-                  firstname: user.firstName,
-                  lastname: user.lastName,
+                fullName: getFormattedFirstNameAndLastName({
+                  firstName: user.firstName,
+                  lastName: user.lastName,
                 }),
                 deletionDate: deletionDateFormatted,
                 loginUrl,

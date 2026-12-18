@@ -10,7 +10,7 @@ import {
   domElementIds,
   frontRoutes,
   getDaysBetween,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   NUMBER_ITEM_TO_DISPLAY_IN_PAGINATED_PAGE,
   relativeTimeFormat,
 } from "shared";
@@ -136,11 +136,11 @@ const AgencyTaskItem = ({
     conventionListItem.beneficiary.federatedIdentity.payload && (
       <>
         Conseiller :{" "}
-        {getFormattedFirstnameAndLastname({
-          firstname:
+        {getFormattedFirstNameAndLastName({
+          firstName:
             conventionListItem.beneficiary.federatedIdentity.payload.advisor
               ?.firstName,
-          lastname:
+          lastName:
             conventionListItem.beneficiary.federatedIdentity.payload.advisor
               ?.lastName,
         })}

@@ -12,7 +12,7 @@ import {
   expectObjectInArrayToMatch,
   expectToEqual,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   type Notification,
   type TemplatedEmail,
@@ -381,17 +381,17 @@ describe("SendAssessmentNeededNotifications", () => {
           assessmentCreationLink: makeAssessmentCreationLink(
             conventionEndedYesterday,
           ),
-          beneficiaryFirstName: getFormattedFirstnameAndLastname({
-            firstname:
+          beneficiaryFirstName: getFormattedFirstNameAndLastName({
+            firstName:
               conventionEndedYesterday.signatories.beneficiary.firstName,
           }),
-          beneficiaryLastName: getFormattedFirstnameAndLastname({
-            lastname: conventionEndedYesterday.signatories.beneficiary.lastName,
+          beneficiaryLastName: getFormattedFirstNameAndLastName({
+            lastName: conventionEndedYesterday.signatories.beneficiary.lastName,
           }),
           conventionId: conventionEndedYesterday.id,
-          establishmentTutorName: getFormattedFirstnameAndLastname({
-            firstname: conventionEndedYesterday.establishmentTutor.firstName,
-            lastname: conventionEndedYesterday.establishmentTutor.lastName,
+          establishmentTutorName: getFormattedFirstNameAndLastName({
+            firstName: conventionEndedYesterday.establishmentTutor.firstName,
+            lastName: conventionEndedYesterday.establishmentTutor.lastName,
           }),
           agencyLogoUrl: undefined,
           recipientEmail: conventionEndedYesterday.establishmentTutor.email,
@@ -734,16 +734,16 @@ describe("SendAssessmentNeededNotifications", () => {
     params: {
       // biome-ignore lint/style/noNonNullAssertion: logo provided on agency
       agencyLogoUrl: agency.logoUrl!,
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
       conventionId: convention.id,
-      establishmentTutorName: getFormattedFirstnameAndLastname({
-        firstname: convention.establishmentTutor.firstName,
-        lastname: convention.establishmentTutor.lastName,
+      establishmentTutorName: getFormattedFirstNameAndLastName({
+        firstName: convention.establishmentTutor.firstName,
+        lastName: convention.establishmentTutor.lastName,
       }),
       assessmentCreationLink: makeAssessmentCreationLink(convention),
       internshipKind: convention.internshipKind,
@@ -760,11 +760,11 @@ describe("SendAssessmentNeededNotifications", () => {
     kind: "ASSESSMENT_BENEFICIARY_NOTIFICATION",
     params: {
       conventionId: convention.id,
-      beneficiaryLastName: getFormattedFirstnameAndLastname({
-        lastname: convention.signatories.beneficiary.lastName,
+      beneficiaryLastName: getFormattedFirstNameAndLastName({
+        lastName: convention.signatories.beneficiary.lastName,
       }),
-      beneficiaryFirstName: getFormattedFirstnameAndLastname({
-        firstname: convention.signatories.beneficiary.firstName,
+      beneficiaryFirstName: getFormattedFirstNameAndLastName({
+        firstName: convention.signatories.beneficiary.firstName,
       }),
       businessName: getDisplayedBusinessName(convention),
       internshipKind: convention.internshipKind,

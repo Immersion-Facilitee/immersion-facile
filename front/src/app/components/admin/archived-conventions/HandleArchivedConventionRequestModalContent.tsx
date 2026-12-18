@@ -5,7 +5,7 @@ import { CopyButton } from "react-design-system";
 import {
   type ArchivedConventionRequestToReviewDto,
   frontRoutes,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
 } from "shared";
 import { archiveReasonContentMapping } from "src/app/contents/convention-archive/conventionArchive.helpers";
 
@@ -14,9 +14,9 @@ export const HandleArchivedConventionRequestModalContent = ({
 }: {
   request: ArchivedConventionRequestToReviewDto;
 }) => {
-  const requesterName = getFormattedFirstnameAndLastname({
-    firstname: request.requester.firstname,
-    lastname: request.requester.lastname,
+  const requesterName = getFormattedFirstNameAndLastName({
+    firstName: request.requester.firstName,
+    lastName: request.requester.lastName,
   });
 
   return (
@@ -90,9 +90,9 @@ const ConventionDetailsWithoutId = ({
   <ul>
     <li>
       Candidat :{" "}
-      {getFormattedFirstnameAndLastname({
-        firstname: request.beneficiaryFirstName,
-        lastname: request.beneficiaryLastName,
+      {getFormattedFirstNameAndLastName({
+        firstName: request.beneficiaryFirstName,
+        lastName: request.beneficiaryLastName,
       })}
     </li>
     <li>SIRET : {request.siret}</li>

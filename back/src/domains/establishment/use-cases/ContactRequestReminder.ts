@@ -4,7 +4,7 @@ import {
   type DateRange,
   type DiscussionDto,
   executeInSequence,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileNoReplyEmailSender,
   isTruthy,
   localization,
@@ -98,8 +98,8 @@ const makeNotification = async ({
     discussionId: discussion.id,
     recipient: {
       kind: "potentialBeneficiary",
-      firstname: discussion.potentialBeneficiary.firstName,
-      lastname: discussion.potentialBeneficiary.lastName,
+      firstName: discussion.potentialBeneficiary.firstName,
+      lastName: discussion.potentialBeneficiary.lastName,
     },
     replyDomain: `reply.${domain}`,
   });
@@ -119,18 +119,18 @@ const makeNotification = async ({
           recipients: usersToContact.map(({ email }) => email),
           replyTo: {
             email: replyTo,
-            name: getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
-              lastname: discussion.potentialBeneficiary.lastName,
+            name: getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
+              lastName: discussion.potentialBeneficiary.lastName,
             }),
           },
           params: {
             appellationLabel: appellation.appellationLabel,
-            beneficiaryFirstName: getFormattedFirstnameAndLastname({
-              firstname: discussion.potentialBeneficiary.firstName,
+            beneficiaryFirstName: getFormattedFirstNameAndLastName({
+              firstName: discussion.potentialBeneficiary.firstName,
             }),
-            beneficiaryLastName: getFormattedFirstnameAndLastname({
-              lastname: discussion.potentialBeneficiary.lastName,
+            beneficiaryLastName: getFormattedFirstNameAndLastName({
+              lastName: discussion.potentialBeneficiary.lastName,
             }),
             beneficiaryReplyToEmail: replyTo,
             domain,

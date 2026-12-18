@@ -16,7 +16,7 @@ import {
   escapeHtml,
   frontRoutes,
   getDisplayedBusinessName,
-  getFormattedFirstnameAndLastname,
+  getFormattedFirstNameAndLastName,
   immersionFacileHelpdeskRootUrl,
   isAssessmentDto,
   isBeforeAssessmentSignatureReleaseDate,
@@ -274,9 +274,9 @@ export const AssessmentDocumentContent = ({
   );
   const createdBy = !isAssessmentLegacy ? assessment.createdBy : undefined;
   const createdByFullName = createdBy
-    ? getFormattedFirstnameAndLastname({
-        firstname: createdBy.firstName,
-        lastname: createdBy.lastName,
+    ? getFormattedFirstNameAndLastName({
+        firstName: createdBy.firstName,
+        lastName: createdBy.lastName,
       })
     : "";
 
@@ -291,9 +291,9 @@ export const AssessmentDocumentContent = ({
             ? "de l'immersion professionnelle"
             : "du mini-stage"
         }`}
-        beneficiaryName={getFormattedFirstnameAndLastname({
-          firstname: convention.signatories.beneficiary.firstName,
-          lastname: convention.signatories.beneficiary.lastName,
+        beneficiaryName={getFormattedFirstNameAndLastName({
+          firstName: convention.signatories.beneficiary.firstName,
+          lastName: convention.signatories.beneficiary.lastName,
         })}
         businessName={getDisplayedBusinessName(convention)}
         internshipKind={convention.internshipKind}
@@ -384,9 +384,9 @@ export const AssessmentDocumentContent = ({
               ? "Tuteur de l'immersion :"
               : "Tuteur du mini-stage :"}
           </strong>{" "}
-          {getFormattedFirstnameAndLastname({
-            firstname: convention.establishmentTutor.firstName,
-            lastname: convention.establishmentTutor.lastName,
+          {getFormattedFirstNameAndLastName({
+            firstName: convention.establishmentTutor.firstName,
+            lastName: convention.establishmentTutor.lastName,
           })}
         </p>
         {createdBy && (
@@ -532,10 +532,10 @@ export const AssessmentDocumentContent = ({
                     <>
                       <p>
                         Personne en immersion :{" "}
-                        {getFormattedFirstnameAndLastname({
-                          firstname:
+                        {getFormattedFirstNameAndLastName({
+                          firstName:
                             convention.signatories.beneficiary.firstName,
-                          lastname: convention.signatories.beneficiary.lastName,
+                          lastName: convention.signatories.beneficiary.lastName,
                         })}
                       </p>
                       <ul>
@@ -582,9 +582,9 @@ export const AssessmentDocumentContent = ({
               ? "de l'immersion professionnelle réalisée"
               : "du mini-stage réalisé"}{" "}
             par{" "}
-            {getFormattedFirstnameAndLastname({
-              lastname: convention.signatories.beneficiary.lastName,
-              firstname: convention.signatories.beneficiary.firstName,
+            {getFormattedFirstNameAndLastName({
+              lastName: convention.signatories.beneficiary.lastName,
+              firstName: convention.signatories.beneficiary.firstName,
             })}{" "}
             chez {convention.businessName}. Il peut être utilisé comme référence
             lors de futurs entretiens ou dans le dossier de candidature pour

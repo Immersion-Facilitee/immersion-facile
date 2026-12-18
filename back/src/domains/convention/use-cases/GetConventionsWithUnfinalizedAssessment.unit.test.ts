@@ -40,7 +40,7 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
     .withId("convention1")
     .withAgencyId(agency.id)
     .withStatus("ACCEPTED_BY_VALIDATOR")
-    .withAgencyReferent({ firstname: "Marie", lastname: "Curie" })
+    .withAgencyReferent({ firstName: "Marie", lastName: "Curie" })
     .withSourceConventionDraftId(sourceConventionDraftId)
     .build();
 
@@ -123,8 +123,8 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
               status: assessment.status,
             },
             beneficiary: {
-              firstname: validatedConvention.signatories.beneficiary.firstName,
-              lastname: validatedConvention.signatories.beneficiary.lastName,
+              firstName: validatedConvention.signatories.beneficiary.firstName,
+              lastName: validatedConvention.signatories.beneficiary.lastName,
             },
             dateEnd: validatedConvention.dateEnd,
             id: validatedConvention.id,
@@ -140,8 +140,8 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
               status: assessment2.status,
             },
             beneficiary: {
-              firstname: validatedConvention2.signatories.beneficiary.firstName,
-              lastname: validatedConvention2.signatories.beneficiary.lastName,
+              firstName: validatedConvention2.signatories.beneficiary.firstName,
+              lastName: validatedConvention2.signatories.beneficiary.lastName,
             },
             dateEnd: validatedConvention2.dateEnd,
             id: validatedConvention2.id,
@@ -152,8 +152,8 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
           {
             assessment: null,
             beneficiary: {
-              firstname: validatedConvention3.signatories.beneficiary.firstName,
-              lastname: validatedConvention3.signatories.beneficiary.lastName,
+              firstName: validatedConvention3.signatories.beneficiary.firstName,
+              lastName: validatedConvention3.signatories.beneficiary.lastName,
             },
             dateEnd: validatedConvention3.dateEnd,
             id: validatedConvention3.id,
@@ -187,9 +187,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
             {
               assessment: null,
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConvention3.signatories.beneficiary.firstName,
-                lastname: validatedConvention3.signatories.beneficiary.lastName,
+                lastName: validatedConvention3.signatories.beneficiary.lastName,
               },
               dateEnd: validatedConvention3.dateEnd,
               id: validatedConvention3.id,
@@ -227,9 +227,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
                 status: assessment.status,
               },
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConvention.signatories.beneficiary.firstName,
-                lastname: validatedConvention.signatories.beneficiary.lastName,
+                lastName: validatedConvention.signatories.beneficiary.lastName,
               },
               dateEnd: validatedConvention.dateEnd,
               id: validatedConvention.id,
@@ -245,9 +245,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
                 status: assessment2.status,
               },
               beneficiary: {
-                firstname:
+                firstName:
                   validatedConvention2.signatories.beneficiary.firstName,
-                lastname: validatedConvention2.signatories.beneficiary.lastName,
+                lastName: validatedConvention2.signatories.beneficiary.lastName,
               },
               dateEnd: validatedConvention2.dateEnd,
               id: validatedConvention2.id,
@@ -286,9 +286,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
                   status: assessment.status,
                 },
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConvention.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     validatedConvention.signatories.beneficiary.lastName,
                 },
                 dateEnd: validatedConvention.dateEnd,
@@ -327,9 +327,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
                   status: assessment.status,
                 },
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConvention.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     validatedConvention.signatories.beneficiary.lastName,
                 },
                 dateEnd: validatedConvention.dateEnd,
@@ -371,9 +371,9 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
                   status: assessment.status,
                 },
                 beneficiary: {
-                  firstname:
+                  firstName:
                     validatedConvention.signatories.beneficiary.firstName,
-                  lastname:
+                  lastName:
                     validatedConvention.signatories.beneficiary.lastName,
                 },
                 dateEnd: validatedConvention.dateEnd,
@@ -425,8 +425,8 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
             id: validatedConvention.id,
             dateEnd: validatedConvention.dateEnd,
             beneficiary: {
-              firstname: validatedConvention.signatories.beneficiary.firstName,
-              lastname: validatedConvention.signatories.beneficiary.lastName,
+              firstName: validatedConvention.signatories.beneficiary.firstName,
+              lastName: validatedConvention.signatories.beneficiary.lastName,
             },
             assessment: null,
             agencyId: unknownAgencyId,
