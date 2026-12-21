@@ -18,6 +18,7 @@ import type {
   OtpChallengePurpose,
   PhoneStatus,
   SiretDto,
+  SpecialConditions,
   SubscriberErrorFeedback,
 } from "shared";
 
@@ -600,6 +601,7 @@ interface ImmersionOffers {
   score: Generated<number | null>;
   appellation_code: number;
   immersion_activities: string | null;
+  special_conditions: JSONColumnType<SpecialConditions> | null;
 }
 
 type ContactMode = "EMAIL" | "IN_PERSON" | "PHONE";

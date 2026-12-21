@@ -27,6 +27,7 @@ export * from "./heading-section";
 export * from "./hero-header";
 export * from "./inputs";
 export * from "./label";
+export * from "./label-content";
 export * from "./link";
 export * from "./loader";
 export * from "./main-wrapper";

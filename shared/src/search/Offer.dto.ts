@@ -8,6 +8,7 @@ import type {
   EstablishmentWebSite,
   FitForDisableWorkerOption,
   WithImmersionActivities,
+  WithSpecialConditions,
 } from "../formEstablishment/FormEstablishment.dto";
 import type { GeoPositionDto } from "../geoPosition/geoPosition.dto";
 import type { NafCode, NafSousClasseLabel } from "../naf/naf.dto";
@@ -20,7 +21,9 @@ import type {
 import type { NumberEmployeesRange, SiretDto } from "../siret/siret";
 import type { DateTimeIsoString } from "../utils/date";
 
-export type OfferAppellationDto = AppellationDto & WithImmersionActivities;
+export type OfferAppellationDto = AppellationDto &
+  WithImmersionActivities &
+  WithSpecialConditions;
 
 type CommonOfferDto = {
   rome: RomeCode;

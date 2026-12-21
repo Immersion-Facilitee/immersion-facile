@@ -121,7 +121,12 @@ const makeValidatedOffers = async (
     );
 
   return offers.map(
-    ({ appellationCode, remoteWorkMode, immersionActivities }) => {
+    ({
+      appellationCode,
+      remoteWorkMode,
+      immersionActivities,
+      specialConditions,
+    }) => {
       const appelationAndRome = appellations.find(
         (appelation) => appelation.appellationCode === appellationCode,
       );
@@ -131,6 +136,7 @@ const makeValidatedOffers = async (
         ...appelationAndRome,
         remoteWorkMode,
         immersionActivities,
+        specialConditions,
       };
     },
   );

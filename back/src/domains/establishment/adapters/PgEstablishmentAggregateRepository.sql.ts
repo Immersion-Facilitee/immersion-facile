@@ -495,6 +495,7 @@ const makeGetFilteredResultsSubQueryBuilder = ({
                   "appellation_code",
                   "remote_work_mode",
                   "immersion_activities",
+                  "special_conditions",
                 ]),
               (eb) =>
                 romeCodes
@@ -538,7 +539,8 @@ const makeGetFilteredResultsSubQueryBuilder = ({
               ( JSON_BUILD_OBJECT(
                   'appellationCode', a.ogr_appellation::text,
                   'appellationLabel', a.libelle_appellation_long,
-                  'immersionActivities', offer.immersion_activities
+                  'immersionActivities', offer.immersion_activities,
+                  'specialConditions', offer.special_conditions
                   ) ORDER BY a.ogr_appellation)`.as("appellations"),
           sql<number>`ROW_NUMBER() OVER (ORDER BY ${makeOrderByClauses(
             sort,

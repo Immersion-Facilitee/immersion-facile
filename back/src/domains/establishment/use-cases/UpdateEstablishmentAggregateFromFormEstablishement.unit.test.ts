@@ -16,6 +16,7 @@ import {
   type FormEstablishmentDto,
   FormEstablishmentDtoBuilder,
   type SiretDto,
+  type SpecialConditions,
   UserBuilder,
   updatedAddress1,
   updatedAddress2,
@@ -1320,6 +1321,42 @@ describe("Update Establishment aggregate from form data", () => {
               {
                 ...initialOffer,
                 immersionActivities,
+                createdAt: timeGateway.now(),
+              },
+            ],
+          ],
+        );
+      });
+
+      it("keeps special conditions of an offer", async () => {
+        uow.userRepository.users = [user];
+        const initialOffer = updatedFormEstablishment.offers[0];
+        const specialConditions: SpecialConditions = {
+          hasNoSpecialCondition: false,
+          conditions: [
+            { kind: "schedule", description: "Présence un samedi sur deux" },
+          ],
+        };
+
+        await updateEstablishmentAggregateFromFormUseCase.execute(
+          {
+            formEstablishment: {
+              ...updatedFormEstablishment,
+              offers: [{ ...initialOffer, specialConditions }],
+            },
+          },
+          { userId: user.id },
+        );
+
+        expectToEqual(
+          uow.establishmentAggregateRepository.establishmentAggregates.map(
+            ({ offers }) => offers,
+          ),
+          [
+            [
+              {
+                ...initialOffer,
+                specialConditions,
                 createdAt: timeGateway.now(),
               },
             ],

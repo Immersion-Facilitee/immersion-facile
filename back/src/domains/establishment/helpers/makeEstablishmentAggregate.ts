@@ -137,9 +137,10 @@ export const makeEstablishmentAggregate = async ({
     },
     userRights: updatedUserRights,
     offers: formEstablishment.offers.map(
-      ({ immersionActivities, ...offer }) => ({
+      ({ immersionActivities, specialConditions, ...offer }) => ({
         ...offer,
         ...(immersionActivities ? { immersionActivities } : {}),
+        ...(specialConditions ? { specialConditions } : {}),
         createdAt: timeGateway.now(),
       }),
     ),

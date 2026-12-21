@@ -11,6 +11,7 @@ import {
   LocationBuilder,
   type NafCode,
   type SearchSortedBy,
+  type SpecialConditions,
   UserBuilder,
   type WithAcquisition,
   type WithSort,
@@ -345,6 +346,52 @@ describe("PgEstablishmentAggregateRepository", () => {
                   appellationLabel: cartographeImmersionOffer.appellationLabel,
                   immersionActivities:
                     "Réaliser des relevés de terrain\nMettre à jour les cartes",
+                },
+              ],
+            ],
+          );
+        });
+      });
+
+      describe("special conditions", () => {
+        it("returns special conditions of each appellation when provided", async () => {
+          const specialConditions: SpecialConditions = {
+            hasNoSpecialCondition: false,
+            conditions: [
+              { kind: "mobility", description: "Permis B recommandé" },
+            ],
+          };
+          await pgEstablishmentAggregateRepository.insertEstablishmentAggregate(
+            new EstablishmentAggregateBuilder()
+              .withEstablishmentSiret("11111111111111")
+              .withOffers([
+                { ...cartographeImmersionOffer, specialConditions },
+                analysteEnGeomatiqueImmersionOffer,
+              ])
+              .withUserRights([osefUserRight])
+              .build(),
+          );
+
+          const { data } = await pgEstablishmentAggregateRepository.getOffers({
+            pagination: { page: 1, perPage: 20 },
+            sort: defaultSort,
+            filters: defaultFilters,
+          });
+
+          expectToEqual(
+            data.map(({ appellations }) => appellations),
+            [
+              [
+                {
+                  appellationCode:
+                    analysteEnGeomatiqueImmersionOffer.appellationCode,
+                  appellationLabel:
+                    analysteEnGeomatiqueImmersionOffer.appellationLabel,
+                },
+                {
+                  appellationCode: cartographeImmersionOffer.appellationCode,
+                  appellationLabel: cartographeImmersionOffer.appellationLabel,
+                  specialConditions,
                 },
               ],
             ],
@@ -2706,6 +2753,20 @@ describe("PgEstablishmentAggregateRepository", () => {
         immersionActivities:
           "Participer à la fabrication des pains\nObserver le pétrissage",
       };
+      const offerWithSpecialConditions: OfferEntity = {
+        ...offerWithoutImmersionActivities,
+        specialConditions: {
+          hasNoSpecialCondition: false,
+          conditions: [
+            { kind: "schedule", description: "Présence un samedi sur deux" },
+            { kind: "loadCarrying", description: "Sacs de 25 kg" },
+          ],
+        },
+      };
+      const offerWithNoSpecialCondition: OfferEntity = {
+        ...offerWithoutImmersionActivities,
+        specialConditions: { hasNoSpecialCondition: true, conditions: [] },
+      };
 
       const updatedAt = new Date();
       const aquisition: WithAcquisition = {
@@ -2971,6 +3032,39 @@ describe("PgEstablishmentAggregateRepository", () => {
             .withUserRights([osefUserRight])
             .build(),
           title: "removes immersion activities of an existing offer",
+        },
+        {
+          originalEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithoutImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          updatedEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithSpecialConditions])
+            .withUserRights([osefUserRight])
+            .build(),
+          title: "adds special conditions to an existing offer",
+        },
+        {
+          originalEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithSpecialConditions])
+            .withUserRights([osefUserRight])
+            .build(),
+          updatedEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithNoSpecialCondition])
+            .withUserRights([osefUserRight])
+            .build(),
+          title: "replaces special conditions of an existing offer",
+        },
+        {
+          originalEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithSpecialConditions])
+            .withUserRights([osefUserRight])
+            .build(),
+          updatedEstablishment: new EstablishmentAggregateBuilder()
+            .withOffers([offerWithoutImmersionActivities])
+            .withUserRights([osefUserRight])
+            .build(),
+          title: "removes special conditions of an existing offer",
         },
       ] satisfies {
         originalEstablishment: EstablishmentAggregate;

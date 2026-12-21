@@ -51,6 +51,15 @@ const searchImmersionResult: SearchImmersionResultPublicV3 = {
       appellationLabel: "Styliste",
       immersionActivities:
         "Participer à la création des croquis de la collection\nObserver la sélection des tissus avec l'équipe",
+      specialConditions: {
+        hasNoSpecialCondition: false,
+        conditions: [
+          {
+            kind: "schedule",
+            description: "Présence un samedi sur deux",
+          },
+        ],
+      },
     },
     {
       appellationCode: "12831",
