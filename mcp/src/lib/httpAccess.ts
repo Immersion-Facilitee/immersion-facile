@@ -9,7 +9,7 @@ export type ListenConfig = {
   allowedHostnames: string[];
 };
 
-const parseCsv = (value: string | undefined): string[] =>
+const splitAllowedHosts = (value: string | undefined): string[] =>
   (value ?? "")
     .split(",")
     .map((part) => part.trim())
@@ -29,7 +29,7 @@ export const resolveListenConfig = (env: NodeJS.ProcessEnv): ListenConfig => {
     (env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
   const port = Number(env.PORT ?? 3100);
   const isLoopback = LOOPBACK_BIND_HOSTS.has(host);
-  const configuredHosts = parseCsv(env.MCP_ALLOWED_HOSTS);
+  const configuredHosts = splitAllowedHosts(env.MCP_ALLOWED_HOSTS);
 
   if (!isLoopback && configuredHosts.length === 0) {
     throw new Error(
