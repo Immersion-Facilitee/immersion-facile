@@ -30,5 +30,7 @@ bi/dbt_packages/
 bi/logs/
 bi/dbt-build.tar.gz
 bi/dbt-build/
+mcp/build/
+mcp/mcp-build.tar.gz
 
 *:Zone.Identifier

@@ -5,12 +5,13 @@ import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 
 import {
+  hostHeaderValidation,
   localhostHostValidation,
-  localhostOriginValidation,
   toNodeHandler,
 } from "@modelcontextprotocol/node";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 
+import { resolveListenConfig } from "./lib/httpAccess";
 import { registerGetLegalInfoTool } from "./tools/getLegalInfo";
 import { registerSearchImmersionOffersTool } from "./tools/searchImmersionOffers";
 
@@ -20,16 +21,7 @@ if (existsSync(envPath)) {
   loadEnvFile(envPath);
 }
 
-const HOST = process.env.HOST ?? "127.0.0.1";
-const PORT = Number(process.env.PORT ?? 3100);
-
-const LOOPBACK_BIND_HOSTS = new Set(["127.0.0.1", "::1", "localhost"]);
-
-if (!LOOPBACK_BIND_HOSTS.has(HOST)) {
-  throw new Error(
-    `MCP server refuses to bind to non-loopback HOST=${HOST} without authentication. Use 127.0.0.1 (default), ::1 or localhost, or put auth / a reverse-proxy in front before exposing the server.`,
-  );
-}
+const listenConfig = resolveListenConfig(process.env);
 
 const createImmersionFacileMcpServer = () => {
   const server = new McpServer(
@@ -55,16 +47,18 @@ const createImmersionFacileMcpServer = () => {
 const mcpHandler = createMcpHandler(() => createImmersionFacileMcpServer());
 
 const httpHandler = toNodeHandler(mcpHandler);
-const validateHost = localhostHostValidation();
-const validateOrigin = localhostOriginValidation();
+const validateHost = listenConfig.isLoopback
+  ? localhostHostValidation()
+  : hostHeaderValidation(listenConfig.allowedHostnames);
 
 createServer((req, res) => {
-  if (!validateHost(req, res) || !validateOrigin(req, res)) {
+  if (!validateHost(req, res)) {
     return;
   }
+
   return httpHandler(req, res);
-}).listen(PORT, HOST, () => {
+}).listen(listenConfig.port, listenConfig.host, () => {
   console.log(
-    `Immersion Facilitée MCP server listening on http://${HOST}:${PORT}`,
+    `Immersion Facilitée MCP server listening on http://${listenConfig.host}:${listenConfig.port}`,
   );
 });

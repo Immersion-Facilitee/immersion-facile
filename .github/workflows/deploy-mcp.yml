@@ -1,0 +1,67 @@
+name: "Deploy MCP"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de déploiement (défaut : SHA du commit)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-mcp-artefact:
+    name: "Build MCP"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 10.32.1
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
+      - name: Build MCP
+        run: pnpm mcp build
+      - name: Archive build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-build
+          path: mcp/mcp-build.tar.gz
+
+  deploy-mcp:
+    name: "Deploy MCP to prod"
+    needs:
+      - build-mcp-artefact
+    runs-on: ubuntu-latest
+    environment: prod
+    concurrency:
+      group: deploy-mcp-prod
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install scalingo CLI
+        uses: ./.github/actions/install-scalingo-cli
+      - name: Download MCP artefact
+        uses: actions/download-artifact@v4
+        with:
+          name: mcp-build
+      - name: Login to scalingo
+        run: scalingo login --api-token ${{ secrets.SCALINGO_API_TOKEN }}
+      - name: Deploy MCP
+        env:
+          DEPLOY_TAG: ${{ inputs.tag != '' && inputs.tag || github.sha }}
+        run: |
+          scalingo --app if-prod-mcp --region osc-secnum-fr1 deploy mcp-build.tar.gz "$DEPLOY_TAG" || deploy_failed=true
+
+          if [ "$deploy_failed" = true ]; then
+            echo "MCP deployment failed! Retrying in 5 seconds..."
+            sleep 5
+            scalingo --app if-prod-mcp --region osc-secnum-fr1 deploy mcp-build.tar.gz "$DEPLOY_TAG"
+          fi

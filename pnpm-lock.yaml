@@ -567,6 +567,9 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.0.0
         version: 2.3.1
+      bun:
+        specifier: ^1.4.4
+        version: 1.4.5
       shared:
         specifier: workspace:*
         version: link:../shared
@@ -586,9 +589,6 @@ importers:
       '@types/node':
         specifier: ^24.12.0
         version: 24.12.0
-      tsx:
-        specifier: ^4.20.0
-        version: 4.21.0
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

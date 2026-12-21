@@ -1,0 +1,1 @@
+web: cd mcp && NODE_ENV=production exec pnpm start
