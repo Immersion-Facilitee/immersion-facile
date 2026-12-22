@@ -54,6 +54,7 @@ export const fillAutocomplete = async ({
     await clearButton.click();
   }
 
+  await expect(page.locator(locator)).toBeVisible();
   await page.locator(locator).pressSequentially(value, {
     delay: 50,
   });
