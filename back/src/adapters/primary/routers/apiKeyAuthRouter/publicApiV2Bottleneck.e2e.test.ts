@@ -91,11 +91,14 @@ describe("bottleneck", () => {
       createApiCall(sharedRequest, authorizationToken1, convention.id),
     ]);
 
-    expectArraysToEqual(
-      response.map((res) => res.status),
-      [200, 200, 429],
+    const successResponses = response.filter((res) => res.status === 200);
+    const tooManyRequestsResponses = response.filter(
+      (res) => res.status === 429,
     );
-    expectHttpResponseToEqual(response[2], {
+
+    expect(successResponses).toHaveLength(2);
+    expect(tooManyRequestsResponses).toHaveLength(1);
+    expectHttpResponseToEqual(tooManyRequestsResponses[0], {
       status: 429,
       body: {
         message: "Too many requests, please try again later.",
