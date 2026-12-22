@@ -109,7 +109,7 @@ export const toAssessmentDto = (
   return { ...assessment, createdBy: createdByWithoutEmail };
 };
 
-export const getOnlyAssessmentDto = (
+export const toNonLegacyAssessmentDto = (
   assessmentEntity: AssessmentEntity,
 ): AssessmentDto | undefined => {
   const assessment = toAssessmentDto(assessmentEntity);

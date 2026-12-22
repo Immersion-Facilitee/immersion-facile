@@ -30,7 +30,7 @@ import { makeShortLink } from "../../core/short-link/ShortLink";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
-import { getOnlyAssessmentDto } from "../entities/AssessmentEntity";
+import { toNonLegacyAssessmentDto } from "../entities/AssessmentEntity";
 import {
   retrieveConventionWithAgency,
   throwErrorIfSignatoryPhoneNumberNotValid,
@@ -101,7 +101,7 @@ export const makeSendAssessmentSignatureReminder = useCaseBuilder(
 
     if (!assessment) throw errors.assessment.notFound(convention.id);
 
-    const assessmentDto = getOnlyAssessmentDto(assessment);
+    const assessmentDto = toNonLegacyAssessmentDto(assessment);
     if (!assessmentDto)
       throw errors.assessment.signNotAvailableForLegacyAssessment();
 
