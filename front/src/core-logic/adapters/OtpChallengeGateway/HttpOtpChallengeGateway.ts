@@ -92,9 +92,8 @@ export class HttpOtpChallengeGateway implements OtpChallengeGateway {
       this.httpClient.getOtpSession({ queryParams: params }).then((response) =>
         match(response)
           .with({ status: 200 }, ({ body }) => body)
-          .with({ status: 401 }, () => null)
+          .with({ status: P.union(401, 403) }, () => null)
           .with({ status: 400 }, throwBadRequestWithExplicitMessage)
-          .with({ status: 403 }, throwWithBackMessage)
           .otherwise(otherwiseThrow),
       ),
     );
