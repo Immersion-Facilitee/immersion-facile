@@ -3,9 +3,11 @@ import {
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
+  type InseeEstablishmentDto,
   type SiretEstablishmentDto,
 } from "shared";
 import { EstablishmentAggregateBuilder } from "../../../establishment/helpers/EstablishmentBuilders";
+import { CustomTimeGateway } from "../../time-gateway/adapters/CustomTimeGateway";
 import {
   createInMemoryUow,
   type InMemoryUnitOfWork,
@@ -29,14 +31,16 @@ describe("GetSiretEstablishmentDto", () => {
   };
 
   let siretGateway: InMemorySiretGateway;
+  let timeGateway: CustomTimeGateway;
   let uow: InMemoryUnitOfWork;
   let getSiretEstablishmentDto: GetSiretEstablishmentDto;
 
   beforeEach(() => {
     siretGateway = new InMemorySiretGateway();
+    timeGateway = new CustomTimeGateway();
     uow = createInMemoryUow();
     getSiretEstablishmentDto = makeGetSiretEstablishmentDto({
-      deps: { siretGateway },
+      deps: { siretGateway, timeGateway },
       uowPerformer: new InMemoryUowPerformer(uow),
     });
   });
@@ -77,6 +81,43 @@ describe("GetSiretEstablishmentDto", () => {
         }),
         validAndAlreadySavedEstablishment,
       );
+    });
+
+    it("stores the sirene data of the looked up establishment without returning it", async () => {
+      const { isAlreadySaved: _, ...siretEstablishment } =
+        validAndAlreadySavedEstablishment;
+      const inseeEstablishment: InseeEstablishmentDto = {
+        siret: siretEstablishment.siret,
+        businessName: siretEstablishment.businessName,
+        address: {
+          streetNumberAndAddress: "20 AVENUE DE SEGUR",
+          postcode: "75007",
+          city: "PARIS 7",
+          departmentCode: "75",
+        },
+        communeInseeCode: "75107",
+        diffusionStatus: "diffusible",
+        isOpen: true,
+        nafDto: siretEstablishment.nafDto,
+        numberEmployeesRange: "3-5",
+      };
+      siretGateway.setSirenEstablishment({
+        ...siretEstablishment,
+        inseeEstablishment,
+      });
+
+      expectToEqual(
+        await getSiretEstablishmentDto.execute({
+          siret: siretEstablishment.siret,
+        }),
+        { ...siretEstablishment, isAlreadySaved: false },
+      );
+      expectToEqual(uow.inseeEstablishmentRepository.inseeEstablishments, {
+        [siretEstablishment.siret]: {
+          inseeEstablishment,
+          lastInseeCheckDate: timeGateway.now(),
+        },
+      });
     });
 
     it("return null when establishment is closed from siret gateway", async () => {

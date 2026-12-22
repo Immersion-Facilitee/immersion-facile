@@ -5,6 +5,7 @@ import {
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
+  type InseeEstablishmentDto,
 } from "shared";
 import type { DomainEvent } from "../../core/events/events";
 import {
@@ -50,6 +51,7 @@ describe("Add Convention", () => {
       deps: {
         createNewEvent,
         siretGateway,
+        timeGateway,
       },
     });
   });
@@ -271,6 +273,39 @@ describe("Add Convention", () => {
       ).toEqual({
         id: validConvention.id,
       });
+    });
+
+    it("stores the sirene data of the convention siret", async () => {
+      const inseeEstablishment: InseeEstablishmentDto = {
+        siret: validConvention.siret,
+        businessName: "MA P'TITE BOITE",
+        address: {
+          streetNumberAndAddress: "20 AVENUE DE SEGUR",
+          postcode: "75007",
+          city: "PARIS 7",
+          departmentCode: "75",
+        },
+        communeInseeCode: "75107",
+        diffusionStatus: "diffusible",
+        isOpen: true,
+        nafDto: { code: "7820Z", nomenclature: "NAFRev2" },
+        numberEmployeesRange: "10-19",
+      };
+      siretGateway.setSirenEstablishment({
+        ...new SiretEstablishmentDtoBuilder()
+          .withSiret(validConvention.siret)
+          .build(),
+        inseeEstablishment,
+      });
+
+      await addConvention.execute({ convention: validConvention });
+
+      expectToEqual(
+        uow.inseeEstablishmentRepository.inseeEstablishments[
+          validConvention.siret
+        ]?.inseeEstablishment,
+        inseeEstablishment,
+      );
     });
 
     it("Throws errors when the SIRET endpoint throws erorrs", async () => {

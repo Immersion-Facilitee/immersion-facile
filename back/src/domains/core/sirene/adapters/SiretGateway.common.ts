@@ -1,4 +1,9 @@
-import type { NumberEmployeesRange } from "shared";
+import type {
+  CommuneInseeCode,
+  DepartmentCode,
+  DiffusionStatus,
+  NumberEmployeesRange,
+} from "shared";
 
 export const getNumberEmployeesRangeByTefenCode = (
   tefenCode?: string,
@@ -46,4 +51,18 @@ const employeeRangeByTefenCode: Record<TefenCode, NumberEmployeesRange> = {
   "51": "2000-4999",
   "52": "5000-9999",
   "53": "+10000",
+};
+
+export const getDepartmentCodeFromCommuneInseeCode = (
+  communeInseeCode: CommuneInseeCode,
+): DepartmentCode =>
+  /^9[78]/.test(communeInseeCode)
+    ? communeInseeCode.slice(0, 3)
+    : communeInseeCode.slice(0, 2);
+
+export const getDiffusionStatusFromSireneCode = (
+  sireneDiffusionCode: string | null | undefined,
+): DiffusionStatus | undefined => {
+  if (sireneDiffusionCode === "O") return "diffusible";
+  if (sireneDiffusionCode === "P") return "partiallyDiffusible";
 };

@@ -1,4 +1,8 @@
-import type { SiretDto, SiretEstablishmentDto } from "shared";
+import type {
+  InseeEstablishmentDto,
+  SiretDto,
+  SiretEstablishmentDto,
+} from "shared";
 
 export type EstablishmentsFromSiretApi = Partial<
   Record<SiretDto, SiretEstablishmentResponseDto>
@@ -9,11 +13,16 @@ export type SiretEstablishmentResponseDto = Omit<
   "isAlreadySaved"
 >;
 
+export type SiretEstablishmentWithInseeDataDto =
+  SiretEstablishmentResponseDto & {
+    inseeEstablishment?: InseeEstablishmentDto;
+  };
+
 export interface SiretGateway {
   getEstablishmentBySiret(
     siret: SiretDto,
     includeClosedEstablishments?: boolean,
-  ): Promise<SiretEstablishmentResponseDto | undefined>;
+  ): Promise<SiretEstablishmentWithInseeDataDto | undefined>;
   getEstablishmentUpdatedBetween(
     fromDate: Date,
     toDate: Date,
