@@ -1,19 +1,24 @@
 import {
+  type AssessmentCreator,
   type AssessmentDto,
   type ConventionDto,
   type ConventionStatus,
   calculateTotalImmersionHoursBetweenDateComplex,
+  type Email,
   errors,
   isAssessmentDto,
   type LegacyAssessmentDto,
 } from "shared";
 import type { EntityFromDto } from "../../../utils/EntityFromDto";
 
+export type AssessmentEntityCreator = AssessmentCreator & { email: Email };
+
 export type AssessmentEntity = EntityFromDto<
   AssessmentDto | LegacyAssessmentDto,
   "Assessment"
 > & {
   numberOfHoursActuallyMade: number | null;
+  createdBy?: AssessmentEntityCreator;
 };
 
 export const acceptedConventionStatusesForAssessment: ConventionStatus[] = [
@@ -36,28 +41,73 @@ const calculateNumberOfHoursActuallyMade = (
   );
 };
 
-export const createAssessmentEntity = (
-  assessment: AssessmentDto,
-  convention: ConventionDto,
-): AssessmentEntity => {
-  if (!acceptedConventionStatusesForAssessment.includes(convention.status))
-    throw errors.assessment.badStatus(convention.status);
+export const toAssessmentEntity = ({
+  assessment,
+  numberOfHoursActuallyMade,
+  creatorEmail,
+}: {
+  assessment: AssessmentDto | LegacyAssessmentDto;
+  numberOfHoursActuallyMade: number | null;
+  creatorEmail?: Email;
+}): AssessmentEntity => {
+  if (!isAssessmentDto(assessment))
+    return {
+      _entityName: "Assessment",
+      ...assessment,
+      numberOfHoursActuallyMade,
+    };
+
+  const { createdBy, ...assessmentFields } = assessment;
 
   return {
     _entityName: "Assessment",
-    ...assessment,
+    ...assessmentFields,
+    numberOfHoursActuallyMade,
+    ...(createdBy && creatorEmail
+      ? { createdBy: { ...createdBy, email: creatorEmail } }
+      : {}),
+  };
+};
+
+export const createAssessmentEntity = ({
+  assessment,
+  convention,
+  creatorEmail,
+}: {
+  assessment: AssessmentDto;
+  convention: ConventionDto;
+  creatorEmail: Email;
+}): AssessmentEntity => {
+  if (!acceptedConventionStatusesForAssessment.includes(convention.status))
+    throw errors.assessment.badStatus(convention.status);
+
+  const { createdBy, ...assessmentFields } = assessment;
+
+  return {
+    _entityName: "Assessment",
+    ...assessmentFields,
     numberOfHoursActuallyMade: calculateNumberOfHoursActuallyMade(
       assessment,
       convention,
     ),
+    ...(createdBy ? { createdBy: { ...createdBy, email: creatorEmail } } : {}),
   };
 };
 
-export const toAssessmentDto = ({
-  _entityName,
-  numberOfHoursActuallyMade: _numberOfHoursActuallyMade,
-  ...assessmentEntity
-}: AssessmentEntity): AssessmentDto | LegacyAssessmentDto => assessmentEntity;
+export const toAssessmentDto = (
+  assessmentEntity: AssessmentEntity,
+): AssessmentDto | LegacyAssessmentDto => {
+  const {
+    _entityName,
+    numberOfHoursActuallyMade: _numberOfHoursActuallyMade,
+    ...assessment
+  } = assessmentEntity;
+
+  if (!isAssessmentDto(assessment) || !assessment.createdBy) return assessment;
+
+  const { email: _email, ...createdByWithoutEmail } = assessment.createdBy;
+  return { ...assessment, createdBy: createdByWithoutEmail };
+};
 
 export const getOnlyAssessmentDto = (
   assessmentEntity: AssessmentEntity,

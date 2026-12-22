@@ -60,7 +60,6 @@ export class SimulatedAssessmentGateway implements AssessmentGateway {
       createdAt: new Date().toISOString(),
       createdBy: {
         role: "counsellor",
-        email: "marie@agence.fr",
         firstName: "Marie",
         lastName: "Dupont",
         organizationName: "Mission Locale",

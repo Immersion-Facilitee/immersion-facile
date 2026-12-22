@@ -105,7 +105,6 @@ describe("Immersion Assessment slice", () => {
       createdAt: new Date().toISOString(),
       createdBy: {
         role: "counsellor",
-        email: "marie@agence.fr",
         firstName: "Marie",
         lastName: "Dupont",
         organizationName: "Mission Locale",

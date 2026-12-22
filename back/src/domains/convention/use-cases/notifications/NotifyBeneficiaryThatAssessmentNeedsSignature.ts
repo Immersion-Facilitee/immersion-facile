@@ -12,6 +12,7 @@ import { makeEmailHash } from "../../../../utils/jwt";
 import type { SaveNotificationAndRelatedEvent } from "../../../core/notifications/helpers/Notification";
 import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
+import { getOnlyAssessmentDto } from "../../entities/AssessmentEntity";
 
 export type NotifyBeneficiaryThatAssessmentNeedsSignature = ReturnType<
   typeof makeNotifyBeneficiaryThatAssessmentNeedsSignature
@@ -52,8 +53,7 @@ export const makeNotifyBeneficiaryThatAssessmentNeedsSignature = useCaseBuilder(
     if (assessment.status === "DID_NOT_SHOW") return;
 
     const beneficiary = convention.signatories.beneficiary;
-    const createdBy =
-      "createdBy" in assessment ? assessment.createdBy : undefined;
+    const createdBy = getOnlyAssessmentDto(assessment)?.createdBy;
 
     await deps.saveNotificationAndRelatedEvent(uow, {
       kind: "email",

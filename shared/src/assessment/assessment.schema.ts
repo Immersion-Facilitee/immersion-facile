@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { ConventionReadDto } from "../convention/convention.dto";
 import { conventionIdSchema } from "../convention/convention.schema";
-import { emailSchema } from "../email/email.schema";
 import { errors } from "../errors/errors";
 import { allowedRolesToCreateAssessment } from "../role/role.dto";
 import { calculateTotalImmersionHoursBetweenDateComplex } from "../schedule/ScheduleUtils";
@@ -85,10 +84,9 @@ const withEndedWithAJobSchema: ZodSchemaWithInputMatchingOutput<WithEndedWithAJo
     { error: "Veuillez sélectionnez une option" },
   );
 
-const assessmentCreatorSchema: ZodSchemaWithInputMatchingOutput<AssessmentCreator> =
+export const assessmentCreatorSchema: ZodSchemaWithInputMatchingOutput<AssessmentCreator> =
   z.object({
     role: z.enum(allowedRolesToCreateAssessment),
-    email: emailSchema,
     firstName: firstnameSchema,
     lastName: lastnameSchema,
     organizationName: zStringMinLength1Max255,

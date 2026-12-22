@@ -98,7 +98,11 @@ describe("BroadcastToFranceTravailOrchestrator", () => {
       conventionWithoutAssessment,
     ]);
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, convention),
+      createAssessmentEntity({
+        assessment,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
     uow.userRepository.users = [validator];
     uow.agencyRepository.agencies = [
@@ -171,7 +175,11 @@ describe("BroadcastToFranceTravailOrchestrator", () => {
       conventionWithLegacyAssessment,
     ]);
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, convention),
+      createAssessmentEntity({
+        assessment,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
       {
         _entityName: "Assessment",
         status: "FINISHED",

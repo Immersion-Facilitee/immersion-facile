@@ -65,10 +65,12 @@ export const makeSignAssessment = useCaseBuilder("SignAssessment")
       beneficiaryFeedback: inputParams.beneficiaryFeedback,
       signedAt: now.toISOString(),
     };
+    const { createdBy: _createdBy, ...signedAssessmentFields } =
+      signedAssessmentDto;
 
     await uow.assessmentRepository.update({
       ...assessmentEntity,
-      ...signedAssessmentDto,
+      ...signedAssessmentFields,
     });
 
     await uow.outboxRepository.save(

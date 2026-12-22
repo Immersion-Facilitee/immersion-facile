@@ -47,7 +47,6 @@ describe("assessment helpers", () => {
       expect(
         getFormattedAssessmentCreatedBy({
           role: "establishment-tutor",
-          email: "tutor@example.com",
           firstName: "jean",
           lastName: "dupont",
           organizationName: "Acme",
@@ -59,7 +58,6 @@ describe("assessment helpers", () => {
       expect(
         getFormattedAssessmentCreatedBy({
           role: "establishment-tutor",
-          email: "tutor@example.com",
           firstName: "",
           lastName: "",
           organizationName: "Acme",
@@ -71,7 +69,6 @@ describe("assessment helpers", () => {
       expect(
         getFormattedAssessmentCreatedBy({
           role: "counsellor",
-          email: "counsellor@example.com",
           firstName: "",
           lastName: "",
           organizationName: "Mission Locale",

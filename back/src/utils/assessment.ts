@@ -1,10 +1,11 @@
 import {
-  type AssessmentDto,
   type AssessmentMode,
+  assessmentCreatorSchema,
   assessmentDtoSchema,
   type ConventionActorRole,
   type ConventionDto,
   type ConventionRelatedJwtPayload,
+  emailSchema,
   errors,
   getConventionManageAllowedRolesForConnectedUser,
   hasAllowedRoleOnAssessment,
@@ -14,7 +15,10 @@ import {
 } from "shared";
 import { z } from "zod";
 import { getUserWithRights } from "../domains/connected-users/helpers/userRights.helper";
-import type { AssessmentEntity } from "../domains/convention/entities/AssessmentEntity";
+import type {
+  AssessmentEntity,
+  AssessmentEntityCreator,
+} from "../domains/convention/entities/AssessmentEntity";
 import type { UnitOfWork } from "../domains/core/unit-of-work/ports/UnitOfWork";
 import { isSomeEmailMatchingEmailHash } from "./emailHash";
 
@@ -51,15 +55,17 @@ export const throwForbiddenIfNotAllowedForAssessments = async ({
   }
 };
 
+export const assessmentEntityCreatorSchema: ZodSchemaWithInputMatchingOutput<AssessmentEntityCreator> =
+  assessmentCreatorSchema.and(z.object({ email: emailSchema }));
+
 export const assessmentEntitySchema: ZodSchemaWithInputMatchingOutput<AssessmentEntity> =
-  (assessmentDtoSchema as ZodSchemaWithInputMatchingOutput<AssessmentDto>)
-    .or(legacyAssessmentDtoSchema)
-    .and(
-      z.object({
-        _entityName: z.literal("Assessment"),
-        numberOfHoursActuallyMade: z.number().or(z.null()),
-      }),
-    );
+  assessmentDtoSchema.or(legacyAssessmentDtoSchema).and(
+    z.object({
+      _entityName: z.literal("Assessment"),
+      numberOfHoursActuallyMade: z.number().or(z.null()),
+      createdBy: assessmentEntityCreatorSchema.optional(),
+    }),
+  );
 
 const assessmentEmailsByRole = (
   convention: ConventionDto,

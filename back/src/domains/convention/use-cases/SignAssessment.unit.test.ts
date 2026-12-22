@@ -22,7 +22,10 @@ import {
 } from "../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { TestUuidGenerator } from "../../core/uuid-generator/adapters/UuidGeneratorImplementations";
-import type { AssessmentEntity } from "../entities/AssessmentEntity";
+import {
+  type AssessmentEntity,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import { makeSignAssessment } from "./SignAssessment";
 
 const CONVENTION_ID = "a99eaca1-ee70-4c90-b3f4-668d492f7392";
@@ -31,11 +34,13 @@ const convention = new ConventionDtoBuilder()
   .withStatus("ACCEPTED_BY_VALIDATOR")
   .withId(CONVENTION_ID)
   .build();
-const assessmentEntity: AssessmentEntity = {
-  _entityName: "Assessment",
-  ...new AssessmentDtoBuilder().withConventionId(convention.id).build(),
+const assessmentEntity: AssessmentEntity = toAssessmentEntity({
+  assessment: new AssessmentDtoBuilder()
+    .withConventionId(convention.id)
+    .build(),
   numberOfHoursActuallyMade: 40,
-};
+  creatorEmail: convention.establishmentTutor.email,
+});
 const beneficiaryJwtPayload: ConventionDomainJwtPayload = {
   applicationId: convention.id,
   role: "beneficiary",
@@ -175,9 +180,8 @@ describe("SignAssessment", () => {
       });
 
       it("throws when assessment already signed", async () => {
-        const signedAssessment: AssessmentEntity = {
-          _entityName: "Assessment",
-          ...new AssessmentDtoBuilder()
+        const signedAssessment: AssessmentEntity = toAssessmentEntity({
+          assessment: new AssessmentDtoBuilder()
             .withConventionId(convention.id)
             .withBeneficiarySignature({
               beneficiaryAgreement: true,
@@ -186,7 +190,8 @@ describe("SignAssessment", () => {
             })
             .build(),
           numberOfHoursActuallyMade: 40,
-        };
+          creatorEmail: convention.establishmentTutor.email,
+        });
         uow.assessmentRepository.assessments = [signedAssessment];
 
         await expectPromiseToFailWithError(
@@ -239,11 +244,14 @@ describe("SignAssessment", () => {
         const signedAssessmentEntity =
           await uow.assessmentRepository.getByConventionId(convention.id);
 
-        expectToEqual(signedAssessmentEntity, {
-          ...assessmentEntity,
+        const signatureProps = {
           beneficiaryAgreement: true,
           beneficiaryFeedback: "Mon commentaire",
           signedAt: expectedSignedAt.toISOString(),
+        };
+        expectToEqual(signedAssessmentEntity, {
+          ...assessmentEntity,
+          ...signatureProps,
         });
         expectObjectInArrayToMatch(uow.outboxRepository.events, [
           {
@@ -281,11 +289,14 @@ describe("SignAssessment", () => {
           await uow.assessmentRepository.getByConventionIds([convention.id])
         ).at(0);
 
-        expectToEqual(signedAssessmentEntity, {
-          ...assessmentEntity,
+        const signatureProps = {
           beneficiaryAgreement: true,
           beneficiaryFeedback: null,
           signedAt: expectedSignedAt.toISOString(),
+        };
+        expectToEqual(signedAssessmentEntity, {
+          ...assessmentEntity,
+          ...signatureProps,
         });
         expectObjectInArrayToMatch(uow.outboxRepository.events, [
           {
@@ -323,11 +334,14 @@ describe("SignAssessment", () => {
           await uow.assessmentRepository.getByConventionIds([convention.id])
         ).at(0);
 
-        expectToEqual(signedAssessmentEntity, {
-          ...assessmentEntity,
+        const signatureProps = {
           beneficiaryAgreement: false,
           beneficiaryFeedback: "Je ne suis pas d'accord",
           signedAt: expectedSignedAt.toISOString(),
+        };
+        expectToEqual(signedAssessmentEntity, {
+          ...assessmentEntity,
+          ...signatureProps,
         });
         expectObjectInArrayToMatch(uow.outboxRepository.events, [
           {
@@ -366,11 +380,14 @@ describe("SignAssessment", () => {
         const signedAssessmentEntity =
           await uow.assessmentRepository.getByConventionId(convention.id);
 
-        expectToEqual(signedAssessmentEntity, {
-          ...assessmentEntity,
+        const signatureProps = {
           beneficiaryAgreement: true,
           beneficiaryFeedback: "Mon commentaire",
           signedAt: expectedSignedAt.toISOString(),
+        };
+        expectToEqual(signedAssessmentEntity, {
+          ...assessmentEntity,
+          ...signatureProps,
         });
         expectObjectInArrayToMatch(uow.outboxRepository.events, [
           {
