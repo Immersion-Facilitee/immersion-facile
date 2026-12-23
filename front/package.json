@@ -18,7 +18,8 @@
     "check": "pnpm -w check:glob ./front/src",
     "fullcheck": "pnpm -w fullcheck --filter=front",
     "predev": "react-dsfr update-icons",
-    "prebuild": "react-dsfr update-icons"
+    "prebuild": "react-dsfr update-icons",
+    "prebuild-scalingo": "react-dsfr update-icons"
   },
   "devDependencies": {
     "@codegouvfr/react-dsfr": "^1.30.2",
