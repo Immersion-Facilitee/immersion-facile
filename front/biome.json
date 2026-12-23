@@ -11,9 +11,48 @@
       },
       "correctness": {
         "useExhaustiveDependencies": "warn"
+      },
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "**/ConnectedPrivateRoutePage",
+                  "**/ConnectedPrivateRoutePage.tsx"
+                ],
+                "importNamePattern": "ConnectedPrivateRoutePage",
+                "message": "Le wrapper d'authentification doit être posé dans Router.tsx"
+              }
+            ]
+          }
+        }
       }
     }
   },
+  "overrides": [
+    {
+      "includes": [
+        "src/app/routes/Router.tsx",
+        "src/app/pages/auth/*PrivateRoutePage.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "node:test": "Tests run with bun test: use its globals (describe, it, beforeEach, afterEach...) instead of node:test."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "files": {
     "maxSize": 10485760,
     "ignoreUnknown": true,

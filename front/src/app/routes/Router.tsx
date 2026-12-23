@@ -13,12 +13,13 @@ import {
   frontRoutes,
   useRoute,
 } from "shared";
+import { AddAgencyForm } from "src/app/components/forms/agency/AddAgencyForm";
 import { AdminAgencyDetail } from "src/app/components/forms/agency/AdminAgencyDetail";
 import { AgencyDetailForAgencyDashboard } from "src/app/components/forms/agency/AgencyDetailForAgencyDashboard";
+import { EstablishmentForm } from "src/app/components/forms/establishment/EstablishmentForm";
 import { useFeedbackTopic } from "src/app/hooks/feedback.hooks";
 import { AdminTabs } from "src/app/pages/admin/AdminTabs";
 import { AdminUserDetail } from "src/app/pages/admin/AdminUserDetail";
-import { AddAgencyPage } from "src/app/pages/agency/AddAgencyPage";
 import { AgencyUserRegistrationPage } from "src/app/pages/agency/AgencyUserRegistrationPage";
 import { AgencyDashboardMainTab } from "src/app/pages/agency-dashboard/AgencyDashboardMainTab";
 import { AdminPrivateRoutePage } from "src/app/pages/auth/AdminPrivateRoutePage";
@@ -59,7 +60,6 @@ import { ConventionDocumentPage } from "../pages/convention/ConventionDocumentPa
 import { ConventionManagePage } from "../pages/convention/ConventionManagePage";
 import { ConventionPageForExternals } from "../pages/convention/ConventionPageForExternals";
 import { ErrorPage } from "../pages/error/ErrorPage";
-import { EstablishmentCreationFormPage } from "../pages/establishment/EstablishmentCreationFormPage";
 import { HomePage } from "../pages/home/HomePage";
 import { AssessmentPage } from "../pages/immersion-assessment/AssessmentPage";
 import { SearchResultPage } from "../pages/search/SearchResultPage";
@@ -124,7 +124,16 @@ const getPageSideEffectByRouteName: Partial<Record<keyof Routes, () => void>> =
 const getPageByRouteName: {
   [K in keyof Routes]: (route: Route<Routes[K]>) => ReactNode;
 } = {
-  addAgency: (route) => <AddAgencyPage route={route} />,
+  addAgency: (route) => (
+    <ConnectedPrivateRoutePage
+      route={route}
+      oAuthConnectionPageHeader={
+        <PageHeader title="Ajout d'organisme encadrant les PMSMP" />
+      }
+    >
+      <AddAgencyForm />
+    </ConnectedPrivateRoutePage>
+  ),
   admin: (route) => (
     <AdminPrivateRoutePage route={frontRoutes.adminConventions(route.params)}>
       <AdminTabs route={frontRoutes.adminConventions(route.params)} />
@@ -243,7 +252,14 @@ const getPageByRouteName: {
       </ConnectedPrivateRoutePage>
     ),
   archivedConventionRequest: (route) => (
-    <ArchivedConventionRequestPage route={route} />
+    <ConnectedPrivateRoutePage
+      route={route}
+      oAuthConnectionPageHeader={
+        <PageHeader title="Vous devez vous connecter pour accéder à une convention archivée" />
+      }
+    >
+      <ArchivedConventionRequestPage route={route} />
+    </ConnectedPrivateRoutePage>
   ),
   beneficiaryDashboard: (route) => (
     <RedirectTo
@@ -343,7 +359,15 @@ const getPageByRouteName: {
       <EstablishmentDashboardMainTab route={route} />
     </DashboardPrivateRoutePage>
   ),
-  formEstablishment: (route) => <EstablishmentCreationFormPage route={route} />,
+  formEstablishment: (route) => (
+    <ConnectedPrivateRoutePage
+      route={route}
+      oAuthConnectionPageHeader={<PageHeader title="Inscrire une entreprise" />}
+      mainWrapperProps={{ vSpacing: 5 }}
+    >
+      <EstablishmentForm mode="create" />
+    </ConnectedPrivateRoutePage>
+  ),
   group: () => <SearchPage />,
   home: () => <HomePage type="default" />,
   homeAgencies: () => <HomePage type="agency" />,
