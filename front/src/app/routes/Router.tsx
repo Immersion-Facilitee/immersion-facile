@@ -28,7 +28,7 @@ import { DashboardPrivateRoutePage } from "src/app/pages/auth/DashboardPrivateRo
 import { MagicLinkInterstitialPage } from "src/app/pages/auth/MagicLinkInterstitialPage";
 import { OtpPrivateRoute } from "src/app/pages/auth/OtpPrivateRoute";
 import { BeneficiaryDashboardPage } from "src/app/pages/beneficiary-dashboard/BeneficiaryDashboardPage";
-import { ArchivedConventionRequestPage } from "src/app/pages/convention/ArchivedConventionRequestPage";
+import { ArchivedConventionRequestForm } from "src/app/pages/convention/ArchivedConventionRequestForm";
 import { AssessmentDocumentPage } from "src/app/pages/convention/AssessmentDocumentPage";
 import { ConventionConfirmationPage } from "src/app/pages/convention/ConventionConfirmationPage";
 import { ConventionImmersionPage } from "src/app/pages/convention/ConventionImmersionPage";
@@ -258,7 +258,7 @@ const getPageByRouteName: {
         <PageHeader title="Vous devez vous connecter pour accéder à une convention archivée" />
       }
     >
-      <ArchivedConventionRequestPage route={route} />
+      <ArchivedConventionRequestForm route={route} />
     </ConnectedPrivateRoutePage>
   ),
   beneficiaryDashboard: (route) => (
