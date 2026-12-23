@@ -29,7 +29,7 @@ import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import type { Route } from "type-route";
 import { v4 as uuidV4 } from "uuid";
 
-type ArchivedConventionRequestPageProps = {
+type ArchivedConventionRequestFormProps = {
   route: Route<typeof frontRoutes.archivedConventionRequest>;
 };
 
@@ -45,9 +45,9 @@ const initialValues = ({
   conventionId: conventionId ?? "",
 });
 
-export const ArchivedConventionRequestPage = ({
+export const ArchivedConventionRequestForm = ({
   route,
-}: ArchivedConventionRequestPageProps) => {
+}: ArchivedConventionRequestFormProps) => {
   const dispatch = useDispatch();
   const connectedUserJwt = useAppSelector(authSelectors.connectedUserJwt);
   const isLoading = useAppSelector(
