@@ -16,7 +16,7 @@ import {
 import type { CreateNewEvent } from "../../../core/events/ports/EventBus";
 import type { TimeGateway } from "../../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../../core/useCaseBuilder";
-import { getOnlyAssessmentDto } from "../../entities/AssessmentEntity";
+import { toNonLegacyAssessmentDto } from "../../entities/AssessmentEntity";
 
 const BROADCAST_FEEDBACK_DEBOUNCE_HOUR = 4;
 
@@ -60,7 +60,7 @@ export const makeBroadcastConventionAgain = useCaseBuilder(
       await uow.assessmentRepository.getByConventionId(conventionId);
 
     const assessment = assessmentEntity
-      ? getOnlyAssessmentDto(assessmentEntity)
+      ? toNonLegacyAssessmentDto(assessmentEntity)
       : undefined;
 
     if (assessment) {

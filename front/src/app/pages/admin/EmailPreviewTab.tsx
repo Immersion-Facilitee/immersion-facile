@@ -647,7 +647,6 @@ const defaultEmailValueByEmailKind: {
       role: "counsellor",
       firstName: "Marie",
       lastName: "Dupont",
-      email: "marie@agence.fr",
       organizationName: "Mission Locale",
     },
   },

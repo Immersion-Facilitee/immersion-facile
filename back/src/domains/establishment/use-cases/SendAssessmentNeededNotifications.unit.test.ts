@@ -25,6 +25,7 @@ import {
   type ExpectSavedNotificationsAndEvents,
   makeExpectSavedNotificationsAndEvents,
 } from "../../../utils/makeExpectSavedNotificationAndEvent.helpers";
+import { toAssessmentEntity } from "../../convention/entities/AssessmentEntity";
 import { makeCreateNewEvent } from "../../core/events/ports/EventBus";
 import {
   makeSaveNotificationAndRelatedEvent,
@@ -498,18 +499,17 @@ describe("SendAssessmentNeededNotifications", () => {
       ]);
     });
 
-    describe("When an assessment as already been filled", () => {
+    describe("When an assessment has already been filled", () => {
       it("Does not send emails if the convention already has an assessment filled", async () => {
         uow.conventionRepository.setConventions([conventionEndedYesterday]);
         const assessmentDto = new AssessmentDtoBuilder()
           .withConventionId(conventionEndedYesterday.id)
           .build();
         uow.assessmentRepository.assessments = [
-          {
-            _entityName: "Assessment",
+          toAssessmentEntity({
+            assessment: assessmentDto,
             numberOfHoursActuallyMade: 10,
-            ...assessmentDto,
-          },
+          }),
         ];
 
         expectToEqual(uow.outboxRepository.events, []);
@@ -547,11 +547,10 @@ describe("SendAssessmentNeededNotifications", () => {
           .build();
 
         uow.assessmentRepository.assessments = [
-          {
-            _entityName: "Assessment",
+          toAssessmentEntity({
+            assessment: assessmentDto,
             numberOfHoursActuallyMade: 10,
-            ...assessmentDto,
-          },
+          }),
         ];
 
         expectToEqual(uow.outboxRepository.events, []);

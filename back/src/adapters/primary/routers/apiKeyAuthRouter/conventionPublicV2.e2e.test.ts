@@ -15,6 +15,7 @@ import {
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
 import type { SuperTest, Test } from "supertest";
+import { toAssessmentEntity } from "../../../../domains/convention/entities/AssessmentEntity";
 import { ApiConsumerBuilder } from "../../../../domains/core/api-consumer/adapters/InMemoryApiConsumerRepository";
 import type { GenerateApiConsumerJwt } from "../../../../domains/core/jwt";
 import type { InMemoryUnitOfWork } from "../../../../domains/core/unit-of-work/adapters/createInMemoryUow";
@@ -184,11 +185,11 @@ describe("Convention routes", () => {
       inMemoryUow.agencyRepository.agencies = [toAgencyWithRights(agency)];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          ...assessment,
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 35,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       expect(
@@ -316,11 +317,11 @@ describe("Convention routes", () => {
       inMemoryUow.agencyRepository.agencies = [toAgencyWithRights(agency)];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          ...assessment,
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 35,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
       inMemoryUow.notificationRepository.notifications = [
         signatureEmailReminder,

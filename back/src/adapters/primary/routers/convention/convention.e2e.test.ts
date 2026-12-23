@@ -1924,7 +1924,11 @@ describe("convention e2e", () => {
       ];
       inMemoryUow.userRepository.users = [validator, backofficeAdminUser];
       inMemoryUow.assessmentRepository.assessments = [
-        createAssessmentEntity(assessmentDto, conventionWithAssessment),
+        createAssessmentEntity({
+          assessment: assessmentDto,
+          convention: conventionWithAssessment,
+          creatorEmail: conventionWithAssessment.establishmentTutor.email,
+        }),
       ];
     });
 

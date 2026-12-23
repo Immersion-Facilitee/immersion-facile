@@ -21,7 +21,10 @@ import {
 import type { HttpClient } from "shared-routes";
 import { createSupertestSharedClient } from "shared-routes/supertest";
 import { invalidTokenMessage } from "../../../../config/bootstrap/connectedUserAuthMiddleware";
-import type { AssessmentEntity } from "../../../../domains/convention/entities/AssessmentEntity";
+import {
+  type AssessmentEntity,
+  toAssessmentEntity,
+} from "../../../../domains/convention/entities/AssessmentEntity";
 import type { BasicEventCrawler } from "../../../../domains/core/events/adapters/EventCrawlerImplementations";
 import type {
   GenerateConnectedUserJwt,
@@ -262,7 +265,6 @@ describe("Assessment routes", () => {
           ...assessment,
           createdBy: {
             role: "establishment-tutor",
-            email: convention.establishmentTutor.email,
             firstName: convention.establishmentTutor.firstName,
             lastName: convention.establishmentTutor.lastName,
             organizationName: convention.businessName,
@@ -293,11 +295,11 @@ describe("Assessment routes", () => {
         beneficiary,
       ];
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: convention.schedule.totalHours,
-          ...assessment,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const response = await httpClient.getAssessmentByConventionId({
@@ -338,11 +340,11 @@ describe("Assessment routes", () => {
         unrelatedUser,
       ];
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: convention.schedule.totalHours,
-          ...assessment,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const response = await httpClient.getAssessmentByConventionId({
@@ -588,11 +590,11 @@ describe("Assessment routes", () => {
         beneficiary,
       ];
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...assessment,
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const response = await httpClient.signAssessment({
@@ -646,11 +648,11 @@ describe("Assessment routes", () => {
         userWithNoRightOnConvention,
       ];
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...assessment,
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const response = await httpClient.signAssessment({
@@ -682,11 +684,11 @@ describe("Assessment routes", () => {
       ];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...assessment,
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const beneficiaryJwt = generateConventionJwt(
@@ -719,11 +721,11 @@ describe("Assessment routes", () => {
       ];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...assessment,
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const establishmentTutorJwt = generateConventionJwt(
@@ -877,11 +879,11 @@ describe("Assessment routes", () => {
       ];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...signedAssessment,
+        toAssessmentEntity({
+          assessment: signedAssessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const beneficiaryJwt = generateConventionJwt(
@@ -917,11 +919,11 @@ describe("Assessment routes", () => {
       ];
       inMemoryUow.conventionRepository.setConventions([convention]);
       inMemoryUow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
-          ...assessment,
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: 40,
-        },
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       ];
 
       const response = await httpClient.signAssessment({

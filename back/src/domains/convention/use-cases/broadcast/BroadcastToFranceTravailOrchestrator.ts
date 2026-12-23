@@ -2,7 +2,7 @@ import { errors } from "shared";
 import type { InstantiatedUseCase } from "../../../../config/bootstrap/createUseCases";
 import { conventionDtosToConventionReadDtos } from "../../../../utils/convention";
 import type { UnitOfWorkPerformer } from "../../../core/unit-of-work/ports/UnitOfWorkPerformer";
-import { getOnlyAssessmentDto } from "../../entities/AssessmentEntity";
+import { toNonLegacyAssessmentDto } from "../../entities/AssessmentEntity";
 import type { BroadcastToFranceTravailOnConventionUpdates } from "./BroadcastToFranceTravailOnConventionUpdates";
 import type {
   BroadcastConventionParams,
@@ -45,7 +45,7 @@ export const makeBroadcastToFranceTravailOrchestrator = ({
     );
 
     const assessmentDto = assessment
-      ? getOnlyAssessmentDto(assessment)
+      ? toNonLegacyAssessmentDto(assessment)
       : undefined;
 
     if (eventType === "ASSESSMENT_CREATED") {

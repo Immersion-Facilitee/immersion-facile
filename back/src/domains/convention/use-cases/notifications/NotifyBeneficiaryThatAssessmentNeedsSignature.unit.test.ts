@@ -1,6 +1,5 @@
 import {
   AgencyDtoBuilder,
-  type AssessmentCreator,
   type AssessmentDto,
   ConventionDtoBuilder,
   errors,
@@ -22,6 +21,10 @@ import {
 } from "../../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { UuidV4Generator } from "../../../core/uuid-generator/adapters/UuidGeneratorImplementations";
+import {
+  type AssessmentEntityCreator,
+  toAssessmentEntity,
+} from "../../entities/AssessmentEntity";
 import {
   makeNotifyBeneficiaryThatAssessmentNeedsSignature,
   type NotifyBeneficiaryThatAssessmentNeedsSignature,
@@ -95,11 +98,11 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
     uow.conventionRepository.setConventions([convention]);
     uow.agencyRepository.agencies = [toAgencyWithRights(agency)];
     uow.assessmentRepository.assessments = [
-      {
-        _entityName: "Assessment",
-        ...assessmentDidNotShow,
+      toAssessmentEntity({
+        assessment: assessmentDidNotShow,
         numberOfHoursActuallyMade: null,
-      },
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
 
     await usecase.execute({ convention, assessment: assessmentDidNotShow });
@@ -111,11 +114,11 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
     uow.conventionRepository.setConventions([convention]);
     uow.agencyRepository.agencies = [toAgencyWithRights(agency)];
     uow.assessmentRepository.assessments = [
-      {
-        _entityName: "Assessment",
-        ...assessment,
+      toAssessmentEntity({
+        assessment,
         numberOfHoursActuallyMade: null,
-      },
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
 
     await usecase.execute({ convention, assessment });
@@ -155,16 +158,17 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
   });
 
   it("notifies beneficiary with createdBy when present", async () => {
-    const createdBy: AssessmentCreator = {
+    const createdBy: AssessmentEntityCreator = {
       role: "counsellor",
       email: "marie@agence.fr",
       firstName: "Marie",
       lastName: "Dupont",
       organizationName: "Mission Locale",
     };
+    const { email: _email, ...createdByWithoutEmail } = createdBy;
     const assessmentWithCreator: AssessmentDto = {
       ...assessment,
-      createdBy,
+      createdBy: createdByWithoutEmail,
     };
     uow.conventionRepository.setConventions([convention]);
     uow.agencyRepository.agencies = [toAgencyWithRights(agency)];
@@ -172,6 +176,7 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
       {
         _entityName: "Assessment",
         ...assessmentWithCreator,
+        createdBy,
         numberOfHoursActuallyMade: null,
       },
     ];
@@ -205,7 +210,7 @@ describe("NotifyBeneficiaryThatAssessmentNeedsSignature", () => {
             }),
             recipientEmail: convention.signatories.beneficiary.email,
             recipientPhoneNumber: convention.signatories.beneficiary.phone,
-            createdBy,
+            createdBy: createdByWithoutEmail,
           },
           recipients: [convention.signatories.beneficiary.email],
         },

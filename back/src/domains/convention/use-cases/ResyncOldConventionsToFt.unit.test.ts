@@ -15,6 +15,7 @@ import {
 } from "../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { InMemoryFranceTravailGateway } from "../adapters/france-travail-gateway/InMemoryFranceTravailGateway";
+import { toAssessmentEntity } from "../entities/AssessmentEntity";
 import { makeBroadcastToFranceTravailOnConventionUpdates } from "./broadcast/BroadcastToFranceTravailOnConventionUpdates";
 import {
   makeResyncOldConventionsToFt,
@@ -459,11 +460,11 @@ describe("ResyncOldConventionsToFt use case", () => {
       uow.agencyRepository.agencies = [toAgencyWithRights(agencyFT)];
       uow.conventionRepository.setConventions([conventionToSync1]);
       uow.assessmentRepository.assessments = [
-        {
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: null,
-          ...assessment,
-        },
+          creatorEmail: conventionToSync1.establishmentTutor.email,
+        }),
       ];
       uow.conventionsToSyncRepository.setForTesting([
         {
