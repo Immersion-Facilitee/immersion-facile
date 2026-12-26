@@ -85,7 +85,7 @@
     "@sentry/profiling-node": "^10.76.2",
     "@types/geojson": "^7946.0.10",
     "aws4fetch": "^1.0.20",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "body-parser": "^2.4.0",
     "bottleneck": "^2.19.5",
     "cookie-parser": "^1.4.7",
