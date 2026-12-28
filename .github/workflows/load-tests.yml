@@ -50,7 +50,7 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm --filter load-tests install --frozen-lockfile --prefer-offline --ignore-scripts
 
       - name: Install k6
         uses: grafana/setup-k6-action@v1

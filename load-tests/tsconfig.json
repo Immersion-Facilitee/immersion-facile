@@ -3,6 +3,7 @@
     "target": "ES2018",
     "lib": ["esNext"],
     "module": "esnext",
+    "rootDir": "src",
     "outDir": "dist",
     "moduleResolution": "Bundler",
     "strict": true,
