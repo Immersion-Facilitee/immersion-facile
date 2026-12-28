@@ -18,14 +18,14 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.0",
-    "@faker-js/faker": "^10.5.0",
-    "@playwright/test": "^1.66.1",
-    "@testcontainers/postgresql": "^11.10.0",
+    "@axe-core/playwright": "^4.11.0",
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.57.0",
+    "@testcontainers/postgresql": "^11.14.0",
     "@types/node": "^24.12.0",
-    "dotenv": "^16.0.0",
+    "dotenv": "^16.5.0",
     "shared": "workspace:*",
-    "tsx": "^4.19.0",
+    "tsx": "^4.21.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
