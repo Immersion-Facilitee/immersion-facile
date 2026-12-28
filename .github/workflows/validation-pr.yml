@@ -62,19 +62,3 @@ jobs:
       - uses: actions/checkout@v7
       - working-directory: back
         run: ./src/scripts/verifyDatabaseMigrationsOrder.sh
-  deadcode:
-    name: "Fallow – check code mort (non bloquant)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24.22.1"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm deadcode

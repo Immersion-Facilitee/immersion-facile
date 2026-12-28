@@ -11,14 +11,14 @@ import type {
 } from "src/core-logic/domain/feedback/feedback.slice";
 import { otpChallengeSlice } from "src/core-logic/domain/otpChallenge/otpChallenge.slice";
 
-export type OtpSessionState = {
+type OtpSessionState = {
   isLoading: boolean;
   hasCheckedSession: boolean;
   activeSession: ActiveOtpSession | null;
   isConnectedUserRecipient: boolean | null;
 };
 
-export type ConnectedUserRecipientCheckRequestedPayload =
+type ConnectedUserRecipientCheckRequestedPayload =
   IsConnectedUserOtpRecipientQueryParams & {
     connectedUserJwt: ConnectedUserJwt;
   };

@@ -29,7 +29,7 @@ import { connectedUserSelectors } from "src/core-logic/domain/connected-user/con
 import { feedbackSlice } from "src/core-logic/domain/feedback/feedback.slice";
 import { siretSelectors } from "src/core-logic/domain/siret/siret.selectors";
 
-export type AssessmentContentProps = {
+type AssessmentContentProps = {
   jwt: ConventionSupportedJwt;
   conventionId: ConventionId;
   conventionRole: ConventionActorRole | undefined;

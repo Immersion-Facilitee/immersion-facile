@@ -2,7 +2,7 @@ const LOOPBACK_BIND_HOSTS = new Set(["127.0.0.1", "::1", "localhost"]);
 
 const LOCALHOST_HOSTNAMES = ["localhost", "127.0.0.1", "[::1]"];
 
-export type ListenConfig = {
+type ListenConfig = {
   host: string;
   port: number;
   isLoopback: boolean;

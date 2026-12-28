@@ -6,7 +6,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type OtpSessionAction = ActionOfSlice<typeof otpSessionSlice>;
+type OtpSessionAction = ActionOfSlice<typeof otpSessionSlice>;
 
 type OtpSessionEpic = AppEpic<OtpSessionAction>;
 

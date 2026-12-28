@@ -18,17 +18,17 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
-export type PersistedOptionalPersonName = {
+type PersistedOptionalPersonName = {
   firstname?: Firstname;
   lastname?: Lastname;
 };
 
-export type PersistedConventionValidatorInputNames = {
+type PersistedConventionValidatorInputNames = {
   agencyCounsellor?: PersistedOptionalPersonName;
   agencyValidator?: PersistedOptionalPersonName;
 };
 
-export type PersistedConventionDto = DistributiveOmit<
+type PersistedConventionDto = DistributiveOmit<
   ConventionDto,
   "validators" | "agencyReferent"
 > & {
@@ -55,10 +55,7 @@ type PersistedExchange =
   | PersistedEstablishmentExchange
   | PotentialBeneficiaryExchange;
 
-export type PersistedDiscussionDto = DistributiveOmit<
-  DiscussionDto,
-  "exchanges"
-> & {
+type PersistedDiscussionDto = DistributiveOmit<DiscussionDto, "exchanges"> & {
   exchanges: PersistedExchange[];
 };
 
@@ -67,7 +64,7 @@ type CounsellorNamePayload = Extract<
   { topic: "ConventionCounsellorNameEdited" }
 >["payload"];
 
-export type PersistedCounsellorNamePayload = Omit<
+type PersistedCounsellorNamePayload = Omit<
   CounsellorNamePayload,
   "firstName" | "lastName"
 > &
@@ -116,7 +113,7 @@ type PersistedDiscussionEventPayload = DistributiveOmit<
   "discussion"
 > & { discussion: PersistedDiscussionDto };
 
-export type PersistedEventPayload =
+type PersistedEventPayload =
   | PersistedCounsellorNamePayload
   | PersistedConventionEventPayload
   | PersistedDiscussionEventPayload
@@ -136,7 +133,7 @@ type PersistedTemplatedEmailForKind<K extends TemplatedEmail["kind"]> =
       }
     : Extract<TemplatedEmail, { kind: K }>;
 
-export type PersistedTemplatedEmail = {
+type PersistedTemplatedEmail = {
   [K in TemplatedEmail["kind"]]: PersistedTemplatedEmailForKind<K>;
 }[TemplatedEmail["kind"]];
 
@@ -203,7 +200,7 @@ export const toPersistedValidators = (
   };
 };
 
-export const fromPersistedValidators = (
+const fromPersistedValidators = (
   validators: PersistedConventionValidatorInputNames | null | undefined,
 ): ConventionValidatorInputNames | undefined => {
   if (!validators) return;

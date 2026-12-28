@@ -6,7 +6,7 @@ type SkillsState = {
   isLoading: boolean;
 };
 
-export const initialState: SkillsState = {
+const initialState: SkillsState = {
   skills: [],
   isLoading: false,
 };

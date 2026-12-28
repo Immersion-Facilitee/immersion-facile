@@ -147,7 +147,7 @@ export const getMagicLinkFromEmail = async ({
   return locator.getAttribute("href");
 };
 
-export const getOtpCodeFromEmail = async ({
+const getOtpCodeFromEmail = async ({
   page,
   recipientEmail,
 }: {

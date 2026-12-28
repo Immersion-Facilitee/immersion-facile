@@ -105,7 +105,7 @@ const formatSchedule = (convention: ConventionReadDto) => {
   );
 };
 
-export type ConventionDocumentContentProps = {
+type ConventionDocumentContentProps = {
   jwt: ConventionSupportedJwt;
   conventionId: ConventionId;
   conventionRole: ConventionActorRole | undefined;
