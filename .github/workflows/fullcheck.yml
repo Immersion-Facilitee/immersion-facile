@@ -136,8 +136,7 @@ jobs:
   playwright-tests:
     name: "Playwright tests"
     if: github.ref != 'refs/heads/main' && !inputs.code_already_tested # Skip this job on main branch
-    # ubuntu-latest is 26.04; Playwright 1.57 has no chromium for it (needs >= 1.61)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       # Secrets passed to Playwright config via process.env
       PC_USERNAME: ${{ secrets.PC_USERNAME }}
@@ -168,25 +167,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
 
-      - name: Get Playwright version
-        id: playwright-version
-        run: |
-          version=$(pnpm ls @playwright/test --depth -1 -r | grep '@playwright/test' | awk '{print $2}')
-          echo "version=$version" >> $GITHUB_OUTPUT
-
-      - name: Cache Playwright Browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
-          restore-keys: ${{ runner.os }}-playwright-
-
-      - name: Install Playwright browsers if not cached
-        run: |
-          if [ -z "$(ls -A ~/.cache/ms-playwright 2>/dev/null)" ]; then
-            pnpm playwright install
-          fi
+      - name: Install Chromium
+        run: pnpm --filter playwright-e2e exec playwright install --with-deps chromium
 
       - name: Post install bun
         run: |
