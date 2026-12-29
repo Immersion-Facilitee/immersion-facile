@@ -128,7 +128,7 @@ export const createConnectedUserJwtPayload = ({
   };
 };
 
-export type CreateOtpJwtPayloadProperties = {
+type CreateOtpJwtPayloadProperties = {
   now: Date;
   expOverride?: number;
 } & OtpDomainJwtPayload;

@@ -6,7 +6,7 @@ import type {
   AppEpic,
 } from "src/core-logic/storeConfig/redux.helpers";
 
-export type OtpChallengeAction = ActionOfSlice<typeof otpChallengeSlice>;
+type OtpChallengeAction = ActionOfSlice<typeof otpChallengeSlice>;
 
 type OtpChallengeEpic = AppEpic<OtpChallengeAction>;
 

@@ -20,7 +20,7 @@ import type { HashOtpCode } from "../entities/otpChallenge.helper";
 
 const MAX_OTP_CHALLENGE_ATTEMPTS = 5;
 
-export type VerifyOtpChallengeOutput = {
+type VerifyOtpChallengeOutput = {
   id: OtpSessionId;
   session: ActiveOtpSession;
 };

@@ -67,7 +67,7 @@ const {
   close: closeAssessmentSignModal,
 } = createFormModal(createAssessmentSignModalParams);
 
-export type AssessmentDocumentContentProps = {
+type AssessmentDocumentContentProps = {
   jwt: ConventionSupportedJwt;
   conventionId: ConventionId;
   conventionRole: ConventionActorRole | undefined;
