@@ -601,7 +601,11 @@ describe("conventionDtosToConventionReadDtos", () => {
         .build();
 
       uow.assessmentRepository.assessments = [
-        createAssessmentEntity(assessment, conventionOnValidatorAgency),
+        createAssessmentEntity({
+          assessment,
+          convention: conventionOnValidatorAgency,
+          creatorEmail: conventionOnValidatorAgency.establishmentTutor.email,
+        }),
       ];
 
       expectToEqual(

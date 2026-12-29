@@ -4,7 +4,7 @@ import { conventionDtosToConventionReadDtos } from "../../../utils/convention";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
-import { getOnlyAssessmentDto } from "../entities/AssessmentEntity";
+import { toNonLegacyAssessmentDto } from "../entities/AssessmentEntity";
 import type { BroadcastToFranceTravailOnConventionUpdates } from "./broadcast/BroadcastToFranceTravailOnConventionUpdates";
 
 type ResyncOldConventionToFtReport = {
@@ -136,7 +136,7 @@ const resync = async ({
     await uow.assessmentRepository.getByConventionId(conventionToSyncId);
 
   const assessment = assessmentEntity
-    ? getOnlyAssessmentDto(assessmentEntity)
+    ? toNonLegacyAssessmentDto(assessmentEntity)
     : undefined;
   const [convention] = await conventionDtosToConventionReadDtos(
     [conventionDto],

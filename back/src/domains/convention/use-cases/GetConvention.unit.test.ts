@@ -270,7 +270,11 @@ describe("Get Convention", () => {
       backofficeAdminUser,
     ];
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, convention),
+      createAssessmentEntity({
+        assessment,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
   });
 

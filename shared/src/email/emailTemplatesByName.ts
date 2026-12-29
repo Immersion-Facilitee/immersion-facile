@@ -4,6 +4,7 @@ import {
   type AbsoluteUrl,
   immersionFacileHelpdeskRootUrl,
 } from "../AbsoluteUrl";
+import { getFormattedAssessmentCreatedBy } from "../assessment/assessment.helpers";
 import {
   type ConventionId,
   type InternshipKind,
@@ -1013,12 +1014,6 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
           internshipKind === "immersion"
             ? "immersion professionnelle"
             : "mini-stage";
-        const createdByFullName = createdBy
-          ? getFormattedFirstNameAndLastName({
-              firstName: createdBy.firstName,
-              lastName: createdBy.lastName,
-            })
-          : "";
         return {
           subject: `Votre bilan d'immersion est prêt à être signé`,
           greetings: greetingsWithConventionId(
@@ -1037,11 +1032,7 @@ Pour toute question concernant ce rejet, il est possible de nous contacter : con
             {
               kind: "paragraph",
               content: createdBy
-                ? `Le bilan de votre ${internshipKindLabel} a été complété par ${
-                    createdByFullName
-                      ? `${createdByFullName} (${createdBy.email})`
-                      : createdBy.email
-                  }, de ${createdBy.organizationName}. Vous pouvez dès maintenant le consulter et le signer en ligne.`
+                ? `Le bilan de votre ${internshipKindLabel} a été complété par ${getFormattedAssessmentCreatedBy(createdBy)}. Vous pouvez dès maintenant le consulter et le signer en ligne.`
                 : `Votre tuteur a rempli le bilan de votre ${internshipKindLabel}. Vous pouvez dès maintenant le consulter et le signer en ligne.`,
               marginBottom: "lg",
             },

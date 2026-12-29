@@ -283,7 +283,11 @@ describe("Broadcast to partners on updated convention", () => {
 
     uow.conventionRepository.setConventions([convention]);
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, convention),
+      createAssessmentEntity({
+        assessment,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
     uow.apiConsumerRepository.consumers = [apiConsumer2];
 
@@ -457,7 +461,11 @@ describe("Broadcast to partners on updated convention", () => {
 
     uow.conventionRepository.setConventions([conventionFromAgencyWithRefersTo]);
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, conventionFromAgencyWithRefersTo),
+      createAssessmentEntity({
+        assessment,
+        convention: conventionFromAgencyWithRefersTo,
+        creatorEmail: conventionFromAgencyWithRefersTo.establishmentTutor.email,
+      }),
     ];
     uow.apiConsumerRepository.consumers = [
       apiConsumer1,

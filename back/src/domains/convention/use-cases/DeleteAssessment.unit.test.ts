@@ -15,7 +15,10 @@ import {
 } from "../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { TestUuidGenerator } from "../../core/uuid-generator/adapters/UuidGeneratorImplementations";
-import type { AssessmentEntity } from "../entities/AssessmentEntity";
+import {
+  type AssessmentEntity,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import {
   type DeleteAssessment,
   makeDeleteAssessment,
@@ -54,12 +57,14 @@ describe("DeleteAssessment", () => {
   });
 
   it("deletes existing assessment and emits event", async () => {
-    const assessment: AssessmentEntity = {
-      ...new AssessmentDtoBuilder().withMinimalInformations().build(),
-      conventionId: convention.id,
+    const assessment: AssessmentEntity = toAssessmentEntity({
+      assessment: {
+        ...new AssessmentDtoBuilder().withMinimalInformations().build(),
+        conventionId: convention.id,
+      },
       numberOfHoursActuallyMade: convention.schedule.totalHours,
-      _entityName: "Assessment",
-    };
+      creatorEmail: convention.establishmentTutor.email,
+    });
     uow.assessmentRepository.setAssessments([assessment]);
 
     uow.userRepository.users = [adminUser];

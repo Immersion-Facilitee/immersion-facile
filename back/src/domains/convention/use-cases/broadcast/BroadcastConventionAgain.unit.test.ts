@@ -21,6 +21,7 @@ import {
 } from "../../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { TestUuidGenerator } from "../../../core/uuid-generator/adapters/UuidGeneratorImplementations";
+import { toAssessmentEntity } from "../../entities/AssessmentEntity";
 import {
   type BroadcastConventionAgain,
   makeBroadcastConventionAgain,
@@ -213,11 +214,12 @@ describe("BroadcastConventionAgain", () => {
             signedAt: null,
             createdAt: new Date("2025-01-01").toISOString(),
           };
-          await uow.assessmentRepository.save({
-            _entityName: "Assessment",
-            numberOfHoursActuallyMade: null,
-            ...assessment,
-          });
+          await uow.assessmentRepository.save(
+            toAssessmentEntity({
+              assessment,
+              numberOfHoursActuallyMade: null,
+            }),
+          );
 
           await broadcastConventionAgain.execute(
             { conventionId: convention.id },

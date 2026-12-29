@@ -5,6 +5,7 @@ import {
   assessmentFormValuesToAssessmentDto,
   computeTotalHours,
   getAssessmentEffectiveEndDate,
+  getFormattedAssessmentCreatedBy,
   hasPartialCompletionDetails,
 } from "./assessment.helpers";
 
@@ -40,6 +41,41 @@ describe("assessment helpers", () => {
     establishmentFeedback: "feedback",
     establishmentAdvices: "advices",
   };
+
+  describe("getFormattedAssessmentCreatedBy", () => {
+    it("returns the full name and organization when the name is present", () => {
+      expect(
+        getFormattedAssessmentCreatedBy({
+          role: "establishment-tutor",
+          firstName: "jean",
+          lastName: "dupont",
+          organizationName: "Acme",
+        }),
+      ).toBe("Jean DUPONT, de Acme");
+    });
+
+    it("returns the tutor wording when the name is empty", () => {
+      expect(
+        getFormattedAssessmentCreatedBy({
+          role: "establishment-tutor",
+          firstName: "",
+          lastName: "",
+          organizationName: "Acme",
+        }),
+      ).toBe("votre tuteur chez Acme");
+    });
+
+    it("returns the counsellor wording when the name is empty", () => {
+      expect(
+        getFormattedAssessmentCreatedBy({
+          role: "counsellor",
+          firstName: "",
+          lastName: "",
+          organizationName: "Mission Locale",
+        }),
+      ).toBe("un conseiller de Mission Locale");
+    });
+  });
 
   describe("hasPartialCompletionDetails", () => {
     it("returns false when hours, minutes and date are empty", () => {

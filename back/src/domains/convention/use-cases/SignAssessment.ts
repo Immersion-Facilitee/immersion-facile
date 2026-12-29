@@ -7,7 +7,7 @@ import { throwIfNotAuthorizedForRole } from "../../connected-users/helpers/autho
 import type { CreateNewEvent } from "../../core/events/ports/EventBus";
 import type { TimeGateway } from "../../core/time-gateway/ports/TimeGateway";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
-import { getOnlyAssessmentDto } from "../entities/AssessmentEntity";
+import { toNonLegacyAssessmentDto } from "../entities/AssessmentEntity";
 import {
   retrieveConventionWithAgency,
   throwIfConventionArchivedAndUserIsNotAdmin,
@@ -52,7 +52,7 @@ export const makeSignAssessment = useCaseBuilder("SignAssessment")
     if (!assessmentEntity)
       throw errors.assessment.notFound(inputParams.conventionId);
 
-    const assessmentDto = getOnlyAssessmentDto(assessmentEntity);
+    const assessmentDto = toNonLegacyAssessmentDto(assessmentEntity);
     if (!assessmentDto)
       throw errors.assessment.signNotAvailableForLegacyAssessment();
 
@@ -65,10 +65,12 @@ export const makeSignAssessment = useCaseBuilder("SignAssessment")
       beneficiaryFeedback: inputParams.beneficiaryFeedback,
       signedAt: now.toISOString(),
     };
+    const { createdBy: _createdBy, ...signedAssessmentFields } =
+      signedAssessmentDto;
 
     await uow.assessmentRepository.update({
       ...assessmentEntity,
-      ...signedAssessmentDto,
+      ...signedAssessmentFields,
     });
 
     await uow.outboxRepository.save(

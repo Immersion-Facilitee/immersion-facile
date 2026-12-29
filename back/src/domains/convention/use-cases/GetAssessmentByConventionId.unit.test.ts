@@ -26,7 +26,11 @@ import {
 } from "../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { EstablishmentAggregateBuilder } from "../../establishment/helpers/EstablishmentBuilders";
-import type { AssessmentEntity } from "../entities/AssessmentEntity";
+import {
+  type AssessmentEntity,
+  type AssessmentEntityCreator,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import {
   type GetAssessmentByConventionId,
   makeGetAssessmentByConventionId,
@@ -172,11 +176,11 @@ describe("GetAssessmentByConventionId", () => {
       backOfficeAdmin,
     ];
     uow.assessmentRepository.assessments = [
-      {
-        _entityName: "Assessment",
+      toAssessmentEntity({
+        assessment,
         numberOfHoursActuallyMade: convention.schedule.totalHours,
-        ...assessment,
-      },
+        creatorEmail: validator.email,
+      }),
     ];
   });
 
@@ -361,22 +365,24 @@ describe("GetAssessmentByConventionId", () => {
     });
 
     it("returns createdBy when present", async () => {
-      const createdBy = {
-        role: "validator" as const,
+      const createdByWithEmail: AssessmentEntityCreator = {
+        role: "validator",
         email: validator.email,
         firstName: validator.firstName,
         lastName: validator.lastName,
         organizationName: agency.name,
       };
+      const { email: _email, ...createdByWithoutEmail } = createdByWithEmail;
       const assessmentWithCreator: AssessmentDto = {
         ...assessment,
-        createdBy,
+        createdBy: createdByWithoutEmail,
       };
       uow.assessmentRepository.assessments = [
         {
           _entityName: "Assessment",
           numberOfHoursActuallyMade: convention.schedule.totalHours,
           ...assessmentWithCreator,
+          createdBy: createdByWithEmail,
         },
       ];
 

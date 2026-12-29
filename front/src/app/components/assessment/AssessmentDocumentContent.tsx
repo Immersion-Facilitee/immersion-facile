@@ -16,6 +16,7 @@ import {
   escapeHtml,
   frontRoutes,
   getDisplayedBusinessName,
+  getFormattedAssessmentCreatedBy,
   getFormattedFirstNameAndLastName,
   immersionFacileHelpdeskRootUrl,
   isAssessmentDto,
@@ -273,12 +274,6 @@ export const AssessmentDocumentContent = ({
     isBeforeSignatureReleaseDate
   );
   const createdBy = !isAssessmentLegacy ? assessment.createdBy : undefined;
-  const createdByFullName = createdBy
-    ? getFormattedFirstNameAndLastName({
-        firstName: createdBy.firstName,
-        lastName: createdBy.lastName,
-      })
-    : "";
 
   const documentContent = (
     <>
@@ -392,11 +387,10 @@ export const AssessmentDocumentContent = ({
         {createdBy && (
           <p>
             <strong>Bilan complété par :</strong>{" "}
-            {createdByFullName
-              ? `${createdByFullName} (${createdBy.email})`
-              : createdBy.email}
-            {" - "}
-            {createdBy.organizationName}
+            {createdBy.role === "establishment-tutor"
+              ? "le tuteur"
+              : `${getFormattedAssessmentCreatedBy(createdBy)}`}
+            .
           </p>
         )}
         <ul>

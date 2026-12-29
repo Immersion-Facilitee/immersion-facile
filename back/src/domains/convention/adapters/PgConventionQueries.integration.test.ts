@@ -40,7 +40,10 @@ import {
   broadcastToPartnersServiceName,
 } from "../../core/saved-errors/ports/BroadcastFeedbacksRepository";
 import { createInMemoryUow } from "../../core/unit-of-work/adapters/createInMemoryUow";
-import { createAssessmentEntity } from "../entities/AssessmentEntity";
+import {
+  createAssessmentEntity,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import type { AssessmentRepository } from "../ports/AssessmentRepository";
 import type {
   ConventionQueries,
@@ -1303,7 +1306,11 @@ describe("Pg implementation of ConventionQueries", () => {
         ]);
 
         await assessmentRepo.save(
-          createAssessmentEntity(completedAssessment, conventionC),
+          createAssessmentEntity({
+            assessment: completedAssessment,
+            convention: conventionC,
+            creatorEmail: conventionC.establishmentTutor.email,
+          }),
         );
       });
 
@@ -1742,10 +1749,12 @@ describe("Pg implementation of ConventionQueries", () => {
               anyConventionUpdatedAt,
             );
             await assessmentRepo.save(
-              createAssessmentEntity(
-                oldAssessmentWithoutSignature,
-                conventionWithOldAssessment,
-              ),
+              createAssessmentEntity({
+                assessment: oldAssessmentWithoutSignature,
+                convention: conventionWithOldAssessment,
+                creatorEmail:
+                  conventionWithOldAssessment.establishmentTutor.email,
+              }),
             );
 
             const result = await conventionQueries.getPaginatedConventions({
@@ -1776,11 +1785,13 @@ describe("Pg implementation of ConventionQueries", () => {
               ).toISOString(),
             };
 
-            await assessmentRepo.update({
-              ...signedAssessment,
-              _entityName: "Assessment",
-              numberOfHoursActuallyMade: null,
-            });
+            await assessmentRepo.update(
+              toAssessmentEntity({
+                assessment: signedAssessment,
+                numberOfHoursActuallyMade: null,
+                creatorEmail: conventionC.establishmentTutor.email,
+              }),
+            );
 
             const result = await conventionQueries.getPaginatedConventions({
               pagination: { page: 1, perPage: 10 },
@@ -1821,10 +1832,12 @@ describe("Pg implementation of ConventionQueries", () => {
               anyConventionUpdatedAt,
             );
             await assessmentRepo.save(
-              createAssessmentEntity(
-                oldAssessment,
-                conventionWithOldAssessment,
-              ),
+              createAssessmentEntity({
+                assessment: oldAssessment,
+                convention: conventionWithOldAssessment,
+                creatorEmail:
+                  conventionWithOldAssessment.establishmentTutor.email,
+              }),
             );
 
             const result = await conventionQueries.getPaginatedConventions({
@@ -1906,7 +1919,11 @@ describe("Pg implementation of ConventionQueries", () => {
               anyConventionUpdatedAt,
             );
             await assessmentRepo.save(
-              createAssessmentEntity(signedAssessment, validatedConvention),
+              createAssessmentEntity({
+                assessment: signedAssessment,
+                convention: validatedConvention,
+                creatorEmail: validatedConvention.establishmentTutor.email,
+              }),
             );
 
             const result = await conventionQueries.getPaginatedConventions({
@@ -2054,10 +2071,12 @@ describe("Pg implementation of ConventionQueries", () => {
               anyConventionUpdatedAt,
             );
             await assessmentRepo.save(
-              createAssessmentEntity(
-                signedAssessment,
-                anotherValidatedConvention,
-              ),
+              createAssessmentEntity({
+                assessment: signedAssessment,
+                convention: anotherValidatedConvention,
+                creatorEmail:
+                  anotherValidatedConvention.establishmentTutor.email,
+              }),
             );
 
             const result = await conventionQueries.getPaginatedConventions({
@@ -4599,10 +4618,13 @@ describe("Pg implementation of ConventionQueries", () => {
         .withCreatedAt(lessThanThreeMonthsAgo.toISOString())
         .build();
       await assessmentRepo.save(
-        createAssessmentEntity(
+        createAssessmentEntity({
           assessment,
-          validatedConventionEndedMoreThanThreeMonthsAgo,
-        ),
+          convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+          creatorEmail:
+            validatedConventionEndedMoreThanThreeMonthsAgo.establishmentTutor
+              .email,
+        }),
       );
 
       const result =
@@ -4656,10 +4678,13 @@ describe("Pg implementation of ConventionQueries", () => {
         .withCreatedAt(moreThanThreeMonthsAgo.toISOString())
         .build();
       await assessmentRepo.save(
-        createAssessmentEntity(
+        createAssessmentEntity({
           assessment,
-          validatedConventionEndedMoreThanThreeMonthsAgo,
-        ),
+          convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+          creatorEmail:
+            validatedConventionEndedMoreThanThreeMonthsAgo.establishmentTutor
+              .email,
+        }),
       );
 
       const result =
@@ -4689,7 +4714,12 @@ describe("Pg implementation of ConventionQueries", () => {
         .withCreatedAt(beforeSignatureRelease.toISOString())
         .build();
       await assessmentRepo.save(
-        createAssessmentEntity(assessment, validatedConventionEnded5DaysAgo),
+        createAssessmentEntity({
+          assessment,
+          convention: validatedConventionEnded5DaysAgo,
+          creatorEmail:
+            validatedConventionEnded5DaysAgo.establishmentTutor.email,
+        }),
       );
 
       const result =
@@ -4712,7 +4742,12 @@ describe("Pg implementation of ConventionQueries", () => {
 
       await conventionRepository.save(validatedConventionEnded5DaysAgo);
       await assessmentRepo.save(
-        createAssessmentEntity(assessment, validatedConventionEnded5DaysAgo),
+        createAssessmentEntity({
+          assessment,
+          convention: validatedConventionEnded5DaysAgo,
+          creatorEmail:
+            validatedConventionEnded5DaysAgo.establishmentTutor.email,
+        }),
       );
 
       const result =
@@ -4735,7 +4770,12 @@ describe("Pg implementation of ConventionQueries", () => {
 
       await conventionRepository.save(validatedConventionEnded5DaysAgo);
       await assessmentRepo.save(
-        createAssessmentEntity(assessment, validatedConventionEnded5DaysAgo),
+        createAssessmentEntity({
+          assessment,
+          convention: validatedConventionEnded5DaysAgo,
+          creatorEmail:
+            validatedConventionEnded5DaysAgo.establishmentTutor.email,
+        }),
       );
 
       const result =
@@ -4782,7 +4822,12 @@ describe("Pg implementation of ConventionQueries", () => {
         })
         .build();
       await assessmentRepo.save(
-        createAssessmentEntity(assessment, validatedConventionEnded5DaysAgo),
+        createAssessmentEntity({
+          assessment,
+          convention: validatedConventionEnded5DaysAgo,
+          creatorEmail:
+            validatedConventionEnded5DaysAgo.establishmentTutor.email,
+        }),
       );
 
       const result =
@@ -4811,7 +4856,12 @@ describe("Pg implementation of ConventionQueries", () => {
         createdAt: lessThanThreeMonthsAgo.toISOString(),
       };
       await assessmentRepo.save(
-        createAssessmentEntity(assessment, validatedConventionEnded5DaysAgo),
+        createAssessmentEntity({
+          assessment,
+          convention: validatedConventionEnded5DaysAgo,
+          creatorEmail:
+            validatedConventionEnded5DaysAgo.establishmentTutor.email,
+        }),
       );
 
       const result =
@@ -4969,10 +5019,13 @@ describe("Pg implementation of ConventionQueries", () => {
           .withCreatedAt(lessThanThreeMonthsAgo.toISOString())
           .build();
         await assessmentRepo.save(
-          createAssessmentEntity(
+          createAssessmentEntity({
             assessment,
-            validatedConventionEndedMoreThanThreeMonthsAgo,
-          ),
+            convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+            creatorEmail:
+              validatedConventionEndedMoreThanThreeMonthsAgo.establishmentTutor
+                .email,
+          }),
         );
 
         const result =
@@ -5022,10 +5075,13 @@ describe("Pg implementation of ConventionQueries", () => {
           .withCreatedAt(lessThanThreeMonthsAgo.toISOString())
           .build();
         await assessmentRepo.save(
-          createAssessmentEntity(
+          createAssessmentEntity({
             assessment,
-            validatedConventionEndedMoreThanThreeMonthsAgo,
-          ),
+            convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+            creatorEmail:
+              validatedConventionEndedMoreThanThreeMonthsAgo.establishmentTutor
+                .email,
+          }),
         );
 
         const result =
@@ -5080,10 +5136,13 @@ describe("Pg implementation of ConventionQueries", () => {
           .withCreatedAt(lessThanThreeMonthsAgo.toISOString())
           .build();
         await assessmentRepo.save(
-          createAssessmentEntity(
+          createAssessmentEntity({
             assessment,
-            validatedConventionEndedMoreThanThreeMonthsAgo,
-          ),
+            convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+            creatorEmail:
+              validatedConventionEndedMoreThanThreeMonthsAgo.establishmentTutor
+                .email,
+          }),
         );
 
         const result =
@@ -5167,22 +5226,29 @@ describe("Pg implementation of ConventionQueries", () => {
 
         await Promise.all([
           assessmentRepo.save(
-            createAssessmentEntity(
-              assessmentOldest,
-              validatedConventionEndedMoreThanThreeMonthsAgo,
-            ),
+            createAssessmentEntity({
+              assessment: assessmentOldest,
+              convention: validatedConventionEndedMoreThanThreeMonthsAgo,
+              creatorEmail:
+                validatedConventionEndedMoreThanThreeMonthsAgo
+                  .establishmentTutor.email,
+            }),
           ),
           assessmentRepo.save(
-            createAssessmentEntity(
-              assessmentMiddle,
-              validatedConventionEnded5DaysAgo,
-            ),
+            createAssessmentEntity({
+              assessment: assessmentMiddle,
+              convention: validatedConventionEnded5DaysAgo,
+              creatorEmail:
+                validatedConventionEnded5DaysAgo.establishmentTutor.email,
+            }),
           ),
           assessmentRepo.save(
-            createAssessmentEntity(
-              assessmentLatest,
-              validatedConventionEndedInTheFuture,
-            ),
+            createAssessmentEntity({
+              assessment: assessmentLatest,
+              convention: validatedConventionEndedInTheFuture,
+              creatorEmail:
+                validatedConventionEndedInTheFuture.establishmentTutor.email,
+            }),
           ),
         ]);
 
@@ -5372,7 +5438,11 @@ describe("Pg implementation of ConventionQueries", () => {
             conventionRepository.save(conventionD),
           ]);
           await assessmentRepo.save(
-            createAssessmentEntity(assessment, conventionC),
+            createAssessmentEntity({
+              assessment,
+              convention: conventionC,
+              creatorEmail: conventionC.establishmentTutor.email,
+            }),
           );
         });
 

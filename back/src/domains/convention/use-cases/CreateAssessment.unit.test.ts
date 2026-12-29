@@ -1,7 +1,6 @@
 import { addDays, subDays, subMonths } from "date-fns";
 import {
   AgencyDtoBuilder,
-  type AssessmentCreator,
   type AssessmentCreatorRole,
   type AssessmentDto,
   ConnectedUserBuilder,
@@ -31,7 +30,11 @@ import {
 } from "../../core/unit-of-work/adapters/createInMemoryUow";
 import { InMemoryUowPerformer } from "../../core/unit-of-work/adapters/InMemoryUowPerformer";
 import { TestUuidGenerator } from "../../core/uuid-generator/adapters/UuidGeneratorImplementations";
-import { acceptedConventionStatusesForAssessment } from "../entities/AssessmentEntity";
+import {
+  type AssessmentEntityCreator,
+  acceptedConventionStatusesForAssessment,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import {
   type CreateAssessment,
   makeCreateAssessment,
@@ -83,7 +86,7 @@ describe("CreateAssessment", () => {
     role: AssessmentCreatorRole,
     { email, firstName, lastName }: User,
     organizationName: string,
-  ): AssessmentCreator => ({
+  ): AssessmentEntityCreator => ({
     role,
     email,
     firstName,
@@ -91,7 +94,7 @@ describe("CreateAssessment", () => {
     organizationName,
   });
 
-  const tutorAssessmentCreator: AssessmentCreator = {
+  const tutorAssessmentCreator: AssessmentEntityCreator = {
     role: "establishment-tutor",
     email: validatedConvention.establishmentTutor.email,
     firstName: validatedConvention.establishmentTutor.firstName,
@@ -101,7 +104,7 @@ describe("CreateAssessment", () => {
 
   const assessmentCreatorThroughMagicLinkByRole: Record<
     AssessmentCreatorRole,
-    AssessmentCreator
+    AssessmentEntityCreator
   > = {
     "establishment-tutor": tutorAssessmentCreator,
     validator: makeUserAssessmentCreator("validator", validator, agency.name),
@@ -190,11 +193,11 @@ describe("CreateAssessment", () => {
 
     it("throws ConflictError if the assessment already exists for the Convention", async () => {
       uow.assessmentRepository.assessments = [
-        {
-          ...assessment,
-          _entityName: "Assessment",
+        toAssessmentEntity({
+          assessment,
           numberOfHoursActuallyMade: validatedConvention.schedule.totalHours,
-        },
+          creatorEmail: validatedConvention.establishmentTutor.email,
+        }),
       ];
       await expectPromiseToFailWithError(
         createAssessment.execute(assessment, tutorPayload),
@@ -453,33 +456,30 @@ describe("CreateAssessment", () => {
     });
 
     it("should save the Assessment when user is both establishment tutor and representative on convention", async () => {
-      const { firstName, lastName, email, phone } =
-        validatedConvention.establishmentTutor;
       const conventionWithTutorAsRepresentative = new ConventionDtoBuilder(
         validatedConvention,
       )
         .withEstablishmentRepresentative({
           ...validatedConvention.signatories.establishmentRepresentative,
-          firstName,
-          lastName,
-          email,
-          phone,
+          firstName: tutorAssessmentCreator.firstName,
+          lastName: tutorAssessmentCreator.lastName,
+          email: tutorAssessmentCreator.email,
+          phone: validatedConvention.establishmentTutor.phone,
         })
         .build();
-      const tutorAndRepresentative = new ConnectedUserBuilder()
+      const tutorUser = new ConnectedUserBuilder()
         .withId("tutorAndRepresentative")
-        .withEmail(email)
+        .withEmail(tutorAssessmentCreator.email)
+        .withFirstName("")
+        .withLastName("")
         .buildUser();
       uow.conventionRepository.setConventions([
         conventionWithTutorAsRepresentative,
       ]);
-      uow.userRepository.users = [
-        ...uow.userRepository.users,
-        tutorAndRepresentative,
-      ];
+      uow.userRepository.users = [...uow.userRepository.users, tutorUser];
 
       await createAssessment.execute(assessment, {
-        userId: tutorAndRepresentative.id,
+        userId: tutorUser.id,
       });
 
       expectArraysToEqual(uow.assessmentRepository.assessments, [
@@ -487,11 +487,7 @@ describe("CreateAssessment", () => {
           ...assessment,
           _entityName: "Assessment",
           numberOfHoursActuallyMade: validatedConvention.schedule.totalHours,
-          createdBy: makeUserAssessmentCreator(
-            "establishment-tutor",
-            tutorAndRepresentative,
-            getDisplayedBusinessName(conventionWithTutorAsRepresentative),
-          ),
+          createdBy: tutorAssessmentCreator,
         },
       ]);
     });
@@ -656,7 +652,12 @@ describe("CreateAssessment", () => {
             convention: validatedConvention,
             assessment: {
               ...assessment,
-              createdBy: tutorAssessmentCreator,
+              createdBy: {
+                role: tutorAssessmentCreator.role,
+                firstName: tutorAssessmentCreator.firstName,
+                lastName: tutorAssessmentCreator.lastName,
+                organizationName: tutorAssessmentCreator.organizationName,
+              },
             },
             triggeredBy: {
               kind: "convention-magic-link",
@@ -673,7 +674,6 @@ describe("CreateAssessment", () => {
           ...assessment,
           createdBy: {
             role: "counsellor",
-            email: "spoofed@mail.com",
             firstName: "Fake",
             lastName: "User",
             organizationName: "Fake Org",

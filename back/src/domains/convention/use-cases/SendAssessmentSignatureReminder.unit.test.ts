@@ -123,7 +123,11 @@ describe("SendAssessmentSignatureReminder", () => {
     ];
     uow.userRepository.users = [connectedValidator];
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessmentDto, convention),
+      createAssessmentEntity({
+        assessment: assessmentDto,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     ];
   });
 
@@ -197,8 +201,16 @@ describe("SendAssessmentSignatureReminder", () => {
       lastName: "Martin",
       organizationName: convention.businessName,
     };
+    const { email: _email, ...createdByWithoutEmail } = createdBy;
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity({ ...assessmentDto, createdBy }, convention),
+      {
+        ...createAssessmentEntity({
+          assessment: assessmentDto,
+          convention,
+          creatorEmail: convention.establishmentTutor.email,
+        }),
+        createdBy,
+      },
     ];
 
     await usecase.execute(
@@ -242,7 +254,7 @@ describe("SendAssessmentSignatureReminder", () => {
             }),
             recipientEmail: convention.signatories.beneficiary.email,
             recipientPhoneNumber: convention.signatories.beneficiary.phone,
-            createdBy,
+            createdBy: createdByWithoutEmail,
           },
         },
       },
@@ -297,10 +309,11 @@ describe("SendAssessmentSignatureReminder", () => {
   });
 
   it("throws when assessment already signed", async () => {
-    const signedAssessment = createAssessmentEntity(
-      { ...assessmentDto, signedAt: "2026-04-02" },
+    const signedAssessment = createAssessmentEntity({
+      assessment: { ...assessmentDto, signedAt: "2026-04-02" },
       convention,
-    );
+      creatorEmail: convention.establishmentTutor.email,
+    });
     uow.assessmentRepository.assessments = [signedAssessment];
 
     await expectPromiseToFailWithError(

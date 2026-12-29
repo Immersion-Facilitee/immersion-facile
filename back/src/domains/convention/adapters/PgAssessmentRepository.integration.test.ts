@@ -6,6 +6,7 @@ import {
   errors,
   expectPromiseToFailWithError,
   expectToEqual,
+  isAssessmentDto,
 } from "shared";
 import { v4 as uuid } from "uuid";
 import {
@@ -17,7 +18,10 @@ import { toAgencyWithRights } from "../../../utils/agency";
 import { makeUniqueUserForTest } from "../../../utils/user";
 import { PgAgencyRepository } from "../../agency/adapters/PgAgencyRepository";
 import { PgUserRepository } from "../../core/authentication/connected-user/adapters/PgUserRepository";
-import type { AssessmentEntity } from "../entities/AssessmentEntity";
+import {
+  type AssessmentEntity,
+  toAssessmentEntity,
+} from "../entities/AssessmentEntity";
 import { PgAssessmentRepository } from "./PgAssessmentRepository";
 import { PgConventionRepository } from "./PgConventionRepository";
 
@@ -25,23 +29,25 @@ const conventionId = "aaaaac99-9c0b-1bbb-bb6d-6bb9bd38aaaa";
 
 const convention = new ConventionDtoBuilder().withId(conventionId).build();
 
-const minimalAssessment: AssessmentEntity = {
-  ...new AssessmentDtoBuilder().withMinimalInformations().build(),
-  _entityName: "Assessment",
+const minimalAssessment: AssessmentEntity = toAssessmentEntity({
+  assessment: {
+    ...new AssessmentDtoBuilder().withMinimalInformations().build(),
+    beneficiaryAgreement: null,
+    beneficiaryFeedback: null,
+    signedAt: null,
+  },
   numberOfHoursActuallyMade: convention.schedule.totalHours,
-  beneficiaryAgreement: null,
-  beneficiaryFeedback: null,
-  signedAt: null,
-};
+});
 
-const fullAssessment: AssessmentEntity = {
-  ...new AssessmentDtoBuilder().withFullInformations().build(),
-  _entityName: "Assessment",
+const fullAssessment: AssessmentEntity = toAssessmentEntity({
+  assessment: {
+    ...new AssessmentDtoBuilder().withFullInformations().build(),
+    beneficiaryAgreement: null,
+    beneficiaryFeedback: null,
+    signedAt: null,
+  },
   numberOfHoursActuallyMade: convention.schedule.totalHours,
-  beneficiaryAgreement: null,
-  beneficiaryFeedback: null,
-  signedAt: null,
-};
+});
 
 describe("PgAssessmentRepository", () => {
   let pool: Pool;
@@ -287,6 +293,9 @@ describe("PgAssessmentRepository", () => {
         },
       };
       await assessmentRepository.save(assessmentCreatedByTutor);
+
+      if (!isAssessmentDto(assessmentCreatedByTutor))
+        throw new Error("expected non legacy assessment");
 
       const signedAssessment: AssessmentEntity = {
         ...assessmentCreatedByTutor,

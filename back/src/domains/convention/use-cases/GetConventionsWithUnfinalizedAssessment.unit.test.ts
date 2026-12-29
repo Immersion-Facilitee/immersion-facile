@@ -102,8 +102,16 @@ describe("GetConventionsWithUnfinalizedAssessment", () => {
       validatedConvention3,
     ]);
     uow.assessmentRepository.assessments = [
-      createAssessmentEntity(assessment, validatedConvention),
-      createAssessmentEntity(assessment2, validatedConvention2),
+      createAssessmentEntity({
+        assessment,
+        convention: validatedConvention,
+        creatorEmail: validatedConvention.establishmentTutor.email,
+      }),
+      createAssessmentEntity({
+        assessment: assessment2,
+        convention: validatedConvention2,
+        creatorEmail: validatedConvention2.establishmentTutor.email,
+      }),
     ];
   });
 

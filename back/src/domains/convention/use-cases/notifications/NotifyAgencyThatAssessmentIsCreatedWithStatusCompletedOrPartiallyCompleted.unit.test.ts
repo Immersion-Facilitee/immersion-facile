@@ -147,7 +147,11 @@ describe("NotifyAgencyThatAssessmentIsCreatedWithStatusCompletedOrPartiallyCompl
 
     await uow.conventionRepository.save(convention);
     await uow.assessmentRepository.save(
-      createAssessmentEntity(signedAssessment, convention),
+      createAssessmentEntity({
+        assessment: signedAssessment,
+        convention,
+        creatorEmail: convention.establishmentTutor.email,
+      }),
     );
 
     await notifyAgencyThatAssessmentIsCreatedWithStatusCompletedOrPartiallyCompleted.execute(
@@ -304,7 +308,11 @@ describe("NotifyAgencyThatAssessmentIsCreatedWithStatusCompletedOrPartiallyCompl
 
       await uow.conventionRepository.save(conventionWithFederatedIdentity);
       await uow.assessmentRepository.save(
-        createAssessmentEntity(signedAssessment, convention),
+        createAssessmentEntity({
+          assessment: signedAssessment,
+          convention,
+          creatorEmail: convention.establishmentTutor.email,
+        }),
       );
 
       await notifyAgencyThatAssessmentIsCreatedWithStatusCompletedOrPartiallyCompleted.execute(

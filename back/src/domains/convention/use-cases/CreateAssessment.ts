@@ -2,7 +2,6 @@ import { keys } from "ramda";
 import {
   type AgencyModifierRole,
   type AgencyWithUsersRights,
-  type AssessmentCreator,
   type AssessmentCreatorRole,
   type AssessmentDto,
   allowedRolesToCreateAssessment,
@@ -10,6 +9,7 @@ import {
   type ConventionDto,
   type ConventionRelatedJwtPayload,
   calculateTotalImmersionHoursBetweenDateComplex,
+  type Email,
   type EmailHash,
   errors,
   ForbiddenError,
@@ -28,6 +28,7 @@ import type { UnitOfWork } from "../../core/unit-of-work/ports/UnitOfWork";
 import { useCaseBuilder } from "../../core/useCaseBuilder";
 import {
   type AssessmentEntity,
+  type AssessmentEntityCreator,
   createAssessmentEntity,
 } from "../entities/AssessmentEntity";
 import {
@@ -114,16 +115,17 @@ export const makeCreateAssessment = useCaseBuilder("CreateAssessment")
         agency,
         conventionJwtPayload,
       });
+      const { email: _email, ...createdByWithoutEmail } = createdBy;
       const assessmentWithCreator: AssessmentDto = {
         ...assessment,
-        createdBy,
+        createdBy: createdByWithoutEmail,
       };
-      const assessmentEntity: AssessmentEntity =
-        await createAssessmentEntityIfNotExist(
-          uow,
-          convention,
-          assessmentWithCreator,
-        );
+      const assessmentEntity = await createAssessmentEntityIfNotExist(
+        uow,
+        convention,
+        assessmentWithCreator,
+        createdBy.email,
+      );
 
       const triggeredBy: TriggeredBy =
         "role" in conventionJwtPayload
@@ -153,6 +155,7 @@ const createAssessmentEntityIfNotExist = async (
   uow: UnitOfWork,
   convention: ConventionDto,
   assessment: AssessmentDto,
+  creatorEmail: Email,
 ): Promise<AssessmentEntity> => {
   const existingAssessmentEntity =
     await uow.assessmentRepository.getByConventionId(convention.id);
@@ -160,7 +163,7 @@ const createAssessmentEntityIfNotExist = async (
   if (existingAssessmentEntity)
     throw errors.assessment.alreadyExist(convention.id);
 
-  return createAssessmentEntity(assessment, convention);
+  return createAssessmentEntity({ assessment, convention, creatorEmail });
 };
 
 const getAssessmentCreator = async ({
@@ -173,7 +176,7 @@ const getAssessmentCreator = async ({
   convention: ConventionDto;
   agency: AgencyWithUsersRights;
   conventionJwtPayload: ConventionRelatedJwtPayload;
-}): Promise<AssessmentCreator> => {
+}): Promise<AssessmentEntityCreator> => {
   if (!("role" in conventionJwtPayload)) {
     const user = await getUserWithRights(uow, conventionJwtPayload.userId);
     const role = toAssessmentCreatorRole(
@@ -181,7 +184,15 @@ const getAssessmentCreator = async ({
     );
     return {
       role,
-      ...toAssessmentCreatorIdentity(user),
+      email: user.email,
+      firstName:
+        role === "establishment-tutor"
+          ? convention.establishmentTutor.firstName
+          : user.firstName,
+      lastName:
+        role === "establishment-tutor"
+          ? convention.establishmentTutor.lastName
+          : user.lastName,
       organizationName: toAssessmentCreatorOrganizationName({
         role,
         convention,
@@ -226,7 +237,7 @@ const toAssessmentCreatorIdentity = ({
   email,
   firstName,
   lastName,
-}: User): Omit<AssessmentCreator, "role" | "organizationName"> => ({
+}: User): Omit<AssessmentEntityCreator, "role" | "organizationName"> => ({
   email,
   firstName,
   lastName,
