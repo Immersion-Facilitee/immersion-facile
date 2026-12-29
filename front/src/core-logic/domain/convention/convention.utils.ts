@@ -8,7 +8,7 @@ import {
   type CreateConventionPresentationInitialValues,
   conventionSignatoryRoleBySignatoryKey,
   type DiscussionReadDto,
-  isSignatory,
+  isSignatoryRole,
   type Role,
   type Signatory,
 } from "shared";
@@ -35,7 +35,7 @@ export const getSignatoryToSign = ({
 }): Signatory | undefined => {
   if (!allowedToSignStatuses.includes(convention.status)) return undefined;
 
-  const signatoryRole = requesterRoles.find(isSignatory);
+  const signatoryRole = requesterRoles.find(isSignatoryRole);
   if (!signatoryRole) return undefined;
 
   const signatoryKey = conventionSignatoryRoleBySignatoryKey[signatoryRole];

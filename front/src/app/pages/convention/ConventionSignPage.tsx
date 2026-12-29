@@ -15,7 +15,7 @@ import {
   decodeMagicLinkJwtWithoutSignatureCheck,
   errors,
   type frontRoutes,
-  isSignatory,
+  isSignatoryRole,
   type SignatoryRole,
 } from "shared";
 import { ConventionSignForm } from "src/app/components/forms/convention/ConventionSignForm";
@@ -50,7 +50,7 @@ export const ConventionSignPage = ({ route }: ConventionSignPageProperties) => {
   useClearConventionOnUnmount();
   if (!route.params?.jwt) throw errors.routeParams.missingJwt();
   if (
-    !isSignatory(
+    !isSignatoryRole(
       decodeMagicLinkJwtWithoutSignatureCheck<ConventionJwtPayload>(
         route.params.jwt,
       ).role,
@@ -216,7 +216,7 @@ const ConventionSignPageContent = ({
 const extractRole = (jwt: string): SignatoryRole => {
   const role =
     decodeMagicLinkJwtWithoutSignatureCheck<ConventionJwtPayload>(jwt).role;
-  if (isSignatory(role)) return role;
+  if (isSignatoryRole(role)) return role;
   throw new Error(
     `Only ${allSignatoryRoles.join(", ")} are allow to sign, received ${role}`,
   );
