@@ -26,7 +26,7 @@ import {
   hasEstablishmentRoleButNotSignatory,
   type InternshipKind,
   isConventionActorRole,
-  isSignatory,
+  isSignatoryRole,
   type Role,
   toDisplayedDate,
   type WithStatusJustification,
@@ -189,7 +189,7 @@ export const ConventionFormWrapper = ({
       setUserRolesOnConvention(roles);
       dispatch(
         conventionSlice.actions.currentSignatoryRoleChanged(
-          roles.find((role) => isSignatory(role)) ?? null,
+          roles.find((role) => isSignatoryRole(role)) ?? null,
         ),
       );
     }
@@ -705,7 +705,7 @@ const getRouteToRedirectAfterSubmit = ({
         mode: "edit-convention",
         userRolesOnUpdatedConvention: P.when(
           (roles) =>
-            roles.every((role) => !isSignatory(role)) &&
+            roles.every((role) => !isSignatoryRole(role)) &&
             !hasEstablishmentRoleButNotSignatory(roles) &&
             !roles.includes("back-office") &&
             intersection(roles, agencyModifierRoles).length === 0,
@@ -723,7 +723,7 @@ const getRouteToRedirectAfterSubmit = ({
         mode: "edit-convention",
         userRolesOnUpdatedConvention: P.when(
           (roles) =>
-            roles.some((role) => isSignatory(role)) ||
+            roles.some((role) => isSignatoryRole(role)) ||
             hasEstablishmentRoleButNotSignatory(roles),
         ),
         route: {

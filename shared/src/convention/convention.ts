@@ -7,14 +7,13 @@ import {
 import { keys, mapObjIndexed, values } from "ramda";
 import { agencyRoleIsNotToReview } from "../agency/agency.utils";
 import type { Email } from "../email/email.dto";
-import {
-  type AgencyRole,
-  allSignatoryRoles,
-  type ConventionActorRole,
-  type ConventionEstablishmentRole,
-  type EstablishmentRole,
-  type Role,
-  type SignatoryRole,
+import type {
+  AgencyRole,
+  ConventionActorRole,
+  ConventionEstablishmentRole,
+  EstablishmentRole,
+  Role,
+  SignatoryRole,
 } from "../role/role.dto";
 import { conventionSignatoryRoleBySignatoryKey } from "../role/role.utils";
 import type { UserWithRights } from "../user/user.dto";
@@ -115,9 +114,6 @@ export const signConventionDtoWithRole = (
         status,
       };
 };
-
-export const isSignatory = (role: Role): role is SignatoryRole =>
-  allSignatoryRoles.includes(role as SignatoryRole);
 
 export type ConventionField = DotNestedKeys<ConventionDto>;
 
