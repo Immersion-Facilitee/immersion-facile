@@ -120,18 +120,12 @@ const conventionSection = ({
     id: "",
   },
   dateStart: {
-    label:
-      internshipKind === "immersion"
-        ? "Date de début de l'immersion"
-        : "Date de début du stage",
+    label: "Date de début",
     id: conventionSectionIds.dateStart,
     required: !isConventionTemplate,
   },
   dateEnd: {
-    label:
-      internshipKind === "immersion"
-        ? "Date de fin de l'immersion"
-        : "Date de fin du stage",
+    label: "Date de fin",
     id: conventionSectionIds.dateEnd,
     required: !isConventionTemplate,
   },

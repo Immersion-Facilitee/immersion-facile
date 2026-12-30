@@ -259,8 +259,14 @@ export const fillConventionForm = async (
     `#${domElementIds.conventionImmersion.conventionSection.dateEnd}`,
     tomorrowDate,
   );
-  await page.click(
-    `#${domElementIds.conventionImmersion.conventionSection.addHoursButton}`,
+  const scheduleIds = domElementIds.conventionImmersion.conventionSection;
+  await page.fill(
+    `#${scheduleIds.schedulePeriod({ scope: "usual", index: 0, action: "start" })}`,
+    "09:00",
+  );
+  await page.fill(
+    `#${scheduleIds.schedulePeriod({ scope: "usual", index: 0, action: "end" })}`,
+    "12:00",
   );
 
   await fillAutocomplete({
@@ -548,16 +554,13 @@ export const submitEditConventionForm = async (
   ).toHaveValue(updatedEndDate);
 
   await page
-    .locator(".schedule-picker__day-circle")
-    .getByRole("button", { disabled: false })
-    .all()
-    .then((buttons) => buttons[0].click());
-
+    .locator(`#${domElementIds.conventionImmersion.conventionSection.dateEnd}`)
+    .blur();
   await page
     .locator(
-      `#${domElementIds.conventionImmersion.conventionSection.addHoursButton}`,
+      `#${domElementIds.conventionImmersion.conventionSection.schedulePeriod({ scope: "usual", index: 0, action: "end" })}`,
     )
-    .click();
+    .fill("13:00");
   await page
     .locator(`#${domElementIds.conventionImmersion.submitFormButton}`)
     .click();

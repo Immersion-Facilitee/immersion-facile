@@ -956,6 +956,9 @@ const ConventionFormContent = ({
                   }
                   {...makeAccordionProps(4)}
                 >
+                  <h4 className={fr.cx("fr-mb-2w")}>
+                    {t.immersionHourLocationSection.locationTitle}
+                  </h4>
                   <RadioButtons
                     legend={remoteWorkModeField.label}
                     id={remoteWorkModeField.id}

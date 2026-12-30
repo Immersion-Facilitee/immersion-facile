@@ -1,0 +1,44 @@
+.im-schedule-picker {
+  &__panel {
+    border: 1px solid var(--border-default-grey);
+  }
+
+  &__row {
+    gap: 0.5rem;
+  }
+
+  &__periods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    border-bottom: 1px solid var(--border-default-grey);
+  }
+
+  &__period {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 0.5rem;
+    max-width: 20rem;
+    min-width: 0;
+    border: 0;
+
+    .fr-input-group {
+      margin-bottom: 0;
+      min-width: 0;
+    }
+  }
+
+  &__summary {
+    background: var(--background-alt-blue-france);
+  }
+
+  &__line {
+    gap: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--border-default-grey);
+
+    > :first-child {
+      margin-right: auto;
+    }
+  }
+}

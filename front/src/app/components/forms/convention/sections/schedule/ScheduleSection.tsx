@@ -2,7 +2,6 @@ import { fr } from "@codegouvfr/react-dsfr";
 import { Alert } from "@codegouvfr/react-dsfr/Alert";
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { addDays, differenceInCalendarDays, differenceInDays } from "date-fns";
-
 import { type FocusEvent, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import {
@@ -12,8 +11,6 @@ import {
   type InternshipKind,
   isStringDate,
   maximumCalendarDayByInternshipKind,
-  reasonableSchedule,
-  scheduleWithFirstDayActivity,
   toDateUTCString,
   type Weekday,
 } from "shared";
@@ -24,6 +21,13 @@ import {
 } from "src/app/hooks/formContents.hooks";
 import { SchedulePicker } from "../../../commons/SchedulePicker/SchedulePicker";
 
+import {
+  buildSchedule,
+  calendarDates,
+  readSchedule,
+  type ScheduleDraft,
+  weekday,
+} from "../../../commons/SchedulePicker/schedule";
 export const ScheduleSection = ({
   internshipKind,
   isConventionTemplate,
@@ -31,7 +35,7 @@ export const ScheduleSection = ({
   internshipKind: InternshipKind;
   isConventionTemplate: boolean;
 }) => {
-  const { setValue, watch, register, formState, reset } =
+  const { setValue, watch, register, formState } =
     useFormContext<
       Pick<ConventionReadDto, "dateStart" | "dateEnd" | "schedule">
     >();
@@ -50,8 +54,25 @@ export const ScheduleSection = ({
 
   const [dateMax, setDateMax] = useState<string>(computeDatePickerMaxDate);
 
-  const excludedDays =
-    internshipKind === "mini-stage-cci" ? (["dimanche"] as Weekday[]) : [];
+  const excludedDays: Weekday[] =
+    internshipKind === "mini-stage-cci" ? ["dimanche"] : [];
+  const interval = {
+    start: new Date(values.dateStart),
+    end: new Date(values.dateEnd),
+  };
+  const dates = calendarDates(interval, excludedDays);
+  const [draft, setDraft] = useState(() =>
+    readSchedule(values.schedule, dates),
+  );
+  const updateSchedule = (next: ScheduleDraft, nextDates = dates): void => {
+    setDraft(next);
+    setValue("schedule", buildSchedule(next, nextDates), {
+      shouldValidate:
+        formState.isSubmitted ||
+        next.periods.some((period) => period.start && period.end),
+      shouldDirty: true,
+    });
+  };
 
   const getFieldError = makeFieldError(formState);
 
@@ -66,9 +87,17 @@ export const ScheduleSection = ({
     values.dateEnd,
   );
 
-  const onDateInputBlur = (event: FocusEvent<HTMLInputElement>) => {
+  const onDateInputBlur = (event: FocusEvent<HTMLInputElement>): void => {
     const inputValue = event.target.value;
     const inputName = event.target.name;
+    if (
+      inputValue ===
+      (inputName === "dateStart" ? values.dateStart : values.dateEnd).slice(
+        0,
+        10,
+      )
+    )
+      return;
     if (inputValue !== "" && isStringDate(inputValue)) {
       const newDates: DateIntervalDto = {
         start: new Date(values.dateStart),
@@ -88,10 +117,7 @@ export const ScheduleSection = ({
           newDates.start = newDates.end;
       }
 
-      if (
-        !shouldUpdateDateAndSchedule(newDates.start, newDates.end) &&
-        inputName === "dateStart"
-      ) {
+      if (!shouldUpdateDateAndSchedule(newDates.start, newDates.end)) {
         alert(
           `Attention, votre ${
             internshipKind === "immersion" ? "immersion" : "stage"
@@ -112,18 +138,15 @@ export const ScheduleSection = ({
       );
       setValue("dateStart", newDates.start.toISOString());
       setValue("dateEnd", newDates.end.toISOString());
-      setValue(
-        "schedule",
-        values.schedule.isSimple
-          ? reasonableSchedule(newDates, excludedDays, [])
-          : scheduleWithFirstDayActivity(newDates, excludedDays),
+      const nextDates = calendarDates(newDates, excludedDays);
+      const exceptions = Object.fromEntries(
+        Object.entries(draft.exceptions).filter(([target]) =>
+          nextDates.some((date) => date === target || weekday(date) === target),
+        ),
       );
+      updateSchedule({ ...draft, exceptions }, nextDates);
     }
   };
-
-  useEffect(() => {
-    reset(values);
-  }, []);
 
   useEffect(() => {
     setDateStartInputValue(
@@ -170,51 +193,68 @@ export const ScheduleSection = ({
           />
         </>
       )}
-      <Input
-        label={formContents.dateStart.label}
-        hintText={formContents.dateStart.hintText}
-        nativeInputProps={{
-          type: "date",
-          name: register("dateStart").name,
-          id: formContents.dateStart.id,
-          value: dateStartInputValue,
-          onChange: (event) => {
-            const dateStart = event.target.value;
-            if (dateStart !== "" && isStringDate(dateStart)) {
-              setDateStartInputValue(dateStart);
-            }
-          },
-          onBlur: onDateInputBlur,
-          min: toDateUTCString(new Date("2022-01-01")),
-        }}
-        {...getFieldError("dateStart")}
-      />
-      <Input
-        label={formContents.dateEnd.label}
-        hintText={formContents.dateEnd.hintText}
-        nativeInputProps={{
-          type: "date",
-          name: register("dateEnd").name,
-          id: formContents.dateEnd.id,
-          value: dateEndInputValue,
-          onChange: (event) => {
-            const dateEnd = event.target.value;
-            if (dateEnd !== "" && isStringDate(dateEnd)) {
-              setDateEndInputValue(dateEnd);
-            }
-          },
-          onBlur: onDateInputBlur,
-          max: toDateUTCString(new Date(dateMax)),
-        }}
-        {...getFieldError("dateEnd")}
-      />
-
+      <h4 className={fr.cx("fr-mt-4w", "fr-mb-1v")}>
+        Période et horaires de présence
+      </h4>
+      <p className={fr.cx("fr-text--sm", "fr-mb-2w")}>
+        Indiquez quand la personne sera présente dans l’entreprise.
+      </p>
+      <div className={fr.cx("fr-grid-row", "fr-grid-row--gutters", "fr-mb-4w")}>
+        <div className={fr.cx("fr-col-12", "fr-col-md-6")}>
+          <Input
+            label={formContents.dateStart.label}
+            hintText={formContents.dateStart.hintText}
+            nativeInputProps={{
+              type: "date",
+              name: register("dateStart").name,
+              id: formContents.dateStart.id,
+              value: dateStartInputValue,
+              onChange: (event) => {
+                const dateStart = event.target.value;
+                if (dateStart !== "" && isStringDate(dateStart)) {
+                  setDateStartInputValue(dateStart);
+                }
+              },
+              onBlur: onDateInputBlur,
+              min: toDateUTCString(new Date("2022-01-01")),
+            }}
+            {...getFieldError("dateStart")}
+          />
+        </div>
+        <div className={fr.cx("fr-col-12", "fr-col-md-6")}>
+          <Input
+            label={formContents.dateEnd.label}
+            hintText={formContents.dateEnd.hintText}
+            nativeInputProps={{
+              type: "date",
+              name: register("dateEnd").name,
+              id: formContents.dateEnd.id,
+              value: dateEndInputValue,
+              onChange: (event) => {
+                const dateEnd = event.target.value;
+                if (dateEnd !== "" && isStringDate(dateEnd)) {
+                  setDateEndInputValue(dateEnd);
+                }
+              },
+              onBlur: onDateInputBlur,
+              max: toDateUTCString(new Date(dateMax)),
+            }}
+            {...getFieldError("dateEnd")}
+          />
+        </div>
+      </div>
       <SchedulePicker
-        interval={{
-          start: convertLocaleDateToUtcTimezoneDate(new Date(values.dateStart)),
-          end: convertLocaleDateToUtcTimezoneDate(new Date(values.dateEnd)),
-        }}
-        excludedDays={excludedDays}
+        draft={draft}
+        dates={dates}
+        interval={interval}
+        schedule={values.schedule}
+        error={
+          formState.errors.schedule?.message ??
+          formState.errors.schedule?.totalHours?.message ??
+          formState.errors.schedule?.workedDays?.message
+        }
+        onChange={updateSchedule}
+        cci={internshipKind === "mini-stage-cci"}
       />
     </>
   );

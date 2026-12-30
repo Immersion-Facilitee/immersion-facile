@@ -128,6 +128,8 @@ const immersionTexts = (internshipKind: InternshipKind) => ({
       "Est-ce que le tuteur de l'entreprise est le représentant de l'entreprise, signataire de la convention ?",
   },
   immersionHourLocationSection: {
+    locationTitle:
+      internshipKind === "immersion" ? "Lieu de l’immersion" : "Lieu du stage",
     title:
       internshipKind === "immersion"
         ? "Lieu et horaires"
