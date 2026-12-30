@@ -653,6 +653,8 @@ const ConventionFormContent = ({
     id: domElementIds.conventionImmersion.step({ currentStep: step }),
   });
 
+  const conventionIsLoading = isLoading || !reduxFormUiReady;
+
   const stepsStatus = useMemo(() => {
     const parseResult = presentationSchema.safeParse(conventionValues);
     const fieldErrors: Record<string, string[]> = parseResult.success
@@ -786,11 +788,9 @@ const ConventionFormContent = ({
     }
   }, [defaultValues, dispatch, establishmentAddressCountryCode]);
 
-  if (!reduxFormUiReady) return <Loader />;
-
   return (
     <>
-      {isLoading && <Loader />}
+      {conventionIsLoading && <Loader />}
       <ConventionFormLayout
         form={
           <FormProvider {...methods}>
