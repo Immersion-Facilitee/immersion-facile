@@ -23,6 +23,7 @@ import {
 import {
   acceptCookiesIfBannerVisible,
   remoteModeIndexMap,
+  waitForVisibleLoaderHidden,
 } from "../../utils/utils";
 
 test.describe.configure({ mode: "default" });
@@ -134,6 +135,11 @@ test.describe("Convention manage actions from prescriber dashboard", () => {
       establishmentTutorSection,
       establishmentRepresentativeSection,
     } = domElementIds.conventionImmersion;
+
+    await managePage
+      .locator(`#${conventionSection.agencyDepartment}`)
+      .waitFor({ state: "attached" });
+    await waitForVisibleLoaderHidden(managePage, ".im-loader");
 
     await expect(
       managePage.locator(`#${conventionSection.agencyDepartment}`),
