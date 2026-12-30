@@ -9,7 +9,7 @@ import {
   startOfDay,
   subDays,
 } from "date-fns";
-import { clone, prop, uniq } from "ramda";
+import { clone, collectBy, prop, uniq } from "ramda";
 import {
   IMMERSION_WEEKLY_LIMITED_SCHEDULE_HOURS,
   type RenewConventionParams,
@@ -215,33 +215,33 @@ const splitOvernightPeriods = (
     )
   )
     return schedule;
-  const byDate = new Map<string, DailyScheduleDto>();
-  const getDaySchedule = (date: string): DailyScheduleDto => {
-    const key = date.slice(0, 10);
-    const day = byDate.get(key) ?? { date, timePeriods: [] };
-    byDate.set(key, day);
-    return day;
-  };
-  for (const { date, timePeriods } of schedule) {
-    const day = getDaySchedule(date);
-    for (const period of timePeriods) {
-      if (period.end >= period.start) day.timePeriods.push(period);
-      else {
-        day.timePeriods.push({ start: period.start, end: "00:00" });
-        if (period.end !== "00:00") {
-          const tomorrow = addHours(
-            new Date(date.slice(0, 10)),
-            24,
-          ).toISOString();
-          getDaySchedule(tomorrow).timePeriods.unshift({
-            start: "00:00",
-            end: period.end,
-          });
-        }
-      }
-    }
-  }
-  return [...byDate.values()];
+  const days = schedule.flatMap(({ date, timePeriods }): DailyScheduleDto[] => {
+    const today = {
+      date,
+      timePeriods: timePeriods.map((period) =>
+        period.end < period.start
+          ? { start: period.start, end: "00:00" }
+          : period,
+      ),
+    };
+    const afterMidnight = timePeriods
+      .filter(({ start, end }) => end < start && end !== "00:00")
+      .map(({ end }) => ({ start: "00:00", end }));
+    if (!afterMidnight.length) return [today];
+    return [
+      today,
+      {
+        date: addHours(new Date(date.slice(0, 10)), 24).toISOString(),
+        timePeriods: afterMidnight,
+      },
+    ];
+  });
+  return collectBy((day) => day.date.slice(0, 10), days).map((group) => ({
+    date: group[0].date,
+    timePeriods: group
+      .flatMap((day) => day.timePeriods)
+      .sort((a, b) => a.start.localeCompare(b.start)),
+  }));
 };
 
 // Generates a string in format: "(09:00 - 13:00)"
@@ -267,12 +267,11 @@ export const validateSchedule = ({
     end: new Date(dateEnd),
   });
 
-  for (const [totalHoursIndex, totalHours] of totalWeeksHours.entries()) {
-    if (totalHours > IMMERSION_WEEKLY_LIMITED_SCHEDULE_HOURS)
-      return `${conventionIdPrefix}Veuillez saisir moins de ${IMMERSION_WEEKLY_LIMITED_SCHEDULE_HOURS}h pour la semaine ${
-        totalHoursIndex + 1
-      }.`;
-  }
+  const excessiveWeek = totalWeeksHours.findIndex(
+    (hours) => hours > IMMERSION_WEEKLY_LIMITED_SCHEDULE_HOURS,
+  );
+  if (excessiveWeek !== -1)
+    return `${conventionIdPrefix}Veuillez saisir moins de ${IMMERSION_WEEKLY_LIMITED_SCHEDULE_HOURS}h pour la semaine ${excessiveWeek + 1}.`;
 
   const totalHoursFromComplexSchedule =
     calculateTotalImmersionHoursFromComplexSchedule(schedule.complexSchedule);
@@ -284,22 +283,31 @@ export const validateSchedule = ({
   if (workedDays !== schedule.workedDays)
     return `${conventionIdPrefix}Le nombre total de jours travaillés ne correspond pas à celui du calendrier. Calcul du calendrier: ${workedDays}, Nombre de jours fourni: ${schedule.workedDays}`;
 
-  for (const day of splitOvernightPeriods(schedule.complexSchedule)) {
-    if (day.timePeriods.length && day.date.slice(0, 10) > dateEnd.slice(0, 10))
-      return `${conventionIdPrefix}Les horaires dépassent la fin de la convention. Prolongez la période jusqu’au ${toFrenchReadableDate(day.date)} ou modifiez les horaires.`;
-    for (const [index, period] of day.timePeriods.entries()) {
-      if (period.start === period.end)
-        return `${conventionIdPrefix}Les heures de début et de fin doivent être différentes le ${toFrenchReadableDate(day.date)}.`;
-      const overlap = day.timePeriods
-        .slice(index + 1)
-        .find((other) => periodsOverlap(period, other));
-      if (overlap)
-        return `${conventionIdPrefix}Les plages horaires ${periodToHumanReadableString(period)} et ${periodToHumanReadableString(overlap)} du ${toFrenchReadableDate(day.date)} se chevauchent.`;
-    }
-  }
+  const dayError = splitOvernightPeriods(schedule.complexSchedule)
+    .map((day) => dailyScheduleError(day, dateEnd))
+    .find(Boolean);
+  if (dayError) return conventionIdPrefix + dayError;
   const totalScheduleHours = totalWeeksHours.reduce((a, b) => a + b, 0);
   if (totalScheduleHours === 0)
     return `${conventionIdPrefix}Veuillez remplir les horaires.`;
+};
+
+const dailyScheduleError = (
+  { date, timePeriods }: DailyScheduleDto,
+  dateEnd: string,
+): string | undefined => {
+  if (timePeriods.length && date.slice(0, 10) > dateEnd.slice(0, 10))
+    return `Les horaires dépassent la fin de la convention. Prolongez la période jusqu’au ${toFrenchReadableDate(date)} ou modifiez les horaires.`;
+  if (timePeriods.some(({ start, end }) => start === end))
+    return `Les heures de début et de fin doivent être différentes le ${toFrenchReadableDate(date)}.`;
+  const periods = timePeriods
+    .slice()
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const index = periods.findIndex(
+    (period, i) => i > 0 && periodsOverlap(periods[i - 1], period),
+  );
+  if (index !== -1)
+    return `Les plages horaires ${periodToHumanReadableString(periods[index - 1])} et ${periodToHumanReadableString(periods[index])} du ${toFrenchReadableDate(date)} se chevauchent.`;
 };
 
 const toFrenchReadableDate = (isoStringDate: string): string =>

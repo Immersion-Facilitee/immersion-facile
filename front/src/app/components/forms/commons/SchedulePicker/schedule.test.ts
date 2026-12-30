@@ -1,4 +1,9 @@
-import { calculateWeeklyHours, expectToEqual } from "shared";
+import {
+  calculateWeeklyHours,
+  type DateIntervalDto,
+  expectToEqual,
+  type TimePeriodDto,
+} from "shared";
 import {
   buildSchedule,
   calendarDates,
@@ -8,9 +13,12 @@ import {
   usualDays,
 } from "./schedule";
 
-const interval = { start: new Date("2027-01-04"), end: new Date("2027-01-17") };
+const interval: DateIntervalDto = {
+  start: new Date("2027-01-04"),
+  end: new Date("2027-01-17"),
+};
 const dates = calendarDates(interval, []);
-const morning = [{ start: "09:00", end: "12:00" }];
+const morning: TimePeriodDto[] = [{ start: "09:00", end: "12:00" }];
 const draft: ScheduleDraft = {
   days: usualDays,
   periods: [...morning, { start: "", end: "" }],
@@ -91,7 +99,7 @@ it("round-trips overnight hours and a shorter night exception", () => {
 
 describe("Weekly recap", () => {
   it("includes the final Friday morning in the same week across New Year", () => {
-    const interval = {
+    const interval: DateIntervalDto = {
       start: new Date("2026-12-30"),
       end: new Date("2026-12-31"),
     };
@@ -115,7 +123,7 @@ describe("Weekly recap", () => {
   });
   it("includes Monday in a new week only if the shift continues past midnight", () => {
     const sunday = new Date("2027-01-10");
-    const interval = { start: sunday, end: sunday };
+    const interval: DateIntervalDto = { start: sunday, end: sunday };
     const dates = calendarDates(interval, []);
     const night = buildSchedule(
       {

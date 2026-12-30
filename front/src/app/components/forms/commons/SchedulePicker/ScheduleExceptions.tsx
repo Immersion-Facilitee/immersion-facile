@@ -4,7 +4,6 @@ import RadioButtons from "@codegouvfr/react-dsfr/RadioButtons";
 import Select from "@codegouvfr/react-dsfr/Select";
 import { useState } from "react";
 import { domElementIds, type TimePeriodsDto, weekdays } from "shared";
-import { scheduleContent } from "src/app/contents/forms/convention/schedule.content";
 import { HourPicker, periodError } from "./HourPicker";
 import styles from "./SchedulePicker.styles";
 import {
@@ -17,18 +16,17 @@ import {
   weekday,
 } from "./schedule";
 
-const id = (action: string): string =>
-  domElementIds.conventionImmersion.conventionSection.scheduleException({
-    action,
-  });
-type Editor = {
+type ScheduleExceptionEditor = {
   original?: string;
   weekly?: boolean;
   target: string;
   absent?: boolean;
   periods: TimePeriodsDto;
 };
-const emptyEditor: Editor = { target: "", periods: blankPeriods() };
+const emptyEditor: ScheduleExceptionEditor = {
+  target: "",
+  periods: blankPeriods,
+};
 const label = (target: string): string =>
   target.includes("-") ? dayLabel(dateLabel(target)) : `Tous les ${target}s`;
 export const ScheduleExceptions = ({
@@ -40,7 +38,7 @@ export const ScheduleExceptions = ({
   exceptions: ScheduleDraft["exceptions"];
   onChange: (exceptions: ScheduleDraft["exceptions"]) => void;
 }): JSX.Element => {
-  const [editor, setEditor] = useState<Editor>();
+  const [editor, setEditor] = useState<ScheduleExceptionEditor>();
   const days = weekdays.filter((day) =>
     dates.some((date) => weekday(date) === day),
   );
@@ -63,7 +61,10 @@ export const ScheduleExceptions = ({
   return (
     <>
       {Object.entries(exceptions).map(([target, periods]) => (
-        <div key={target} className={styles.line}>
+        <div
+          key={target}
+          className={`${styles.line} fr-grid-row fr-grid-row--middle fr-py-1w`}
+        >
           <span>
             <strong>{label(target)}</strong> ·{" "}
             {describePeriods(periods, "exception")}
@@ -73,7 +74,9 @@ export const ScheduleExceptions = ({
             priority="tertiary"
             iconId="fr-icon-edit-line"
             title={`Modifier l’exception – ${label(target)}`}
-            id={id(`edit-${target}`)}
+            id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+              { action: `edit-${target}` },
+            )}
             disabled={!!editor}
             onClick={() =>
               setEditor({
@@ -81,7 +84,7 @@ export const ScheduleExceptions = ({
                 weekly: !target.includes("-"),
                 target,
                 absent: !periods.length,
-                periods: periods.length ? periods : blankPeriods(),
+                periods: periods.length ? periods : blankPeriods,
               })
             }
           />
@@ -90,7 +93,9 @@ export const ScheduleExceptions = ({
             priority="tertiary"
             iconId="fr-icon-delete-bin-line"
             title={`Supprimer l’exception – ${label(target)}`}
-            id={id(`delete-${target}`)}
+            id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+              { action: `delete-${target}` },
+            )}
             disabled={!!editor}
             onClick={() => onChange(without(target))}
           />
@@ -100,7 +105,9 @@ export const ScheduleExceptions = ({
         <Button
           className="fr-mt-2w"
           type="button"
-          id={id("add")}
+          id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+            { action: "add" },
+          )}
           priority="secondary"
           iconId="fr-icon-add-line"
           disabled={!dates.length}
@@ -109,13 +116,15 @@ export const ScheduleExceptions = ({
           Ajouter une exception
         </Button>
       ) : (
-        <div className={styles.panel}>
+        <div className={`${styles.panel} fr-p-2w fr-mb-2w`}>
           <h5 className="fr-h6">
             {editor.original ? "Modifier l’exception" : "Nouvelle exception"}
           </h5>
           <RadioButtons
             legend="Elle concerne"
-            id={id("scope")}
+            id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+              { action: "scope" },
+            )}
             options={[false, true].map((weekly) => ({
               label: weekly
                 ? "Le même jour chaque semaine"
@@ -130,7 +139,9 @@ export const ScheduleExceptions = ({
             <Select
               label="Sélectionnez le jour de la semaine"
               nativeSelectProps={{
-                id: id("day"),
+                id: domElementIds.conventionImmersion.conventionSection.scheduleException(
+                  { action: "day" },
+                ),
                 value: editor.target,
                 onChange: (event) =>
                   setEditor({ ...editor, target: event.target.value }),
@@ -149,7 +160,9 @@ export const ScheduleExceptions = ({
               label="Date"
               hintText={`Entre le ${dateLabel(dates[0])} et le ${dateLabel(dates[dates.length - 1])}`}
               nativeInputProps={{
-                id: id("date"),
+                id: domElementIds.conventionImmersion.conventionSection.scheduleException(
+                  { action: "date" },
+                ),
                 type: "date",
                 min: dates[0],
                 max: dates.at(-1),
@@ -160,15 +173,21 @@ export const ScheduleExceptions = ({
             />
           )}
           {editor.target && !validTarget && (
-            <p className="fr-error-text">{scheduleContent.invalidDate}</p>
+            <p className="fr-error-text">
+              Sélectionnez une date autorisée dans la période.
+            </p>
           )}
           {duplicate && (
-            <p className="fr-error-text">{scheduleContent.duplicate}</p>
+            <p className="fr-error-text">
+              Une exception existe déjà pour ce jour.
+            </p>
           )}
           {validTarget && !duplicate && (
             <>
               <RadioButtons
-                id={id("presence")}
+                id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+                  { action: "presence" },
+                )}
                 legend="Ce jour-là"
                 options={[false, true].map((absent) => ({
                   label: absent
@@ -189,18 +208,22 @@ export const ScheduleExceptions = ({
               )}
             </>
           )}
-          <div className={styles.row}>
+          <div className={`${styles.row} fr-grid-row fr-grid-row--middle`}>
             <Button
               type="button"
               priority="secondary"
-              id={id("cancel")}
+              id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+                { action: "cancel" },
+              )}
               onClick={() => setEditor(undefined)}
             >
               Annuler
             </Button>
             <Button
               type="button"
-              id={id("save")}
+              id={domElementIds.conventionImmersion.conventionSection.scheduleException(
+                { action: "save" },
+              )}
               disabled={
                 !validTarget ||
                 !!duplicate ||

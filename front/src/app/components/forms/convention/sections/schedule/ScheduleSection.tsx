@@ -15,7 +15,6 @@ import {
   type Weekday,
 } from "shared";
 import { formConventionFieldsLabels } from "src/app/contents/forms/convention/formConvention";
-import { scheduleContent } from "src/app/contents/forms/convention/schedule.content";
 import {
   getFormContents,
   makeFieldError,
@@ -194,9 +193,11 @@ export const ScheduleSection = ({
           />
         </>
       )}
-      <h4 className={fr.cx("fr-mt-4w", "fr-mb-1v")}>{scheduleContent.title}</h4>
+      <h4 className={fr.cx("fr-mt-4w", "fr-mb-1v")}>
+        Période et horaires de présence
+      </h4>
       <p className={fr.cx("fr-text--sm", "fr-mb-2w")}>
-        {scheduleContent.introduction}
+        Indiquez quand la personne sera présente dans l’entreprise.
       </p>
       <div className={fr.cx("fr-grid-row", "fr-grid-row--gutters", "fr-mb-4w")}>
         <div className={fr.cx("fr-col-12", "fr-col-md-6")}>

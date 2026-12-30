@@ -9,7 +9,6 @@ import {
   type ScheduleDto,
   weekdays,
 } from "shared";
-import { scheduleContent } from "src/app/contents/forms/convention/schedule.content";
 import { HourPicker } from "./HourPicker";
 import { ScheduleExceptions } from "./ScheduleExceptions";
 
@@ -24,7 +23,6 @@ import {
   weekday,
 } from "./schedule";
 
-const ids = domElementIds.conventionImmersion.conventionSection;
 export const SchedulePicker = ({
   draft,
   dates,
@@ -45,19 +43,23 @@ export const SchedulePicker = ({
   const [details, setDetails] = useState(false);
   const weeks = scheduleWeeks(schedule, interval);
   return (
-    <div id={ids.schedule}>
-      <h5 className="fr-mb-1v">{scheduleContent.days}</h5>
+    <div id={domElementIds.conventionImmersion.conventionSection.schedule}>
+      <h5 className="fr-mb-1v">Jours de présence</h5>
       <p className="fr-text--sm fr-hint-text fr-mb-2w">
-        {scheduleContent.daysHint(cci)}
+        Les jours du lundi au vendredi compris dans la période sont
+        sélectionnés. Ajoutez le samedi{cci ? "" : " ou le dimanche"} si la
+        personne est présente, et désélectionnez les jours où elle est absente.
       </p>
-      <div className={styles.row}>
+      <div className={`${styles.row} fr-grid-row fr-grid-row--middle`}>
         {weekdays.map((day) => {
           const selected = draft.days.includes(day);
           const available = dates.some((date) => weekday(date) === day);
           return (
             <Tag
               key={day}
-              id={ids.scheduleDay({ day })}
+              id={domElementIds.conventionImmersion.conventionSection.scheduleDay(
+                { day },
+              )}
               pressed={available && selected}
               nativeButtonProps={{ type: "button", disabled: !available }}
               onClick={() =>
@@ -74,16 +76,19 @@ export const SchedulePicker = ({
           );
         })}
       </div>
-      <h5 className="fr-mt-6w fr-mb-1v">{scheduleContent.hours}</h5>
+      <h5 className="fr-mt-6w fr-mb-1v">Horaires habituels</h5>
       <p className="fr-text--sm fr-hint-text fr-mb-2w">
-        {scheduleContent.hoursHint}
+        Les horaires changent chaque jour ? Indiquez ici ceux d’un des jours,
+        puis ajoutez les autres dans « Exceptions ».
       </p>
       <p className="fr-text--sm fr-mb-2w">
         <span
           className="fr-icon-moon-line fr-icon--sm fr-mr-1w"
           aria-hidden="true"
         />
-        {scheduleContent.overnightHint}
+        Présence de nuit ? Saisissez l’heure de fin telle quelle, par exemple de
+        22:00 à 04:00. Sélectionnez le jour de début et incluez le lendemain
+        dans la période.
       </p>
       <HourPicker
         periods={draft.periods}
@@ -96,9 +101,10 @@ export const SchedulePicker = ({
             {message}
           </p>
         ))}
-      <h5 className="fr-mt-5w fr-mb-1v">{scheduleContent.exceptions}</h5>
+      <h5 className="fr-mt-5w fr-mb-1v">Exceptions</h5>
       <p className="fr-text--sm fr-hint-text fr-mb-0">
-        {scheduleContent.exceptionsHint}
+        Exemple : un vendredi plus court, un samedi en plus, chaque jour
+        différent, etc.
       </p>
       <ScheduleExceptions
         key={dates.join()}
@@ -106,15 +112,20 @@ export const SchedulePicker = ({
         exceptions={draft.exceptions}
         onChange={(exceptions) => onChange({ ...draft, exceptions })}
       />
-      <div className={`${styles.summary} fr-mt-5w`}>
-        <h5 className="fr-mb-1w">{scheduleContent.recap}</h5>
+      <div className={`${styles.summary} fr-p-3w fr-mt-5w`}>
+        <h5 className="fr-mb-1w">Récapitulatif</h5>
         {!schedule.workedDays ? (
-          <p className="fr-mb-0">{scheduleContent.emptyRecap}</p>
+          <p className="fr-mb-0">
+            Le récapitulatif s’affichera quand les dates et les horaires seront
+            remplis.
+          </p>
         ) : (
           <>
             {weeks.map((week, index) => (
               <div key={week[0].date}>
-                <div className={styles.line}>
+                <div
+                  className={`${styles.line} fr-grid-row fr-grid-row--middle fr-py-1w`}
+                >
                   <span>
                     <strong>Semaine {index + 1}</strong> (du{" "}
                     {dateLabel(week[0].date)} au{" "}
@@ -129,7 +140,7 @@ export const SchedulePicker = ({
                   week.map((day) => (
                     <div
                       key={day.date}
-                      className={`${styles.line} fr-text--sm fr-mb-0`}
+                      className={`${styles.line} fr-grid-row fr-grid-row--middle fr-py-1w fr-text--sm fr-mb-0`}
                     >
                       <span>{dayLabel(dateLabel(day.date))}</span>
                       {describePeriods(day.timePeriods ?? [], "recap")}
@@ -137,14 +148,19 @@ export const SchedulePicker = ({
                   ))}
               </div>
             ))}
-            <div className={styles.line}>
+            <div
+              className={`${styles.line} fr-grid-row fr-grid-row--middle fr-py-1w`}
+            >
               <strong>{cci ? "Total du stage" : "Total de l’immersion"}</strong>
               <Totals days={schedule.workedDays} hours={schedule.totalHours} />
             </div>
             <Button
               type="button"
               className="fr-mt-1w"
-              id={ids.scheduleDetails}
+              id={
+                domElementIds.conventionImmersion.conventionSection
+                  .scheduleDetails
+              }
               priority="secondary"
               size="small"
               iconId="fr-icon-calendar-line"

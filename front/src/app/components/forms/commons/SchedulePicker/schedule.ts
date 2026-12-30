@@ -1,5 +1,5 @@
 import { addHours } from "date-fns";
-import { equals } from "ramda";
+import { collectBy, equals } from "ramda";
 import {
   calculateNumberOfWorkedDays,
   calculateTotalImmersionHoursFromComplexSchedule,
@@ -18,7 +18,7 @@ export type ScheduleDraft = {
   periods: TimePeriodsDto;
   exceptions: Record<string, TimePeriodsDto>;
 };
-export const blankPeriods = (): TimePeriodsDto => [
+export const blankPeriods: TimePeriodsDto = [
   { start: "", end: "" },
   { start: "", end: "" },
 ];
@@ -48,41 +48,41 @@ export const readSchedule = (
     (day) => day.timePeriods.length,
   );
   if (!worked.length)
-    return { days: usualDays, periods: blankPeriods(), exceptions: {} };
+    return { days: usualDays, periods: blankPeriods, exceptions: {} };
   const periodsByDate = new Map(
     worked.map(({ date, timePeriods }) => [date.slice(0, 10), timePeriods]),
   );
-  const groups: { periods: TimePeriodsDto; count: number }[] = [];
-  for (const { timePeriods } of worked) {
-    const group = groups.find((entry) => equals(entry.periods, timePeriods));
-    if (group) group.count++;
-    else groups.push({ periods: timePeriods, count: 1 });
-  }
-  const { periods } = groups.sort((a, b) => b.count - a.count)[0];
+  const groups = collectBy(
+    ({ timePeriods }) =>
+      timePeriods.map(({ start, end }) => `${start}-${end}`).join(","),
+    worked,
+  );
+  const periods = groups.sort((a, b) => b.length - a.length)[0][0].timePeriods;
   const days = weekdays.filter((day) =>
     worked.some(
       (entry) =>
         weekday(entry.date) === day && equals(entry.timePeriods, periods),
     ),
   );
-  const exceptions: ScheduleDraft["exceptions"] = {};
-  for (const day of weekdays) {
-    const occurrences = dates.filter((date) => weekday(date) === day);
-    const entries = occurrences.map((date) => ({
-      date,
-      periods: periodsByDate.get(date) ?? [],
-    }));
-    const different = entries.filter(
-      (entry) => !equals(entry.periods, days.includes(day) ? periods : []),
-    );
-    if (
-      different.length > 1 &&
-      different.length === entries.length &&
-      different.every((entry) => equals(entry.periods, different[0].periods))
-    )
-      exceptions[day] = different[0].periods;
-    else for (const entry of different) exceptions[entry.date] = entry.periods;
-  }
+  const exceptions = Object.fromEntries(
+    weekdays.flatMap((day): [string, TimePeriodsDto][] => {
+      const occurrences = dates.filter((date) => weekday(date) === day);
+      const entries = occurrences.map((date) => ({
+        date,
+        periods: periodsByDate.get(date) ?? [],
+      }));
+      const different = entries.filter(
+        (entry) => !equals(entry.periods, days.includes(day) ? periods : []),
+      );
+      if (
+        different.length > 1 &&
+        different.length === entries.length &&
+        different.every((entry) => equals(entry.periods, different[0].periods))
+      )
+        return [[day, different[0].periods]];
+      return different.map((entry) => [entry.date, entry.periods]);
+    }),
+  );
   return { days, periods, exceptions };
 };
 export const buildSchedule = (
