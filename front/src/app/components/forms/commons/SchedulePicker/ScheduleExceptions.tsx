@@ -65,7 +65,8 @@ export const ScheduleExceptions = ({
       {Object.entries(exceptions).map(([target, periods]) => (
         <div key={target} className={styles.line}>
           <span>
-            <strong>{label(target)}</strong> · {describePeriods(periods)}
+            <strong>{label(target)}</strong> ·{" "}
+            {describePeriods(periods, "exception")}
           </span>
           <Button
             type="button"

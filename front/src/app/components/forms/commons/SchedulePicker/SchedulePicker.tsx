@@ -6,7 +6,6 @@ import {
   calculateWeeklyHours,
   type DateIntervalDto,
   domElementIds,
-  makeImmersionTimetable,
   type ScheduleDto,
   weekdays,
 } from "shared";
@@ -21,6 +20,7 @@ import {
   describePeriods,
   duration,
   type ScheduleDraft,
+  scheduleWeeks,
   weekday,
 } from "./schedule";
 
@@ -43,15 +43,7 @@ export const SchedulePicker = ({
   cci: boolean;
 }): JSX.Element => {
   const [details, setDetails] = useState(false);
-  const weeks = makeImmersionTimetable(schedule.complexSchedule, interval)
-    .map((week) =>
-      week.filter(
-        ({ date }) =>
-          date >= interval.start.toISOString() &&
-          date <= interval.end.toISOString(),
-      ),
-    )
-    .filter((week) => week.length);
+  const weeks = scheduleWeeks(schedule, interval);
   return (
     <div id={ids.schedule}>
       <h5 className="fr-mb-1v">{scheduleContent.days}</h5>
@@ -85,6 +77,13 @@ export const SchedulePicker = ({
       <h5 className="fr-mt-6w fr-mb-1v">{scheduleContent.hours}</h5>
       <p className="fr-text--sm fr-hint-text fr-mb-2w">
         {scheduleContent.hoursHint}
+      </p>
+      <p className="fr-text--sm fr-mb-2w">
+        <span
+          className="fr-icon-moon-line fr-icon--sm fr-mr-1w"
+          aria-hidden="true"
+        />
+        {scheduleContent.overnightHint}
       </p>
       <HourPicker
         periods={draft.periods}
@@ -133,7 +132,7 @@ export const SchedulePicker = ({
                       className={`${styles.line} fr-text--sm fr-mb-0`}
                     >
                       <span>{dayLabel(dateLabel(day.date))}</span>
-                      {describePeriods(day.timePeriods ?? [])}
+                      {describePeriods(day.timePeriods ?? [], "recap")}
                     </div>
                   ))}
               </div>

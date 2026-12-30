@@ -1,9 +1,10 @@
-import { expectToEqual } from "shared";
+import { calculateWeeklyHours, expectToEqual } from "shared";
 import {
   buildSchedule,
   calendarDates,
   readSchedule,
   type ScheduleDraft,
+  scheduleWeeks,
   usualDays,
 } from "./schedule";
 
@@ -71,5 +72,74 @@ describe("Schedule picker", () => {
       totalHours: 0,
       complexSchedule: [],
     });
+  });
+});
+
+it("round-trips overnight hours and a shorter night exception", () => {
+  const schedule = buildSchedule(
+    {
+      days: ["lundi"],
+      periods: [{ start: "22:00", end: "04:00" }],
+      exceptions: { "2027-01-11": [{ start: "23:00", end: "02:30" }] },
+    },
+    dates,
+  );
+  expectToEqual(schedule.totalHours, 9.5);
+  expectToEqual(schedule.workedDays, 4);
+  expectToEqual(buildSchedule(readSchedule(schedule, dates), dates), schedule);
+});
+
+describe("Weekly recap", () => {
+  it("includes the final Friday morning in the same week across New Year", () => {
+    const interval = {
+      start: new Date("2026-12-30"),
+      end: new Date("2026-12-31"),
+    };
+    const schedule = buildSchedule(
+      {
+        ...draft,
+        periods: [
+          { start: "08:00", end: "12:00" },
+          { start: "13:00", end: "04:00" },
+        ],
+      },
+      calendarDates(interval, []),
+    );
+    const weeks = scheduleWeeks(schedule, interval);
+    expectToEqual(weeks.map(calculateWeeklyHours), [38]);
+    expectToEqual(weeks[0].filter((day) => day.timePeriods?.length).length, 3);
+    expectToEqual(weeks[0][2], {
+      date: "2027-01-01T00:00:00.000Z",
+      timePeriods: [{ start: "00:00", end: "04:00" }],
+    });
+  });
+  it("includes Monday in a new week only if the shift continues past midnight", () => {
+    const sunday = new Date("2027-01-10");
+    const interval = { start: sunday, end: sunday };
+    const dates = calendarDates(interval, []);
+    const night = buildSchedule(
+      {
+        days: ["dimanche"],
+        periods: [{ start: "22:00", end: "04:00" }],
+        exceptions: {},
+      },
+      dates,
+    );
+    expectToEqual(
+      scheduleWeeks(night, interval).map(calculateWeeklyHours),
+      [2, 4],
+    );
+    const midnight = buildSchedule(
+      {
+        days: ["dimanche"],
+        periods: [{ start: "22:00", end: "00:00" }],
+        exceptions: {},
+      },
+      dates,
+    );
+    expectToEqual(
+      scheduleWeeks(midnight, interval).map(calculateWeeklyHours),
+      [2],
+    );
   });
 });

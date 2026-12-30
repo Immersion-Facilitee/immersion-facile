@@ -4,6 +4,7 @@ import Input from "@codegouvfr/react-dsfr/Input";
 import {
   calculateDailyHours,
   domElementIds,
+  periodsOverlap,
   type TimePeriodsDto,
 } from "shared";
 import { scheduleContent } from "src/app/contents/forms/convention/schedule.content";
@@ -13,13 +14,11 @@ import { duration, filledPeriods } from "./schedule";
 const ids = domElementIds.conventionImmersion.conventionSection;
 export const periodError = (periods: TimePeriodsDto): string | undefined => {
   const complete = filledPeriods(periods);
-  if (complete.some(({ start, end }) => end <= start))
-    return scheduleContent.overnightError;
+  if (complete.some(({ start, end }) => end === start))
+    return scheduleContent.sameTimeError;
   if (
-    complete.some(({ start, end }, index) =>
-      complete
-        .slice(index + 1)
-        .some((other) => start < other.end && end > other.start),
+    complete.some((period, index) =>
+      complete.slice(index + 1).some((other) => periodsOverlap(period, other)),
     )
   )
     return scheduleContent.overlapError;
@@ -50,7 +49,13 @@ export const HourPicker = ({
             {(["start", "end"] satisfies ("start" | "end")[]).map((field) => (
               <Input
                 key={field}
-                label={field === "start" ? "Début" : "Fin"}
+                label={
+                  field === "start"
+                    ? "Début"
+                    : period.end && period.end < period.start
+                      ? "Fin (J+1)"
+                      : "Fin"
+                }
                 nativeInputProps={{
                   type: "time",
                   id: ids.schedulePeriod({ scope, index, action: field }),

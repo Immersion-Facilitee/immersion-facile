@@ -12,8 +12,10 @@ import type {
 import { scheduleSchema } from "./Schedule.schema";
 import { defaultInterval, ScheduleDtoBuilder } from "./ScheduleDtoBuilder";
 import {
+  calculateDailyHoursFromSchedule,
   calculateNumberOfWorkedDays,
   calculateScheduleTotalDurationInDays,
+  calculateTotalImmersionHoursBetweenDateComplex,
   calculateTotalImmersionHoursFromComplexSchedule,
   calculateWeeklyHoursFromSchedule,
   isSundayInSchedule,
@@ -24,6 +26,7 @@ import {
   prettyPrintSchedule,
   reasonableSchedule,
   selectedDaysFromComplexSchedule,
+  validateSchedule,
 } from "./ScheduleUtils";
 
 describe("ScheduleUtils", () => {
@@ -1528,5 +1531,120 @@ describe("datetime schema validation", () => {
     expect(() =>
       dateTimeIsoStringSchemaOptionalInObject.parse({}),
     ).not.toThrow();
+  });
+});
+
+describe("Overnight schedules", () => {
+  const start = new Date("2027-01-10");
+  const end = new Date("2027-01-11");
+  const night = { start: "22:00", end: "04:00" };
+  const schedule: ScheduleDto = {
+    isSimple: true,
+    workedDays: 2,
+    totalHours: 6,
+    complexSchedule: [makeDailySchedule(start, [night])],
+  };
+  const convention = {
+    id: new ConventionDtoBuilder().build().id,
+    dateStart: start.toISOString(),
+    dateEnd: end.toISOString(),
+    schedule,
+  };
+
+  it("allocates a Sunday night across both weeks without changing the saved period", () => {
+    expect(prettyPrintSchedule(schedule, { start, end })).toContain(
+      "dimanche : 22:00-00:00",
+    );
+    expectToEqual(validateSchedule(convention), undefined);
+    expectToEqual(
+      calculateWeeklyHoursFromSchedule(schedule, { start, end }),
+      [2, 4],
+    );
+    expectToEqual(
+      calculateDailyHoursFromSchedule(schedule, { start, end }).filter(Boolean),
+      [2, 4],
+    );
+    expectToEqual(
+      calculateTotalImmersionHoursBetweenDateComplex({
+        ...convention,
+        dateEnd: convention.dateStart,
+        complexSchedule: schedule.complexSchedule,
+      }),
+      2,
+    );
+    expectToEqual(schedule.complexSchedule, [
+      makeDailySchedule(start, [night]),
+    ]);
+  });
+  it("rejects a shift ending outside the convention", () => {
+    expect(
+      validateSchedule({ ...convention, dateEnd: convention.dateStart }),
+    ).toContain("dépassent la fin");
+  });
+  it("accepts midnight on the final day without counting an extra day", () => {
+    const lastNight = reasonableSchedule(
+      { start, end: start },
+      [],
+      [{ start: "22:15", end: "00:00" }],
+    );
+    expectToEqual(lastNight.totalHours, 1.75);
+    expectToEqual(lastNight.workedDays, 1);
+    expectToEqual(
+      validateSchedule({
+        ...convention,
+        dateEnd: convention.dateStart,
+        schedule: lastNight,
+      }),
+      undefined,
+    );
+  });
+  it("rejects identical times", () => {
+    const empty = reasonableSchedule(
+      { start, end: start },
+      [],
+      [{ start: "22:00", end: "22:00" }],
+    );
+    expect(validateSchedule({ ...convention, schedule: empty })).toContain(
+      "différentes",
+    );
+  });
+  it("detects overlap after midnight but accepts consecutive shifts", () => {
+    const nextDay = makeDailySchedule(end, [{ start: "04:00", end: "06:00" }]);
+    const consecutive = {
+      ...schedule,
+      totalHours: 8,
+      complexSchedule: [nextDay, ...schedule.complexSchedule],
+    };
+    expectToEqual(
+      validateSchedule({ ...convention, schedule: consecutive }),
+      undefined,
+    );
+    const overlap = {
+      ...consecutive,
+      totalHours: 9,
+      complexSchedule: [
+        makeDailySchedule(end, [{ start: "03:00", end: "06:00" }]),
+        ...schedule.complexSchedule,
+      ],
+    };
+    expect(validateSchedule({ ...convention, schedule: overlap })).toContain(
+      "se chevauchent",
+    );
+  });
+  it("detects overlap between a late evening and a night shift", () => {
+    const overlap = reasonableSchedule(
+      { start, end: start },
+      [],
+      [night, { start: "21:30", end: "22:30" }],
+    );
+    expect(validateSchedule({ ...convention, schedule: overlap })).toContain(
+      "se chevauchent",
+    );
+  });
+  it("detects a Sunday presence from a Saturday night shift", () => {
+    expectToEqual(
+      isSundayInSchedule([makeDailySchedule(new Date("2027-01-09"), [night])]),
+      true,
+    );
   });
 });

@@ -13,8 +13,9 @@ export const scheduleContent = {
   recap: "Récapitulatif",
   emptyRecap:
     "Le récapitulatif s’affichera quand les dates et les horaires seront remplis.",
-  overnightError:
-    "L’heure de fin doit suivre l’heure de début le même jour. Les horaires de nuit passant minuit ne sont pas pris en charge.",
+  overnightHint:
+    "Présence de nuit ? Saisissez l’heure de fin telle quelle, par exemple de 22:00 à 04:00. Sélectionnez le jour de début et incluez le lendemain dans la période.",
+  sameTimeError: "Les heures de début et de fin doivent être différentes.",
   overlapError: "Les horaires se chevauchent.",
   invalidDate: "Sélectionnez une date autorisée dans la période.",
   duplicate: "Une exception existe déjà pour ce jour.",

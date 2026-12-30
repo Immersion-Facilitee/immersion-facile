@@ -71,16 +71,11 @@ type WeeklySchedule = {
 
 export const calculateTotalImmersionHoursFromComplexSchedule = (
   complexSchedule: DailyScheduleDto[],
-): number => {
-  const dates = complexSchedule.map(prop("date"));
-  const dateStart = dates.sort()[0];
-  const dateEnd = dates.reverse()[0];
-  return calculateTotalImmersionHoursBetweenDateComplex({
-    complexSchedule,
-    dateStart,
-    dateEnd,
-  });
-};
+): number =>
+  complexSchedule.reduce(
+    (minutes, day) => minutes + minutesInDay(day.timePeriods),
+    0,
+  ) / 60;
 
 export const prettyPrintSchedule = (
   schedule: ScheduleDto,
@@ -189,42 +184,64 @@ const minutesInDay = (timePeriods: TimePeriodDto[]): number =>
     0,
   );
 
-const periodStringToHoursMinutes = (s: string) => {
-  const [hour, minute] = s.split(":").map(Number);
-  return [hour, minute];
+const minutesFromMidnight = (time: string): number => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
 };
 
-const timePeriodDurationMinutes = (period: TimePeriodDto) => {
-  const [startHour, startMinute] = periodStringToHoursMinutes(period.start);
-  const [endHour, endMinute] = periodStringToHoursMinutes(period.end);
-  return Math.max(0, (endHour - startHour) * 60 + endMinute - startMinute);
-};
+const timePeriodDurationMinutes = ({ start, end }: TimePeriodDto): number =>
+  minutesFromMidnight(end) -
+  minutesFromMidnight(start) +
+  (end < start ? 24 * 60 : 0);
 
-const isTimePeriodPositive = (period: TimePeriodDto) => {
-  const [startHour, startMinute] = periodStringToHoursMinutes(period.start);
-  const [endHour, endMinute] = periodStringToHoursMinutes(period.end);
-  const duration = (endHour - startHour) * 60 + endMinute - startMinute;
-  return duration > 0;
-};
-
-const periodStringToMinutesFromMidnight = (s: string) => {
-  const [hr, min] = periodStringToHoursMinutes(s);
-  return hr * 60 + min;
-};
-
-// Returns true if the two periods overlap (for at least one minute).
-const isPeriodsOverlap = (
-  period1: TimePeriodDto,
-  period2: TimePeriodDto,
+export const periodsOverlap = (
+  first: TimePeriodDto,
+  second: TimePeriodDto,
 ): boolean => {
-  const period1Start = periodStringToMinutesFromMidnight(period1.start);
-  const period1End = periodStringToMinutesFromMidnight(period1.end);
-  const period2Start = periodStringToMinutesFromMidnight(period2.start);
+  const firstStart = minutesFromMidnight(first.start);
+  const secondStart = minutesFromMidnight(second.start);
+  return (
+    firstStart < secondStart + timePeriodDurationMinutes(second) &&
+    secondStart < firstStart + timePeriodDurationMinutes(first)
+  );
+};
 
-  // Force ordering
-  return period1Start > period2Start
-    ? isPeriodsOverlap(period2, period1)
-    : period2Start < period1End;
+const splitOvernightPeriods = (
+  schedule: DailyScheduleDto[],
+): DailyScheduleDto[] => {
+  if (
+    !schedule.some((day) =>
+      day.timePeriods.some(({ start, end }) => end < start),
+    )
+  )
+    return schedule;
+  const byDate = new Map<string, DailyScheduleDto>();
+  const getDaySchedule = (date: string): DailyScheduleDto => {
+    const key = date.slice(0, 10);
+    const day = byDate.get(key) ?? { date, timePeriods: [] };
+    byDate.set(key, day);
+    return day;
+  };
+  for (const { date, timePeriods } of schedule) {
+    const day = getDaySchedule(date);
+    for (const period of timePeriods) {
+      if (period.end >= period.start) day.timePeriods.push(period);
+      else {
+        day.timePeriods.push({ start: period.start, end: "00:00" });
+        if (period.end !== "00:00") {
+          const tomorrow = addHours(
+            new Date(date.slice(0, 10)),
+            24,
+          ).toISOString();
+          getDaySchedule(tomorrow).timePeriods.unshift({
+            start: "00:00",
+            end: period.end,
+          });
+        }
+      }
+    }
+  }
+  return [...byDate.values()];
 };
 
 // Generates a string in format: "(09:00 - 13:00)"
@@ -233,7 +250,9 @@ const periodToHumanReadableString = (period: TimePeriodDto): string =>
 
 export const calculateNumberOfWorkedDays = (
   complexSchedule: DailyScheduleDto[],
-): number => complexSchedule.filter((v) => v.timePeriods.length > 0).length;
+): number =>
+  splitOvernightPeriods(complexSchedule).filter((v) => v.timePeriods.length > 0)
+    .length;
 
 export const validateSchedule = ({
   schedule,
@@ -265,33 +284,17 @@ export const validateSchedule = ({
   if (workedDays !== schedule.workedDays)
     return `${conventionIdPrefix}Le nombre total de jours travaillés ne correspond pas à celui du calendrier. Calcul du calendrier: ${workedDays}, Nombre de jours fourni: ${schedule.workedDays}`;
 
-  for (const dailySchedule of schedule.complexSchedule) {
-    for (const [periodIndex, period] of dailySchedule.timePeriods.entries()) {
-      // Check if all periods are positive.
-      if (!isTimePeriodPositive(period))
-        return `${conventionIdPrefix}La plage horaire ${
-          periodIndex + 1
-        } ${periodToHumanReadableString(period)} du ${toFrenchReadableDate(
-          dailySchedule.date,
-        )} est incorrecte. L'heure de début doit précéder l'heure de fin.`;
-
-      // Check for overlap with other periods
-      for (const [
-        otherPeriodIndex,
-        otherPeriod,
-      ] of dailySchedule.timePeriods.entries()) {
-        if (
-          periodIndex !== otherPeriodIndex &&
-          isPeriodsOverlap(period, otherPeriod)
-        )
-          return `${conventionIdPrefix}Les plages horaires ${
-            periodIndex + 1
-          } ${periodToHumanReadableString(period)} et ${
-            otherPeriodIndex + 1
-          } ${periodToHumanReadableString(
-            otherPeriod,
-          )} du ${toFrenchReadableDate(dailySchedule.date)} se chevauchent.`;
-      }
+  for (const day of splitOvernightPeriods(schedule.complexSchedule)) {
+    if (day.timePeriods.length && day.date.slice(0, 10) > dateEnd.slice(0, 10))
+      return `${conventionIdPrefix}Les horaires dépassent la fin de la convention. Prolongez la période jusqu’au ${toFrenchReadableDate(day.date)} ou modifiez les horaires.`;
+    for (const [index, period] of day.timePeriods.entries()) {
+      if (period.start === period.end)
+        return `${conventionIdPrefix}Les heures de début et de fin doivent être différentes le ${toFrenchReadableDate(day.date)}.`;
+      const overlap = day.timePeriods
+        .slice(index + 1)
+        .find((other) => periodsOverlap(period, other));
+      if (overlap)
+        return `${conventionIdPrefix}Les plages horaires ${periodToHumanReadableString(period)} et ${periodToHumanReadableString(overlap)} du ${toFrenchReadableDate(day.date)} se chevauchent.`;
     }
   }
   const totalScheduleHours = totalWeeksHours.reduce((a, b) => a + b, 0);
@@ -328,6 +331,7 @@ export const calculateTotalImmersionHoursBetweenDateComplex = ({
 }: DatesOfImmersion & {
   complexSchedule: DailyScheduleDto[];
 }): number => {
+  const calendarDays = splitOvernightPeriods(complexSchedule);
   const start = parseISO(dateStart);
   const end = parseISO(dateEnd);
   let totalOfMinutes = 0;
@@ -336,7 +340,7 @@ export const calculateTotalImmersionHoursBetweenDateComplex = ({
     currentDate < addDays(end, 1);
     currentDate = addDays(currentDate, 1)
   ) {
-    const date = complexSchedule.find(
+    const date = calendarDays.find(
       (dailySchedule) =>
         parseISO(dailySchedule.date).getDate() === currentDate.getDate() &&
         parseISO(dailySchedule.date).getMonth() === currentDate.getMonth() &&
@@ -384,6 +388,7 @@ export const makeImmersionTimetable = (
   complexSchedule: DailyScheduleDto[],
   { start: startDay, end: endDay }: DateIntervalDto,
 ): ImmersionTimeTable => {
+  const calendarDays = splitOvernightPeriods(complexSchedule);
   const differenceInCalendarWeeksBetweenDates =
     getWeeksSpannedWithoutTimezone(startDay, endDay) + 1;
 
@@ -402,7 +407,7 @@ export const makeImmersionTimetable = (
               mondayOfFirstWeek,
               (dayIndex + weekIndex * weekdays.length) * 24,
             );
-            const dailySchedule = complexSchedule.find((dailyScheduleItem) => {
+            const dailySchedule = calendarDays.find((dailyScheduleItem) => {
               const schedule = convertLocaleDateToUtcTimezoneDate(
                 parseISO(dailyScheduleItem.date),
               );
@@ -554,7 +559,7 @@ export const calculateScheduleTotalDurationInDays = (
 
 export const isSundayInSchedule = (complexSchedule: DailyScheduleDto[]) => {
   const sunday = 0;
-  return complexSchedule.some(
+  return splitOvernightPeriods(complexSchedule).some(
     (week) =>
       convertLocaleDateToUtcTimezoneDate(parseISO(week.date)).getUTCDay() ===
         sunday && week.timePeriods.length > 0,

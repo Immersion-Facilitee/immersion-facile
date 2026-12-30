@@ -1,3 +1,4 @@
+import { addHours } from "date-fns";
 import { equals } from "ramda";
 import {
   calculateNumberOfWorkedDays,
@@ -8,6 +9,7 @@ import {
   type ScheduleDto,
   type TimePeriodsDto,
   type Weekday,
+  type WeeklyImmersionTimetableDto,
   weekdays,
 } from "shared";
 
@@ -122,6 +124,39 @@ export const dateLabel = (date: string): string =>
     month: "short",
     timeZone: "UTC",
   });
-export const describePeriods = (periods: TimePeriodsDto): string =>
-  periods.map(({ start, end }) => `${start} – ${end}`).join(", ") ||
-  "Pas de présence";
+export const describePeriods = (
+  periods: TimePeriodsDto,
+  context: "recap" | "exception",
+): string =>
+  periods
+    .map(
+      ({ start, end }) =>
+        `${start} – ${end}${context === "exception" && end < start ? " (J+1)" : ""}`,
+    )
+    .join(", ") || "Pas de présence";
+
+export const scheduleWeeks = (
+  schedule: ScheduleDto,
+  interval: DateIntervalDto,
+): WeeklyImmersionTimetableDto[] => {
+  const lastDate = interval.end.toISOString().slice(0, 10);
+  const endsNextDay = schedule.complexSchedule.some(
+    ({ date, timePeriods }) =>
+      date.startsWith(lastDate) &&
+      timePeriods.some(({ start, end }) => end < start && end !== "00:00"),
+  );
+  const end = endsNextDay ? addHours(interval.end, 24) : interval.end;
+  const firstDate = interval.start.toISOString().slice(0, 10);
+  const finalDate = end.toISOString().slice(0, 10);
+  return makeImmersionTimetable(schedule.complexSchedule, {
+    start: interval.start,
+    end,
+  })
+    .map((week) =>
+      week.filter(
+        ({ date }) =>
+          date.slice(0, 10) >= firstDate && date.slice(0, 10) <= finalDate,
+      ),
+    )
+    .filter((week) => week.length);
+};
