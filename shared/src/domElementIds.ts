@@ -9,6 +9,10 @@ type FrontRoutesKeys =
   | "otpChallenge";
 
 type FrontRouteParametrizedKeys =
+  | "day"
+  | "scope"
+  | "index"
+  | "action"
   | "mode"
   | "internshipKind"
   | "currentStep"
@@ -388,6 +392,12 @@ export const domElementIds = {
       dateStart: "im-convention-form__dateStart",
       dateEnd: "im-convention-form__dateEnd",
       schedule: "im-convention-form__schedule",
+      scheduleDay: ({ day }) => `im-convention-form__schedule-day-${day}`,
+      schedulePeriod: ({ scope, index, action }) =>
+        `im-convention-form__schedule-${scope}-${index}-${action}`,
+      scheduleException: ({ action }) =>
+        `im-convention-form__schedule-exception-${action}`,
+      scheduleDetails: "im-convention-form__schedule-details",
       addHoursButton: "im-convention-form__add-hours-button",
       siret: "im-convention-form__siret",
       businessName: "im-convention-form__businessName",

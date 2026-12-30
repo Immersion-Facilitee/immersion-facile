@@ -1,178 +1,111 @@
-import { fr } from "@codegouvfr/react-dsfr";
-import { Button } from "@codegouvfr/react-dsfr/Button";
+import Badge from "@codegouvfr/react-dsfr/Badge";
+import Button from "@codegouvfr/react-dsfr/Button";
 import Input from "@codegouvfr/react-dsfr/Input";
-import { ErrorMessage } from "@hookform/error-message";
-import { useState } from "react";
 import {
+  calculateDailyHours,
   domElementIds,
-  removeAtIndex,
-  replaceArrayElement,
-  type TimePeriodDto,
+  type TimePeriodsDto,
 } from "shared";
-import { useStyles } from "tss-react/dsfr";
+import { scheduleContent } from "src/app/contents/forms/convention/schedule.content";
+import styles from "./SchedulePicker.styles";
+import { duration, filledPeriods } from "./schedule";
 
-type HourPickerProps = {
-  name: string;
-  timePeriods: TimePeriodDto[];
-  onValueChange: (timePeriods: TimePeriodDto[]) => void;
-  disabled?: boolean;
+const ids = domElementIds.conventionImmersion.conventionSection;
+export const periodError = (periods: TimePeriodsDto): string | undefined => {
+  const complete = filledPeriods(periods);
+  if (complete.some(({ start, end }) => end <= start))
+    return scheduleContent.overnightError;
+  if (
+    complete.some(({ start, end }, index) =>
+      complete
+        .slice(index + 1)
+        .some((other) => start < other.end && end > other.start),
+    )
+  )
+    return scheduleContent.overlapError;
 };
-
 export const HourPicker = ({
-  name,
-  timePeriods,
-  onValueChange,
-  disabled,
-}: HourPickerProps) => {
-  const add = () => {
-    const newTimePeriods = [...timePeriods];
-    let start = "09:00";
-    let end = "12:00";
-    if (newTimePeriods.length > 0) {
-      // Autofill next period as end of current period + 1h,
-      // w/ duration of 1h.
-      const last = newTimePeriods[newTimePeriods.length - 1];
-      const endH = last.end.split(":").map(Number)[0];
-      if (endH < 22) {
-        start = `${(endH + 1).toString()}:00`;
-        end = `${(endH + 2).toString()}:00`;
-      }
-    }
-    newTimePeriods.push({ start, end });
-    onValueChange(newTimePeriods);
-  };
-
-  return (
-    <>
-      {timePeriods.length > 0 &&
-        timePeriods.map((hours, index) => (
-          <TimePeriod
-            key={`${timePeriods[index].start}-${timePeriods[index].end}`}
-            hours={hours}
-            index={index}
-            timePeriods={timePeriods}
-            onValueChange={onValueChange}
-            name={name}
-            disabled={disabled}
-          />
-        ))}
-      {!disabled && (
-        <Button
-          className={fr.cx("fr-my-2w")}
-          type="button"
-          iconId="fr-icon-add-line"
-          title="Ajouter des horaires"
-          priority="secondary"
-          onClick={() => add()}
-          nativeButtonProps={{
-            id: domElementIds.conventionImmersion.conventionSection
-              .addHoursButton,
-          }}
-        >
-          Ajouter des horaires
-        </Button>
-      )}
-    </>
-  );
-};
-
-const TimePeriod = ({
-  timePeriods,
-  onValueChange,
-  index,
-  hours,
-  name,
-  disabled,
+  periods,
+  onChange,
+  scope,
 }: {
-  timePeriods: TimePeriodDto[];
-  onValueChange: (timePeriods: TimePeriodDto[]) => void;
-  index: number;
-  hours: TimePeriodDto;
-  name: string;
-  disabled?: boolean;
-}) => {
-  const { cx } = useStyles();
-  const [startHour, setStartHour] = useState(hours.start);
-  const [endHour, setEndHour] = useState(hours.end);
-  const onStartBlur = (index: number, value: string) => {
-    onValueChange(
-      replaceArrayElement(timePeriods, index, {
-        start: value,
-        end: timePeriods[index].end,
-      }),
-    );
-  };
-  const onEndBlur = (index: number, value: string) => {
-    timePeriods[index].end = value;
-    onValueChange(
-      replaceArrayElement(timePeriods, index, {
-        start: timePeriods[index].start,
-        end: value,
-      }),
-    );
-  };
-  const remove = (index: number) => {
-    onValueChange(removeAtIndex(timePeriods, index));
-  };
+  periods: TimePeriodsDto;
+  onChange: (periods: TimePeriodsDto) => void;
+  scope: "usual" | "exception";
+}): JSX.Element => {
+  const error = periodError(periods);
+  const hours = calculateDailyHours({
+    date: "",
+    timePeriods: filledPeriods(periods),
+  });
   return (
-    <div className={cx(fr.cx("fr-mt-2w"), "schedule-picker__section")}>
-      <div className={cx("schedule-picker__row")}>
-        <div className={cx("date-or-time-block")}>
-          <Input
-            label="Début"
-            id={`${name + index}-start`}
-            nativeInputProps={{
-              type: "time",
-              value: startHour,
-              onBlur: (event) => onStartBlur(index, event.currentTarget.value),
-              onChange: (event) => {
-                setStartHour(event.currentTarget.value);
-              },
-              tabIndex: 0,
-            }}
-            disabled={disabled}
-          />
-          <ErrorMessage
-            name={`hours.${index}.start`}
-            as={"div"}
-            className={cx("field-error")}
-          />
-        </div>
-
-        <div className={cx("date-or-time-block")}>
-          <Input
-            label="Fin"
-            id={`${name + index}-end`}
-            nativeInputProps={{
-              type: "time",
-              value: endHour,
-              tabIndex: 0,
-              onBlur: (event) => onEndBlur(index, event.currentTarget.value),
-              onChange: (event) => {
-                setEndHour(event.currentTarget.value);
-              },
-            }}
-            disabled={disabled}
-          />
-          <ErrorMessage
-            name={`hours.${index}.end`}
-            as="div"
-            className={cx("field-error")}
-          />
-        </div>
-
-        {!disabled && (
-          <Button
-            type="button"
-            iconId="fr-icon-delete-bin-line"
-            title="Supprimer la tranche horaire"
-            nativeButtonProps={{
-              id: domElementIds.conventionImmersion.deleteHoursButton,
-            }}
-            onClick={() => remove(index)}
-          />
+    <div className={styles.panel}>
+      <div className={styles.periods}>
+        {periods.map((period, index) => (
+          <fieldset
+            className={styles.period}
+            aria-label={`Horaires ${index + 1}`}
+            key={ids.schedulePeriod({ scope, index, action: "group" })}
+          >
+            {(["start", "end"] satisfies ("start" | "end")[]).map((field) => (
+              <Input
+                key={field}
+                label={field === "start" ? "Début" : "Fin"}
+                nativeInputProps={{
+                  type: "time",
+                  id: ids.schedulePeriod({ scope, index, action: field }),
+                  value: period[field],
+                  required: Boolean(
+                    period[field === "start" ? "end" : "start"],
+                  ),
+                  onChange: (event) =>
+                    onChange(
+                      periods.map((item, i) =>
+                        i === index
+                          ? { ...item, [field]: event.target.value }
+                          : item,
+                      ),
+                    ),
+                }}
+              />
+            ))}
+            <Button
+              type="button"
+              id={ids.schedulePeriod({ scope, index, action: "remove" })}
+              priority="tertiary"
+              iconId="fr-icon-delete-bin-line"
+              title={`Supprimer les horaires ${index + 1}`}
+              onClick={() => onChange(periods.filter((_, i) => i !== index))}
+            />
+          </fieldset>
+        ))}
+      </div>
+      <div className={styles.row}>
+        <Button
+          id={
+            scope === "usual"
+              ? ids.addHoursButton
+              : ids.scheduleException({ action: "add-hours" })
+          }
+          type="button"
+          priority="tertiary no outline"
+          size="small"
+          iconId="fr-icon-add-line"
+          onClick={() => onChange([...periods, { start: "", end: "" }])}
+        >
+          Ajouter d’autres horaires
+        </Button>
+        {hours > 0 && !error && (
+          <Badge className="fr-ml-auto" severity="success" small noIcon>
+            {duration(hours)} par jour
+          </Badge>
         )}
       </div>
+      {error && (
+        <p role="alert" className="fr-error-text">
+          {error}
+        </p>
+      )}
     </div>
   );
 };
